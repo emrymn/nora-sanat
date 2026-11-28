@@ -136,6 +136,19 @@ final class HikayeDeposu {
     var enYeni: [SanatciHikayesi] { HikayeVitrini.enYeni(hikayeler) }
     var donemler: [HikayeVitrini.DonemGrubu] { HikayeVitrini.donemler(hikayeler) { self.sanatci($0)?.dogum } }
 
+    /// Z4m: dönem rafları (akım sırasına göre altı raf; her rafın altında o döneme düşen bir tema bölümü)
+    var raflar: [HikayeRaflari.Grup<SanatciHikayesi, DiziBolumu>] {
+        let akimSira = Dictionary((katalog?.akimlar ?? []).map { ($0.ad, $0.sira) }, uniquingKeysWith: { a, _ in a })
+        let bolumler = diziler.flatMap { diziKatalogu.bolumleri($0.id) }
+        return HikayeRaflari.gruplar(
+            hikayeler: hikayeler, hikayeSanatcisi: \.id,
+            bolumler: bolumler, bolumSanatcisi: { $0.sanatcilar.first }, bolumDizisi: \.dizi,
+            akimSirasi: { self.sanatci($0).flatMap { akimSira[$0.akim] } },
+            dogum: { self.sanatci($0)?.dogum })
+    }
+
+    func raf(_ id: String) -> HikayeRaflari.Grup<SanatciHikayesi, DiziBolumu>? { raflar.first { $0.raf.rawValue == id } }
+
     // MARK: Diziler (Z4h)
 
     var diziler: [Dizi] { DiziKurallari.sirala(diziKatalogu, yerler: yerler) }

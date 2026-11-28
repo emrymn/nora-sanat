@@ -18,6 +18,10 @@ enum HikayeRota: Hashable {
     case yazi(String)
     case dizi(String)
     case bolum(String)
+    /// Z4m: bir dönem rafının tamamı (`HikayeRafi.rawValue`)
+    case raf(String)
+    /// Z4m: bütün hikâyeler, dönem başlıklarıyla
+    case tumu
 }
 
 struct HikayelerSekmesi: View {
@@ -34,7 +38,7 @@ struct HikayelerSekmesi: View {
             Group {
                 switch depo.durum {
                 case .hazir:
-                    HikayeAna(ac: ac, diziAc: diziAc, aramaAcik: $aramaAcik, basaDon: basaDon)
+                    HikayeAna(ac: ac, diziAc: diziAc, listeAc: listeAc, aramaAcik: $aramaAcik, basaDon: basaDon)
                 case .yukleniyor:
                     ProgressView("Hikâyeler hazırlanıyor…")
                         .font(Yazi.sans(15)).foregroundStyle(Color(tema.renkler.murekkep2))
@@ -71,6 +75,15 @@ struct HikayelerSekmesi: View {
                         } else {
                             Color(tema.renkler.zemin).ignoresSafeArea()
                         }
+                    case .raf(let id):
+                        if let g = depo.raf(id) {
+                            HikayeListeSayfasi(baslik: g.raf.ad, ust: g.raf.alt, gruplar: [(nil, g.hikayeler)], ac: ac)
+                        } else {
+                            Color(tema.renkler.zemin).ignoresSafeArea()
+                        }
+                    case .tumu:
+                        HikayeListeSayfasi(baslik: "Bütün hikâyeler", ust: "\(depo.hikayeler.count) sanatçı hikâyesi, dönem sırasıyla",
+                                           gruplar: depo.raflar.map { ($0.raf.ad, $0.hikayeler) }, ac: ac)
                     }
                 }
                 .toolbar(.hidden, for: .navigationBar)
@@ -82,6 +95,8 @@ struct HikayelerSekmesi: View {
             await depo.yukle()
             #if DEBUG
             HikayeProva.sekmeAcildi()
+            // CI: `-hikayeListe tumu|<raf>` liste sayfasını açar
+            if let l = NoraSanatApp.arguman("-hikayeListe") { yol = [l == "tumu" ? .tumu : .raf(l)] }
             #endif
         }
         .onChange(of: kabuk.yerliAdres[.hikayeler], initial: true) { _, adres in
@@ -120,6 +135,11 @@ struct HikayelerSekmesi: View {
         yol.append(.dizi(id))
     }
 
+    private func listeAc(_ r: HikayeRota) {
+        Titresim.secim()
+        yol.append(r)
+    }
+
     private func bolumAc(_ id: String) {
         Titresim.secim()
         yol.append(.bolum(id))
@@ -133,8 +153,7 @@ struct HikayelerSekmesi: View {
 /// altta varsa Devam et şeridi, "Bütün hikâyeler" ara başlığı, süzgeç hapları ve iki sütunlu kapak ızgarası.
 struct HikayeAna: View {
     enum Suzgec: String, CaseIterable, Identifiable {
-        case tumu = "Tümü"
-        case donem = "Dönem"
+        case raflar = "Dönem rafları"
         case begendiklerim = "Beğendiklerim"
         case sonraOku = "Sonra oku"
         var id: String { rawValue }
@@ -142,6 +161,7 @@ struct HikayeAna: View {
 
     let ac: (String) -> Void
     let diziAc: (String) -> Void
+    let listeAc: (HikayeRota) -> Void
     @Binding var aramaAcik: Bool
     let basaDon: Int
 
@@ -156,7 +176,7 @@ struct HikayeAna: View {
         #if DEBUG
         return HikayeProva.suzgec
         #else
-        return .tumu
+        return .raflar
         #endif
     }()
 
@@ -201,7 +221,7 @@ struct HikayeAna: View {
                             butunHikayelerBasi(c)
                                 .id("butun-hikayeler")
                             suzgecler(c)
-                            izgara(c).padding(.top, 14)
+                            izgara(c, genislik: genislik).padding(.top, 14)
                             Color.clear.frame(height: calar.acik ? 96 : 24)
                         }
                     }
@@ -218,7 +238,7 @@ struct HikayeAna: View {
                         // çıkanları ve Z4h'nin dizi rafı bunları ilk ekranın altına itti)
                         let args = CommandLine.arguments
                         let hedef: (String, UnitPoint)?
-                        if HikayeProva.suzgec != .tumu {
+                        if HikayeProva.suzgec != .raflar || args.contains("-hikayeRaflar") {
                             hedef = ("butun-hikayeler", UnitPoint(x: 0.5, y: 0.15))
                         } else if args.contains("-hikayeDevam") {
                             hedef = ("devam", UnitPoint(x: 0.5, y: 0.3))
@@ -634,17 +654,27 @@ struct HikayeAna: View {
         }
     }
 
+    /// Z4m: "Dönemler" başlığı ve bütün hikâyeleri tek listede açan "Tümünü gör" (Emre istedi)
     private func butunHikayelerBasi(_ c: HikayeRenk) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("Bütün hikâyeler")
+            Text("Dönemler")
                 .font(Yazi.okuma(22, agirlik: 600, stil: .title2))
                 .tracking(-0.3)
                 .foregroundStyle(c.yazi)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            Text("\(depo.enYeni.count) yazı")
-                .font(Yazi.sans(12.5, stil: .footnote))
-                .foregroundStyle(c.yazi3)
+            Button { listeAc(.tumu) } label: {
+                HStack(spacing: 3) {
+                    Text("Tümünü gör (\(depo.hikayeler.count))")
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                }
+                .font(Yazi.sans(13, agirlik: 600))
+                .foregroundStyle(c.pirinc)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("hikaye-tumunu-gor")
         }
         .padding(.horizontal, 22)
         .padding(.top, depo.devamEt.isEmpty ? 2 : 0)
@@ -751,20 +781,13 @@ struct HikayeAna: View {
     // MARK: Izgara
 
     @ViewBuilder
-    private func izgara(_ c: HikayeRenk) -> some View {
+    private func izgara(_ c: HikayeRenk, genislik: CGFloat) -> some View {
         switch suzgec {
-        case .tumu:
-            kutular(depo.enYeni)
-        case .donem:
-            ForEach(depo.donemler, id: \.baslik) { g in
-                HStack(alignment: .firstTextBaseline) {
-                    Text(g.baslik).font(Yazi.sans(13, agirlik: 600)).foregroundStyle(c.pirinc)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Text("\(g.hikayeler.count) yazı").font(Yazi.sans(12)).foregroundStyle(c.yazi3)
-                }
-                .padding(.horizontal, 22).padding(.top, 10).padding(.bottom, 10)
-                kutular(g.hikayeler).padding(.bottom, 16)
+        case .raflar:
+            ForEach(depo.raflar, id: \.raf) { g in
+                DonemRafi(grup: g, kartGenisligi: min(156, max(136, (genislik - 44 - 28) / 2.3)),
+                          ac: ac, tumunuAc: { listeAc(.raf(g.raf.rawValue)) })
+                    .id("raf-\(g.raf.rawValue)")
             }
         case .begendiklerim:
             let l = depo.begenilenler
