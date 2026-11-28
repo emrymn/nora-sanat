@@ -125,9 +125,12 @@ struct HikayeListeSayfasi: View {
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.dismiss) private var kapat
     @State private var calar = HikayeCalari.shared
+    @State private var depo = HikayeDeposu.shared
 
     private let sutunlar = [GridItem(.flexible(), spacing: 14, alignment: .top),
                             GridItem(.flexible(), spacing: 14, alignment: .top)]
+
+    private var ilk: SanatciHikayesi? { gruplar.first?.1.first }
 
     var body: some View {
         let c = HikayeRenk(r: tema.renkler)
@@ -168,7 +171,10 @@ struct HikayeListeSayfasi: View {
             .padding(.horizontal, 22)
         }
         .scrollIndicators(.hidden)
-        .background(c.zemin.ignoresSafeArea())
+        // Emre: öteki Hikâyeler sayfaları gibi hale ve dönem deseni (ilk hikâyenin kapağından ve döneminden)
+        .background(SayfaZemini(donem: ilk.flatMap { depo.donem($0.id) },
+                                tablo: ilk.flatMap { depo.kucukAdres($0.kapakQid, sanatci: $0.id, genislik: 400) },
+                                alan: .hikayeler))
         .overlay(alignment: .topLeading) {
             Button { kapat() } label: { HikayeIkon(simge: .geri, boyut: 20, kalinlik: 1.8) }
                 .buttonStyle(HikayeCamDugme())
