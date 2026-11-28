@@ -28,7 +28,7 @@ final class HikayeRaflariTests: XCTestCase {
                                       akimSirasi: { akim[$0] }, dogum: { dogum[$0] })
         XCTAssertEqual(g.map(\.raf), [.gotikErken, .yuksekKuzey, .barok, .modern])
         XCTAssertEqual(g[1].hikayeler, ["leonardo", "michelangelo"])
-        XCTAssertEqual(g[2].hikayeler, ["bilinmez", "caravaggio"])   // akımı yok → doğumla Barok
+        XCTAssertEqual(g[2].hikayeler, ["caravaggio", "bilinmez"])   // akımı yok → doğumla (1600) Barok, doğum sırasıyla
         XCTAssertNil(g[0].tema)
         XCTAssertEqual(g[1].tema?.0, "d1")
         XCTAssertEqual(g[2].tema?.0, "c1")
