@@ -595,14 +595,11 @@ hikayeler() {
             "kopru-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer" \
             "kopru-sanatci-dizi|dk okuma|-adres #/sanatci/michelangelo" \
             "kopru-galeride|eserleri|-adres #/hikaye/johannes-vermeer -hikayeKaydir galeride" \
-            "yazi-playfair-ana|Diziler|-adres #/hikayeler -yaziTakimi playfair" \
-            "yazi-playfair-okuma|1632|-adres #/hikaye/johannes-vermeer -yaziTakimi playfair" \
-            "yazi-playfair-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer -yaziTakimi playfair" \
-            "yazi-playfair-bugun|Hikâyeler|-adres #/ -yaziTakimi playfair" \
-            "yazi-syne-ana|Diziler|-adres #/hikayeler -yaziTakimi syne" \
-            "yazi-syne-okuma|1632|-adres #/hikaye/johannes-vermeer -yaziTakimi syne" \
-            "yazi-syne-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer -yaziTakimi syne" \
-            "yazi-syne-bugun|Hikâyeler|-adres #/ -yaziTakimi syne"; do
+            "yazi-karma-ana|Diziler|-adres #/hikayeler -yaziTakimi karma" \
+            "yazi-karma-okuma|1632|-adres #/hikaye/johannes-vermeer -yaziTakimi karma" \
+            "yazi-karma-galeride|eserleri|-adres #/hikaye/johannes-vermeer -hikayeKaydir galeride -yaziTakimi karma" \
+            "yazi-karma-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer -yaziTakimi karma" \
+            "yazi-karma-bugun|Hikâyeler|-adres #/ -yaziTakimi karma"; do
     AD="${IS%%|*}"; GERI="${IS#*|}"; SOZ="${GERI%%|*}"; ARGS="${GERI#*|}"
     xcrun simctl terminate "$UDID" "$PAKET" || true
     # shellcheck disable=SC2086

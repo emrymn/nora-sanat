@@ -182,7 +182,7 @@ struct HikayeOkuma: View {
                 .accessibilityAddTraits(.isHeader)
             if !hikaye.altBaslik.isEmpty {
                 Text(hikaye.altBaslik)
-                    .font(Yazi.sans(16))
+                    .font(Yazi.giris(16))
                     .cssSatir(.sans, 16, 24)
                     .foregroundStyle(c.yazi2)
                     .fixedSize(horizontal: false, vertical: true)
