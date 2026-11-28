@@ -149,8 +149,8 @@ struct DiziKarti: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(dizi.ad) dizisi, \(ilerleme.toplam) bölüm. \(dizi.aciklama)")
-        .accessibilityHint("Dizi sayfasını açar")
+        .accessibilityLabel("\(dizi.ad) teması, \(ilerleme.toplam) bölüm. \(dizi.aciklama)")
+        .accessibilityHint("Tema sayfasını açar")
         .accessibilityIdentifier("dizi-\(dizi.id)")
     }
 
@@ -164,7 +164,7 @@ struct DiziKarti: View {
             metin = "\(ilerleme.okunan) / \(ilerleme.toplam) okundu"
             renk = c.pirinc
         } else {
-            metin = "Dizi · \(ilerleme.toplam) bölüm"
+            metin = "Tema · \(ilerleme.toplam) bölüm"
             renk = .black.opacity(0.62)
         }
         return Text(metin)
@@ -230,7 +230,7 @@ struct DiziSayfasi: View {
 
                 // Başlık ve açıklama
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Dizi · \(bolumler.count) bölüm · ~\(toplamDk) dk okuma")
+                    Text("Tema · \(bolumler.count) bölüm · ~\(toplamDk) dk okuma")
                         .font(Yazi.sans(12.5, agirlik: 600))
                         .foregroundStyle(c.pirinc)
                         .padding(.top, 20)

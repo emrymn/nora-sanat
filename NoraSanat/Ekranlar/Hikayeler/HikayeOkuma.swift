@@ -119,7 +119,7 @@ struct HikayeOkuma: View {
         return HStack(spacing: 8) {
             Button { kapat() } label: { HikayeIkon(simge: .geri, boyut: 20, kalinlik: 1.8) }
                 .buttonStyle(HikayeCamDugme())
-                .accessibilityLabel(diziMi ? "Diziye dön" : "Yazılara dön")
+                .accessibilityLabel(diziMi ? "Temaya dön" : "Yazılara dön")
             Text(ustBaslik)
                 .font(Yazi.serif(16, agirlik: 500))
                 .foregroundStyle(c.yazi)

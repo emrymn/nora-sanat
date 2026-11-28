@@ -150,7 +150,7 @@ struct SanatciDiziBolumleri: View {
         Group {
             if !bolumler.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("DİZİLERDE").font(Yazi.sans(11, agirlik: 600)).tracking(1.6).foregroundStyle(renk.vurgu)
+                    Text("TEMALARDA").font(Yazi.sans(11, agirlik: 600)).tracking(1.6).foregroundStyle(renk.vurgu)
                         .padding(.bottom, 4)
                     ForEach(Array(bolumler.enumerated()), id: \.element.id) { i, b in
                         satir(b, son: i == bolumler.count - 1)
