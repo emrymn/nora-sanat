@@ -59,7 +59,7 @@ struct TemaOrnekleri: View {
         .background(Color(r.zemin))
     }
 
-    private static let aileler: [(String, Yazi.Aile)] = [("Bodoni", .serif), ("Archivo", .sans), ("Newsreader", .okuma)]
+    private static let aileler: [(String, Yazi.Aile)] = [("Bodoni / Playfair", .serif), ("Jost", .sans), ("Newsreader / EB Garamond", .okuma)]
 
     private func etiket(_ s: String, _ zemin: RGBA, _ yazi: RGBA) -> some View {
         Text(s).font(Yazi.sans(12, agirlik: 600)).padding(.horizontal, 8).padding(.vertical, 4)
