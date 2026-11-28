@@ -596,12 +596,7 @@ hikayeler() {
             "calar-gunduz|Bölümler|-adres #/hikayeler -hikayeCalar johannes-vermeer -hikayeTema gunduz" \
             "kopru-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer" \
             "kopru-sanatci-dizi|dk okuma|-adres #/sanatci/michelangelo" \
-            "kopru-galeride|eserleri|-adres #/hikaye/johannes-vermeer -hikayeKaydir galeride" \
-            "yazi-karma-ana|Temalar|-adres #/hikayeler -yaziTakimi karma" \
-            "yazi-karma-okuma|1632|-adres #/hikaye/johannes-vermeer -yaziTakimi karma" \
-            "yazi-karma-galeride|eserleri|-adres #/hikaye/johannes-vermeer -hikayeKaydir galeride -yaziTakimi karma" \
-            "yazi-karma-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer -yaziTakimi karma" \
-            "yazi-karma-bugun|Hikâyeler|-adres #/ -yaziTakimi karma"; do
+            "kopru-galeride|eserleri|-adres #/hikaye/johannes-vermeer -hikayeKaydir galeride"; do
     AD="${IS%%|*}"; GERI="${IS#*|}"; SOZ="${GERI%%|*}"; ARGS="${GERI#*|}"
     xcrun simctl terminate "$UDID" "$PAKET" || true
     # shellcheck disable=SC2086

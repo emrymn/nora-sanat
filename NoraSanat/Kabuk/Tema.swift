@@ -56,26 +56,11 @@ extension UIColor {
 
 // MARK: - Yazı tipleri
 
-/// Sitenin yazı tipleri (css/app.css `--serif`, `--sans`, `--okuma`), uygulamayla gelir (NoraSanat/YaziTipleri, OFL):
-/// - `serif`: Bodoni Moda (başlıklar, adlar)
-/// - `sans`: Archivo (arayüz)
-/// - `okuma`: Newsreader (okuma metni)
-/// Üçü de değişken yazı tipi: ağırlık (`wght`) ve optik boyut (`opsz`, sitedeki `font-optical-sizing: auto` gibi yazı
-/// boyuna eşit) eksenlerle verilir. Boyut Dinamik Yazı'yla ölçeklenir (`stil`). Yazı tipi yüklenemezse sistemin
-/// benzeri (serif / varsayılan) kullanılır.
-/// Z4j · yazı takımı denemesi (Emre v0'da iki takım seçti). Ayarlar'da "Yazı takımı" (`yaziTakimi`), CI'da
-/// `-yaziTakimi playfair|syne`. Açılışta bir kez okunur; değişiklik uygulama yeniden açılınca görünür.
-/// - klasik: Bodoni Moda / Newsreader / Archivo (sitenin)
-/// - playfair: Playfair Display / EB Garamond / Outfit
-/// - syne: Syne / EB Garamond / Jost
-/// - karma (Z4k): Bodoni + Playfair / Newsreader + EB Garamond / Jost + Outfit (bkz. `Aile.yuz`)
-enum YaziTakimi: String, CaseIterable {
-    case klasik, playfair, syne, karma
-
-    static let secili: YaziTakimi =
-        YaziTakimi(rawValue: UserDefaults.standard.string(forKey: "yaziTakimi") ?? "") ?? .klasik
-}
-
+/// Uygulamanın yazı tipleri (NoraSanat/YaziTipleri, OFL). Z4k–Z4n: Emre üç takımın (sitenin Bodoni/Newsreader/Archivo,
+/// v0'daki Playfair/EB Garamond/Outfit ve Syne/EB Garamond/Jost) ekran görüntülerinden parça parça seçti; bu "karma"
+/// tek takım oldu (Ayarlar'daki deneme seçeneği kalktı). Hangi yüzün nerede kullanıldığı `Aile.yuz`'da.
+/// Değişken yazı tipleri ağırlık (`wght`) ve, Bodoni ile Newsreader'da, optik boyut (`opsz`) ekseniyle verilir. Boyut
+/// Dinamik Yazı'yla ölçeklenir (`stil`). Yazı tipi yüklenemezse sistemin benzeri (serif / varsayılan) kullanılır.
 /// Tek bir yazı tipi yüzü: dosyadaki adları ve değişken eksenlerinin sınırları (fvar)
 struct YaziYuzu {
     let duz: String
@@ -88,11 +73,9 @@ struct YaziYuzu {
 
     static let bodoni = YaziYuzu(duz: "BodoniModa-Regular", italik: "BodoniModa-Italic", agirlikAraligi: 400...900, optikAraligi: 6...96)
     static let newsreader = YaziYuzu(duz: "Newsreader16pt-Regular", italik: "Newsreader16pt-Italic", agirlikAraligi: 200...800, optikAraligi: 6...72)
-    static let archivo = YaziYuzu(duz: "Archivo-SemiBold", italik: nil, agirlikAraligi: 100...900)
     static let playfair = YaziYuzu(duz: "PlayfairDisplay-Regular", italik: "PlayfairDisplay-Italic", agirlikAraligi: 400...900)
     static let ebGaramond = YaziYuzu(duz: "EBGaramond-Regular", italik: "EBGaramond-Italic", agirlikAraligi: 400...800)
     static let outfit = YaziYuzu(duz: "Outfit-Thin", italik: nil, agirlikAraligi: 100...900)
-    static let syne = YaziYuzu(duz: "Syne-Regular", italik: nil, agirlikAraligi: 400...800)
     static let jost = YaziYuzu(duz: "Jost-Regular", italik: "Jost-Italic", agirlikAraligi: 100...900)
 }
 
@@ -100,23 +83,15 @@ enum Yazi {
     enum Aile {
         case serif, sans, okuma
 
-        /// Z4k · karma (Emre üç takımın ekran görüntülerinden parça parça seçti):
+        /// Z4k · karma (Emre üç takımın ekran görüntülerinden parça parça seçti; Z4n'de tek takım):
         /// - büyük adlar (serif ≥ 28: sanatçı adı) → Bodoni Moda; küçük başlıklar (dizi satırı, eser adı) → Playfair Display
         /// - okuma başlıkları (okuma ≥ 24: hikâye başlığı) → Newsreader; okuma metni → EB Garamond
         /// - arayüz (künye satırları, etiketler) → Jost; hikâyenin giriş cümlesi (`Yazi.giris`) → Outfit
         func yuz(boyut: CGFloat) -> YaziYuzu {
-            switch (YaziTakimi.secili, self) {
-            case (.klasik, .serif): return .bodoni
-            case (.klasik, .okuma): return .newsreader
-            case (.klasik, .sans): return .archivo
-            case (.playfair, .serif): return .playfair
-            case (.playfair, .sans): return .outfit
-            case (.syne, .serif): return .syne
-            case (.syne, .sans): return .jost
-            case (.playfair, .okuma), (.syne, .okuma): return .ebGaramond
-            case (.karma, .serif): return boyut >= 28 ? .bodoni : .playfair
-            case (.karma, .okuma): return boyut >= 24 ? .newsreader : .ebGaramond
-            case (.karma, .sans): return .jost
+            switch self {
+            case .serif: return boyut >= 28 ? .bodoni : .playfair
+            case .okuma: return boyut >= 24 ? .newsreader : .ebGaramond
+            case .sans: return .jost
             }
         }
     }
@@ -183,9 +158,8 @@ enum Yazi {
         Font(UIFontMetrics(forTextStyle: stil).scaledFont(for: uiFont(aile, boyut, agirlik: agirlik, italik: italik)))
     }
 
-    /// Hikâyenin giriş cümlesi (alt başlık): karma takımda Outfit, ötekilerde arayüz yazısı
+    /// Hikâyenin giriş cümlesi (alt başlık): Outfit
     static func giris(_ boyut: CGFloat, agirlik: CGFloat = 400, stil: UIFont.TextStyle = .body) -> Font {
-        guard YaziTakimi.secili == .karma else { return sans(boyut, agirlik: agirlik, stil: stil) }
         return Font(UIFontMetrics(forTextStyle: stil).scaledFont(for: uiFont(.outfit, boyut, agirlik: agirlik)))
     }
 
