@@ -200,6 +200,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4h | Hikâyeler'e "Diziler" rafı (Neon): `data/diziler.json`, öne çıkanlardan sonra yatay dizi rafı (3'lü kapak kolajı), dizi sayfası, mevcut `HikayeOkuma`/`HikayeCalari` ile bölüm okuma ve dinleme (`qid` + `commons`), ses yoksa Dinle gizli | — | Z4g | 1 | bitti (#89) |
 | Z4i | Hikâyeler'i uygulamaya bağla (Emre: "daha bütüncül"): sanatçı sayfasında hikâye kartı ve "Dizilerde", Yolculuk durak penceresinde konunun hikâyeleri, Bugün'de günün sanatçısının hikâyesi, okumanın sonunda "Galeride" | K | Z4h | 1 | PR açık (#90) |
 | Z4j | Yazı takımı denemesi (Emre v0'da seçti): Playfair Display · EB Garamond · Outfit ve Syne · EB Garamond · Jost; Ayarlar'da "Yazı takımı", CI'da iki takımın ekran görüntüleri | K | Z4i | 1 | sürüyor (Claude, 2026-11-28) |
+| Z4k | Yazı karması (Emre üç takımın görüntülerinden parça seçti): büyük adlar Bodoni, küçük başlıklar Playfair, hikâye başlığı Newsreader, okuma EB Garamond, arayüz Jost, hikâye girişi Outfit; Ayarlar'da "Karma", CI'da karma görüntüleri. Onaylanınca varsayılan olur, öteki takımlar silinir | K | Z4j | 1 | sürüyor (Claude, 2026-11-28) |
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
 
 **Sekmeler ne zaman yerli olur:**

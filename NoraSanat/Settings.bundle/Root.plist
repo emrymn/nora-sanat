@@ -92,6 +92,7 @@
 				<string>Klasik (Bodoni · Newsreader · Archivo)</string>
 				<string>Playfair · EB Garamond · Outfit</string>
 				<string>Syne · EB Garamond · Jost</string>
+				<string>Karma (seçtiğin parçalar)</string>
 			</array>
 			<key>Type</key>
 			<string>PSMultiValueSpecifier</string>
@@ -100,6 +101,7 @@
 				<string>klasik</string>
 				<string>playfair</string>
 				<string>syne</string>
+				<string>karma</string>
 			</array>
 		</dict>
 	</array>

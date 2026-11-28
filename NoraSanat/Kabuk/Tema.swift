@@ -68,59 +68,55 @@ extension UIColor {
 /// - klasik: Bodoni Moda / Newsreader / Archivo (sitenin)
 /// - playfair: Playfair Display / EB Garamond / Outfit
 /// - syne: Syne / EB Garamond / Jost
+/// - karma (Z4k): Bodoni + Playfair / Newsreader + EB Garamond / Jost + Outfit (bkz. `Aile.yuz`)
 enum YaziTakimi: String, CaseIterable {
-    case klasik, playfair, syne
+    case klasik, playfair, syne, karma
 
     static let secili: YaziTakimi =
         YaziTakimi(rawValue: UserDefaults.standard.string(forKey: "yaziTakimi") ?? "") ?? .klasik
+}
+
+/// Tek bir yazı tipi yüzü: dosyadaki adları ve değişken eksenlerinin sınırları (fvar)
+struct YaziYuzu {
+    let duz: String
+    let italik: String?            // yoksa eğilerek üretilir
+    let agirlikAraligi: ClosedRange<CGFloat>
+    var optikAraligi: ClosedRange<CGFloat>? = nil
+
+    func ad(italik i: Bool) -> String { i ? (italik ?? duz) : duz }
+    var italikVar: Bool { italik != nil }
+
+    static let bodoni = YaziYuzu(duz: "BodoniModa-Regular", italik: "BodoniModa-Italic", agirlikAraligi: 400...900, optikAraligi: 6...96)
+    static let newsreader = YaziYuzu(duz: "Newsreader16pt-Regular", italik: "Newsreader16pt-Italic", agirlikAraligi: 200...800, optikAraligi: 6...72)
+    static let archivo = YaziYuzu(duz: "Archivo-SemiBold", italik: nil, agirlikAraligi: 100...900)
+    static let playfair = YaziYuzu(duz: "PlayfairDisplay-Regular", italik: "PlayfairDisplay-Italic", agirlikAraligi: 400...900)
+    static let ebGaramond = YaziYuzu(duz: "EBGaramond-Regular", italik: "EBGaramond-Italic", agirlikAraligi: 400...800)
+    static let outfit = YaziYuzu(duz: "Outfit-Thin", italik: nil, agirlikAraligi: 100...900)
+    static let syne = YaziYuzu(duz: "Syne-Regular", italik: nil, agirlikAraligi: 400...800)
+    static let jost = YaziYuzu(duz: "Jost-Regular", italik: "Jost-Italic", agirlikAraligi: 100...900)
 }
 
 enum Yazi {
     enum Aile {
         case serif, sans, okuma
 
-        private var takim: YaziTakimi { .secili }
-
-        func ad(italik: Bool) -> String {
-            switch (takim, self) {
-            case (.klasik, .serif): return italik ? "BodoniModa-Italic" : "BodoniModa-Regular"
-            case (.klasik, .okuma): return italik ? "Newsreader16pt-Italic" : "Newsreader16pt-Regular"
-            case (.klasik, .sans): return "Archivo-SemiBold"
-            case (.playfair, .serif): return italik ? "PlayfairDisplay-Italic" : "PlayfairDisplay-Regular"
-            case (.playfair, .sans): return "Outfit-Thin"
-            case (.syne, .serif): return "Syne-Regular"
-            case (.syne, .sans): return italik ? "Jost-Italic" : "Jost-Regular"
-            case (_, .okuma): return italik ? "EBGaramond-Italic" : "EBGaramond-Regular"
-            }
-        }
-
-        /// Yazı tipinin kendi eğik hali var mı (yoksa eğilerek üretilir)
-        var italikVar: Bool {
-            switch (takim, self) {
-            case (.klasik, .sans), (.playfair, .sans), (.syne, .serif): return false
-            default: return true
-            }
-        }
-
-        /// Eksenlerin sınırları (fvar)
-        var agirlikAraligi: ClosedRange<CGFloat> {
-            switch (takim, self) {
-            case (.klasik, .serif): return 400...900
-            case (.klasik, .okuma): return 200...800
-            case (.klasik, .sans): return 100...900
-            case (.playfair, .serif): return 400...900
-            case (.syne, .serif): return 400...800
-            case (_, .okuma): return 400...800
-            case (_, .sans): return 100...900
-            }
-        }
-
-        var optikAraligi: ClosedRange<CGFloat>? {
-            guard takim == .klasik else { return nil }
-            switch self {
-            case .serif: return 6...96
-            case .okuma: return 6...72
-            case .sans: return nil
+        /// Z4k · karma (Emre üç takımın ekran görüntülerinden parça parça seçti):
+        /// - büyük adlar (serif ≥ 28: sanatçı adı) → Bodoni Moda; küçük başlıklar (dizi satırı, eser adı) → Playfair Display
+        /// - okuma başlıkları (okuma ≥ 24: hikâye başlığı) → Newsreader; okuma metni → EB Garamond
+        /// - arayüz (künye satırları, etiketler) → Jost; hikâyenin giriş cümlesi (`Yazi.giris`) → Outfit
+        func yuz(boyut: CGFloat) -> YaziYuzu {
+            switch (YaziTakimi.secili, self) {
+            case (.klasik, .serif): return .bodoni
+            case (.klasik, .okuma): return .newsreader
+            case (.klasik, .sans): return .archivo
+            case (.playfair, .serif): return .playfair
+            case (.playfair, .sans): return .outfit
+            case (.syne, .serif): return .syne
+            case (.syne, .sans): return .jost
+            case (.playfair, .okuma), (.syne, .okuma): return .ebGaramond
+            case (.karma, .serif): return boyut >= 28 ? .bodoni : .playfair
+            case (.karma, .okuma): return boyut >= 24 ? .newsreader : .ebGaramond
+            case (.karma, .sans): return .jost
             }
         }
     }
@@ -139,15 +135,20 @@ enum Yazi {
     }
 
     /// Yazı tipi yüklendi mi (DEBUG tema ekranı gösterir)
-    static func yuklu(_ aile: Aile) -> Bool { UIFont(name: aile.ad(italik: false), size: 12) != nil }
+    static func yuklu(_ aile: Aile) -> Bool { UIFont(name: aile.yuz(boyut: 17).ad(italik: false), size: 12) != nil }
 
     static func uiFont(_ aile: Aile, _ boyut: CGFloat, agirlik: CGFloat = 400, italik: Bool = false) -> UIFont {
+        uiFont(aile.yuz(boyut: boyut), boyut, agirlik: agirlik, italik: italik, serifYedek: aile != .sans)
+    }
+
+    static func uiFont(_ aile: YaziYuzu, _ boyut: CGFloat, agirlik: CGFloat = 400, italik: Bool = false,
+                       serifYedek: Bool = false) -> UIFont {
         kaydet()
         let ad = aile.ad(italik: italik)
         guard UIFont(name: ad, size: boyut) != nil else {
             let sistem = UIFont.systemFont(ofSize: boyut, weight: sistemAgirligi(agirlik))
             var tanim = sistem.fontDescriptor
-            if aile != .sans, let s = tanim.withDesign(.serif) { tanim = s }
+            if serifYedek, let s = tanim.withDesign(.serif) { tanim = s }
             if italik, let i = tanim.withSymbolicTraits(.traitItalic) { tanim = i }
             return UIFont(descriptor: tanim, size: boyut)
         }
@@ -180,6 +181,12 @@ enum Yazi {
     static func font(_ aile: Aile, _ boyut: CGFloat, agirlik: CGFloat = 400, italik: Bool = false,
                      stil: UIFont.TextStyle = .body) -> Font {
         Font(UIFontMetrics(forTextStyle: stil).scaledFont(for: uiFont(aile, boyut, agirlik: agirlik, italik: italik)))
+    }
+
+    /// Hikâyenin giriş cümlesi (alt başlık): karma takımda Outfit, ötekilerde arayüz yazısı
+    static func giris(_ boyut: CGFloat, agirlik: CGFloat = 400, stil: UIFont.TextStyle = .body) -> Font {
+        guard YaziTakimi.secili == .karma else { return sans(boyut, agirlik: agirlik, stil: stil) }
+        return Font(UIFontMetrics(forTextStyle: stil).scaledFont(for: uiFont(.outfit, boyut, agirlik: agirlik)))
     }
 
     /// Bodoni Moda (sitede başlıklar 400–500)
