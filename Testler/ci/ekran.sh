@@ -580,7 +580,7 @@ hikayeler() {
   ilk_acilis
   # Z4f: ana ekran bütün hikâyelerin ızgarası (süzgeç: dönem, beğendiklerim); tam ekran çalar (büyük eser + altyazı). Okuma yeri ve beğeni yazan çekimler
   # (-hikayeDevam, -hikayeCalar) en sonda: öncekiler temiz telefonla (Vermeer baştan açılsın).
-  for IS in "ana|Diziler|-adres #/hikayeler" \
+  for IS in "ana|Temalar|-adres #/hikayeler" \
             "okuma|1632|-adres #/hikaye/johannes-vermeer" \
             "okuma-eser|nemle ba|-adres #/hikaye/johannes-vermeer -hikayeKaydir eser" \
             "dinleme|1653|-adres #/hikaye/johannes-vermeer -hikayeDinle 5" \
@@ -595,7 +595,7 @@ hikayeler() {
             "kopru-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer" \
             "kopru-sanatci-dizi|dk okuma|-adres #/sanatci/michelangelo" \
             "kopru-galeride|eserleri|-adres #/hikaye/johannes-vermeer -hikayeKaydir galeride" \
-            "yazi-karma-ana|Diziler|-adres #/hikayeler -yaziTakimi karma" \
+            "yazi-karma-ana|Temalar|-adres #/hikayeler -yaziTakimi karma" \
             "yazi-karma-okuma|1632|-adres #/hikaye/johannes-vermeer -yaziTakimi karma" \
             "yazi-karma-galeride|eserleri|-adres #/hikaye/johannes-vermeer -hikayeKaydir galeride -yaziTakimi karma" \
             "yazi-karma-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer -yaziTakimi karma" \

@@ -601,13 +601,13 @@ struct HikayeAna: View {
         if !liste.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("Diziler")
+                    Text("Temalar")
                         .font(Yazi.okuma(22, agirlik: 600, stil: .title2))
                         .tracking(-0.3)
                         .foregroundStyle(c.yazi)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
-                    Text("\(liste.count) dizi")
+                    Text("\(liste.count) tema")
                         .font(Yazi.sans(12.5, stil: .footnote))
                         .foregroundStyle(c.yazi3)
                 }
@@ -898,7 +898,7 @@ struct HikayeArama: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if !bolumSonucu.isEmpty {
-                        Text("Dizi bölümleri")
+                        Text("Tema bölümleri")
                             .font(Yazi.sans(12.5, agirlik: 600))
                             .foregroundStyle(c.pirinc)
                             .padding(.top, 10).padding(.bottom, 4)
@@ -910,7 +910,7 @@ struct HikayeArama: View {
                                         .frame(width: 56, height: 56)
                                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text("\(depo.dizi(b.dizi)?.ad ?? "Dizi") · \(b.sira). bölüm")
+                                        Text("\(depo.dizi(b.dizi)?.ad ?? "Tema") · \(b.sira). bölüm")
                                             .font(Yazi.sans(11.5, agirlik: 600)).foregroundStyle(c.pirinc).lineLimit(1)
                                         Text(b.baslik).font(Yazi.okuma(17, agirlik: 600)).foregroundStyle(c.yazi)
                                             .lineLimit(2)

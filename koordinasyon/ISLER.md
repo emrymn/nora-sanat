@@ -201,6 +201,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4i | Hikâyeler'i uygulamaya bağla (Emre: "daha bütüncül"): sanatçı sayfasında hikâye kartı ve "Dizilerde", Yolculuk durak penceresinde konunun hikâyeleri, Bugün'de günün sanatçısının hikâyesi, okumanın sonunda "Galeride" | K | Z4h | 1 | PR açık (#90) |
 | Z4j | Yazı takımı denemesi (Emre v0'da seçti): Playfair Display · EB Garamond · Outfit ve Syne · EB Garamond · Jost; Ayarlar'da "Yazı takımı", CI'da iki takımın ekran görüntüleri | K | Z4i | 1 | sürüyor (Claude, 2026-11-28) |
 | Z4k | Yazı karması (Emre üç takımın görüntülerinden parça seçti): büyük adlar Bodoni, küçük başlıklar Playfair, hikâye başlığı Newsreader, okuma EB Garamond, arayüz Jost, hikâye girişi Outfit; Ayarlar'da "Karma", CI'da karma görüntüleri. Onaylanınca varsayılan olur, öteki takımlar silinir | K | Z4j | 1 | sürüyor (Claude, 2026-11-28) |
+| Z4l | "Diziler" → "Temalar" (Emre istedi; kategori yok): raf başlığı, sayım, arama, sanatçı sayfasındaki "Temalarda", okumada geri düğmesi, tema sayfası; veri ve kod adları (dizi) değişmedi | K | Z4k | 1 | sürüyor (Claude, 2026-11-28) |
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
 
 **Sekmeler ne zaman yerli olur:**
