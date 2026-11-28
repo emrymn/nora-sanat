@@ -587,7 +587,9 @@ hikayeler() {
             "dinleme-gunduz|1653|-adres #/hikaye/johannes-vermeer -hikayeDinle 5 -hikayeTema gunduz" \
             "son|Daha fazla|-adres #/hikaye/johannes-vermeer -hikayeKaydir son" \
             "mini|Johannes Vermeer|-adres #/hikayeler -hikayeMini johannes-vermeer" \
-            "donem|XIII|-adres #/hikayeler -hikayeSuzgec donem" \
+            "raflar|Gotik|-adres #/hikayeler -hikayeRaflar" \
+            "raf-tumu|Leonardo|-adres #/hikayeler -hikayeListe yuksek-kuzey" \
+            "tumunu-gor|Cimabue|-adres #/hikayeler -hikayeListe tumu" \
             "ana-devam|Devam et|-adres #/hikayeler -hikayeDevam" \
             "begendiklerim|Vermeer|-adres #/hikayeler -hikayeSuzgec begendiklerim" \
             "calar|Bölümler|-adres #/hikayeler -hikayeCalar johannes-vermeer" \

@@ -202,10 +202,9 @@ struct HikayeMiniCalar: View {
 enum HikayeProva {
     static var suzgec: HikayeAna.Suzgec {
         switch NoraSanatApp.arguman("-hikayeSuzgec") {
-        case "donem": return .donem
         case "begendiklerim": return .begendiklerim
         case "sonraOku": return .sonraOku
-        default: return .tumu
+        default: return .raflar
         }
     }
 
