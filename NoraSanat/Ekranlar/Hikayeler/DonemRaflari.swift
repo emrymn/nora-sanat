@@ -5,7 +5,10 @@ import NoraCekirdek
 import SwiftUI
 
 /// Bir dönem rafı: başlık + "Tümü (n)", yana kayan hikâye kutuları, altında o dönemin tema bölümü
+/// Emre: rafta en çok 5 hikâye; 5'ten fazlaysa başlığın yanında "Tümünü göster", değilse bağlantı yok
 struct DonemRafi: View {
+    static let enCok = 5
+
     let grup: HikayeRaflari.Grup<SanatciHikayesi, DiziBolumu>
     let kartGenisligi: CGFloat
     let ac: (String) -> Void
@@ -30,9 +33,10 @@ struct DonemRafi: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 6)
+                if grup.hikayeler.count > Self.enCok {
                 Button(action: tumunuAc) {
                     HStack(spacing: 3) {
-                        Text("Tümü (\(grup.hikayeler.count))")
+                        Text("Tümünü göster")
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                     }
                     .font(Yazi.sans(13, agirlik: 600))
@@ -43,12 +47,13 @@ struct DonemRafi: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(grup.raf.ad): tümü, \(grup.hikayeler.count) hikâye")
                 .accessibilityIdentifier("raf-tumu-\(grup.raf.rawValue)")
+                }
             }
             .padding(.horizontal, 22)
 
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 14) {
-                    ForEach(grup.hikayeler) { h in
+                    ForEach(grup.hikayeler.prefix(Self.enCok)) { h in
                         HikayeKutusu(hikaye: h, ac: ac).frame(width: kartGenisligi)
                     }
                 }

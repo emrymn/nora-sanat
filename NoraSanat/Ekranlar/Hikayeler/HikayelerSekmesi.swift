@@ -665,7 +665,7 @@ struct HikayeAna: View {
             Spacer(minLength: 8)
             Button { listeAc(.tumu) } label: {
                 HStack(spacing: 3) {
-                    Text("Tümünü gör (\(depo.hikayeler.count))")
+                    Text("Tümünü gör")
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                 }
                 .font(Yazi.sans(13, agirlik: 600))
