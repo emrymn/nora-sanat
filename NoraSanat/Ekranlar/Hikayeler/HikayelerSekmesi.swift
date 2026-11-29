@@ -401,7 +401,7 @@ struct HikayeAna: View {
                         KapakUstu.zemin
                         UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 28])
                             .frame(width: genislik, height: kapakYuksekligi)
-                            .modifier(KapakYuruyusu())
+                            // Z4p: Çalış'taki kapak yürüyüşü (yakınlaşıp uzaklaşma) burada yok (Emre: "kendi kendine oluyor")
                     }
                     .frame(width: genislik, height: kapakYuksekligi)
                     .clipped()
