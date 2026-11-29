@@ -23,8 +23,6 @@ struct HikayeTamCalar: View {
     @State private var asagi: CGFloat = 0
     /// Denetimler görünür (resme dokununca gizlenir/açılır; altyazı hep görünür)
     @State private var arayuz = true
-    /// Eserin yavaş yakınlaşması (hareket azaltılmışsa yok)
-    @State private var yakin = false
 
     private var azHareket: Bool { hareketAz || tema.ayar.hareketAzaltilmis }
     private var pirinc: Color { Color(tema.renkler.pirinc) }
@@ -122,15 +120,13 @@ struct HikayeTamCalar: View {
     // MARK: Eser (büyük ekran)
 
     /// Z4f (Emre: "dinleme kısmında resim büyük ekran, altta altyazı gibi hikâye anlatımı"): bölümün eseri bütün ekranda,
-    /// kırpılmadan; yavaşça yakınlaşır. Dokununca denetimler gizlenir/açılır.
+    /// kırpılmadan. Dokununca denetimler gizlenir/açılır. Z4o: yavaş yakınlaşma kalktı (Emre: "yaklaştırıp uzaklaştırıyor").
     private func eser(_ e: HikayeEserBilgisi?) -> some View {
         GeometryReader { g in
             ZStack {
                 if let e {
                     UzakGorsel(url: e.url, icerik: .fit, yedek: e.yedek)
                         .frame(width: g.size.width, height: g.size.height)
-                        .scaleEffect(yakin && !azHareket ? 1.07 : 1)
-                        .animation(azHareket ? nil : .linear(duration: 14), value: yakin)
                         .id(e.eser.qid ?? "")
                         .transition(.opacity)
                 }
@@ -143,13 +139,6 @@ struct HikayeTamCalar: View {
         .contentShape(Rectangle())
         .onTapGesture { arayuz.toggle() }
         .gesture(asagiCek)
-        .onChange(of: e?.eser.qid, initial: true) { _, _ in
-            yakin = false
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(60))
-                yakin = true
-            }
-        }
         .accessibilityLabel(e.map { "Eser: \($0.eser.gorunenAd)" } ?? "Eser")
         .accessibilityHint("Denetimleri göster ya da gizle")
         .accessibilityAddTraits(.isButton)
