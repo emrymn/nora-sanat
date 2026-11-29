@@ -204,8 +204,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4l | "Diziler" → "Temalar" (Emre istedi; kategori yok): raf başlığı, sayım, arama, sanatçı sayfasındaki "Temalarda", okumada geri düğmesi, tema sayfası; veri ve kod adları (dizi) değişmedi | K | Z4k | 1 | bitti (#93, 2026-11-28) |
 | Z4m | Hikâyeler'de dönem rafları (Emre Gemini'nin Öneri A'sını seçti, dal claude/tasarim-hikayeler): altı dönem rafı (akım sırasına göre, `HikayeRaflari` + test), her rafta "Tümü (n)" ve "Bu dönemin teması" köprüsü; Emre'nin eki: "Tümünü gör" (bütün hikâyeler, dönem başlıklarıyla). Eski "Tümü/Dönem" ızgarası kalktı | K | Z4l | 1 | bitti (#94, 2026-11-28) |
 | Z4n | Yazı karması varsayılan ve tek takım: Ayarlar\'daki "Yazı takımı" denemesi kalktı, Archivo ve Syne dosyaları silindi, CI\'daki yazı çekimleri kalktı | K | Z4m | 1 | sürüyor (Claude, 2026-11-28) |
-| Z4o | Tam ekran dinlemede eserin yavaş yakınlaşması kalktı (Emre: "yaklaştırıp uzaklaştırıyor") | K | Z4n | 1 | bitti (#96, 2026-11-29) |
-| Z4p | Hikâyeler'in öne çıkan kapağında Çalış'tan gelen kapak yürüyüşü (kendi kendine yakınlaşıp uzaklaşma) kalktı; Çalış'ta duruyor | K | Z4o | 1 | sürüyor (Claude, 2026-11-29) |
+| Z4o | Tam ekran dinlemede eserin yavaş yakınlaşması kalktı (Emre: "yaklaştırıp uzaklaştırıyor") | K | Z4n | 1 | geri alındı (Emre istedi; asıl istenen Z4p, 2026-11-29) |
+| Z4p | Hikâyeler'in öne çıkan kapağında Çalış'tan gelen kapak yürüyüşü (kendi kendine yakınlaşıp uzaklaşma) kalktı; Çalış'ta duruyor | K | Z4o | 1 | bitti (#97, 2026-11-29) |
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
 
 **Sekmeler ne zaman yerli olur:**
