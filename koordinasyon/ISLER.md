@@ -207,7 +207,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4o | Tam ekran dinlemede eserin yavaş yakınlaşması kalktı (Emre: "yaklaştırıp uzaklaştırıyor") | K | Z4n | 1 | geri alındı (Emre istedi; asıl istenen Z4p, 2026-11-29) |
 | Z4p | Hikâyeler'in öne çıkan kapağında Çalış'tan gelen kapak yürüyüşü (kendi kendine yakınlaşıp uzaklaşma) kalktı; Çalış'ta duruyor | K | Z4o | 1 | bitti (#97, 2026-11-29) |
 | Z4q | Yeni kurulum boş ilerlemeyle başlar: gizli siteden ilerleme taşıma kalktı, site betiklerine 15 sn sınır (simülatörde sekmeler sonsuza kadar "hazırlanıyor…" diyordu) | K | — | 1 | PR açık (#99, 2026-12-11) |
-| Z4r | Uygulama siteyi kendi alan adından (`atlas.noracloud.ai`) okur: `sanat-atlasi.pages.dev` Türkiye'de kapalı | K | Z4q | 1 | sürüyor (Claude, 2026-12-11) |
+| Z4r | Uygulama siteyi kendi alan adından (`atlas.noracloud.ai`) okur: `sanat-atlasi.pages.dev` Türkiye'de kapalı | K | Z4q | 1 | PR açık (#100, 2026-12-11) |
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
 
 **Sekmeler ne zaman yerli olur:**
@@ -1410,7 +1410,7 @@ Taşımadan ayrıdır; sitede karşılığı olmadığı için kâhin yerine dav
 - **CI:** `derle` 563bd0a'da yeşil (iki yeni test geçti). Bu oturumda Swift yoktu.
 
 ### Z4r · Site kendi alan adından (Claude)
-**Devir notu:** Claude, 2026-12-11 · dal `claude/Z4r-alan-adi` (Z4q'nun üstünde; #99'dan sonra birleşir).
+**Devir notu:** Claude, 2026-12-11 · [PR #100](https://github.com/emrymn/nora-sanat/pull/100) · dal `claude/Z4r-alan-adi` (Z4q'nun üstünde; #99'dan sonra birleşir).
 - **Neden:** Z4q'nun hata satırı Emre'nin simülatöründe "sanat-atlasi.pages.dev: data/ikonografi.json · Sunucu zamanında cevap vermedi" dedi. Emre'nin Mac'inde `curl` 30 sn'de zaman aşımına uğradı; telefonun Safari'sinde adres ne Wi-Fi'de ne mobil veride açıldı. Haberlere göre Cloudflare Pages (`*.pages.dev`) Türkiye'de 25 Kasım 2025'ten beri erişime kapalı (kaçak maç yayınları kararı). Telefon eski kopyalarla çalıştığı için fark edilmemişti; aynı kod GitHub'ın (ABD) simülatöründe sorunsuz.
 - **Ne değişti:** `SiteVerisi.site` = `https://atlas.noracloud.ai/`. Veri dosyaları, sitenin kendi görselleri (`GorselAdresleri` kökü), imzalar ve widget (`TabloYukleyici`) buradan türer.
 - **Bilerek değişmeyen:** `WebKabugu.adres` (gizli site) eski adreste: sitenin localStorage kaydı adrese bağlı, taşınırsa telefondaki eski kayıt (elle odaklar) okunamaz. `WKAppBoundDomains` bu yüzden değişmedi.
