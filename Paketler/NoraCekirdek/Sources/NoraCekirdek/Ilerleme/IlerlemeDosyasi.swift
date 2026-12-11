@@ -57,11 +57,12 @@ public final class IlerlemeDosyasi: @unchecked Sendable {
         return nil
     }
 
-    /// Z4q: kayıt; hiç kayıt yoksa (yeni kurulum) boş ilerleme (`varsayilanIlerleme`) yazılır ve o döner.
-    /// Var olan kayda dokunulmaz. Okunamayan kayıt kilitlenir ve hata atılır: üstüne boş ilerleme yazılmaz.
-    public func okuYaDaBaslat(bugun: String, simdi: String) throws -> SiraliNesne {
+    /// Z4q: kayıt; hiç kayıt yoksa (yeni kurulum) boş ilerleme (`varsayilanIlerleme(islenen)`) yazılır ve o döner.
+    /// `islenen`: sitenin başlangıç konuları (`IlerlemeKurallari.baslangicKonulari`). Var olan kayda dokunulmaz.
+    /// Okunamayan kayıt kilitlenir ve hata atılır: üstüne boş ilerleme yazılmaz.
+    public func okuYaDaBaslat(bugun: String, simdi: String, islenen: [JSONDeger] = []) throws -> SiraliNesne {
         if let k = try oku(bugun: bugun, simdi: simdi) { return k }
-        return try yaz(IlerlemeKurallari.varsayilan(bugun: bugun, simdi: simdi), beklenen: nil)
+        return try yaz(IlerlemeKurallari.varsayilan(islenen: islenen, bugun: bugun, simdi: simdi), beklenen: nil)
     }
 
     /// Yazar ve yeni numarasıyla kaydı döndürür. `beklenen`: okunduğu andaki kayitNo (nil: denetleme; ilk kayıt, taşıma,

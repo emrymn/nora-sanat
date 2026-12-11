@@ -1399,6 +1399,7 @@ Taşımadan ayrıdır; sitede karşılığı olmadığı için kâhin yerine dav
   - `IlerlemeKoprusu.yuklu` taşıma yerine bunu kullanır; yeni kurulumda `ElleOdaklar.yeniKurulum()` alındı işaretini koyar. `tasi()` silindi; `okumaBetigi` kullanılmıyor ama duruyor.
   - `WebKabugu.gerekli` = dosya var ve elle odaklar alınmadı (ya da DEBUG `-yalnizSite`). Yeni kurulumda site hiç açılmaz.
   - `calistir`: ayna betiği en çok `betikSuresi` (15 sn) bekler, sonra `.siteYok`. `benBetigi` (Ben'in betikleri) ayrı çağrı ve süresiz kaldı; yalnız site açıkken çalışır, önce süreli aynayı bekler.
+  - Yeni kurulumun boş ilerlemesi sitenin başlangıç konularıyla başlar (`data/baslangic_ilerleme.json`: 1-6, 9, 10, 11; sitenin `ilerlemeYukle`'si gibi). `IlerlemeKurallari.baslangicKonulari` dosyayı okur, `okuYaDaBaslat(…, islenen:)` yazar; köprü dosyayı en çok `baslangicSuresi` (8 sn) bekler, inmezse boş başlar (+1 test). İlk sürümde liste boştu: yeni kurulumda Çalış "Henüz açık sanatçı yok" diyordu (PR #100'ün `ekran (calis)` işi bunu yakaladı).
 - **Değişmeyen:** dosyası olan kurulum (Emre'nin telefonu) aynı yoldan açılır; ilerlemeye dokunulmaz.
 - **Bugün hatası (Emre'nin isteğiyle, G klasörüne dokunuldu; açık PR'larla çakışma yok):** kodda simülatöre özgü bir neden bulunamadı: bütün adresler https, ATS ayarı yok, süreler makul (veri 20 sn, görsel 30 sn). Telefon eski kopyayla indirme sorunlarını gizlediği için asıl neden görünmüyordu. Şimdi:
   - `AgHatasi` (NoraCekirdek): URLError, HTTP durumu ve indirme hatalarının kısa Türkçe nedeni (+test).
