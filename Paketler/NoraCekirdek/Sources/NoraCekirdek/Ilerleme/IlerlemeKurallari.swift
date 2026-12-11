@@ -59,6 +59,14 @@ public enum IlerlemeKurallari {
         ])
     }
 
+    /// Z4q: sitenin başlangıç konuları (`data/baslangic_ilerleme.json` → `islenen`; js/depo.js `ilerlemeYukle`). Yeni
+    /// kurulumun boş ilerlemesi bunlarla başlar. Dosya yoksa ya da okunamazsa boş liste (site de öyle yapar); tam sayı
+    /// olmayanlar atılır (sonraki doğrulama onları kabul etmez).
+    public static func baslangicKonulari(_ veri: Data?) -> [JSONDeger] {
+        guard let veri, let j = try? JSONDeger.coz(veri), let l = j["islenen"]?.dizi else { return [] }
+        return l.filter(\.tamSayiMi)
+    }
+
     static let varsayilanAyarlar = SiraliNesne([
         ("gunlukKart", .sayi(20)), ("tema", .metin(varsayilanTema)), ("tanisma", .mantik(true)), ("rozet", .mantik(false)),
         ("egim", .mantik(true)), ("titresim", .mantik(true)), ("hareket", .metin("tam")), ("yazi", .metin("standart")),

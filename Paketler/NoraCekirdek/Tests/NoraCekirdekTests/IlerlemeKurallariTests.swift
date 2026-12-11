@@ -201,6 +201,21 @@ final class IlerlemeDosyasiTests: XCTestCase {
         XCTAssertEqual(try IlerlemeDosyasi(klasor: klasor).oku(bugun: bugun, simdi: simdi)?["kayitNo"], .sayi(2))
     }
 
+    /// Z4q: yeni kurulum sitenin başlangıç konularıyla başlar (data/baslangic_ilerleme.json, sitedeki gibi)
+    func testBaslangicKonulari() throws {
+        let veri = Data(#"{"islenen":[1,2,3,4,5,6,9,10,11],"tarih":"2026-10-19","not":"x"}"#.utf8)
+        let l = IlerlemeKurallari.baslangicKonulari(veri)
+        XCTAssertEqual(l, [1, 2, 3, 4, 5, 6, 9, 10, 11].map { JSONDeger.sayi(Double($0)) })
+        XCTAssertEqual(IlerlemeKurallari.baslangicKonulari(nil), [])
+        XCTAssertEqual(IlerlemeKurallari.baslangicKonulari(Data("<html>".utf8)), [])
+        XCTAssertEqual(IlerlemeKurallari.baslangicKonulari(Data(#"{"islenen":[1,"x",2.5,3]}"#.utf8)), [.sayi(1), .sayi(3)])
+
+        let d = IlerlemeDosyasi(klasor: klasor)
+        let k = try d.okuYaDaBaslat(bugun: bugun, simdi: simdi, islenen: l)
+        XCTAssertEqual(k["islenen"], .dizi(l))
+        XCTAssertEqual(try IlerlemeDosyasi(klasor: klasor).oku(bugun: bugun, simdi: simdi)?["islenen"], .dizi(l))
+    }
+
     /// Z4q: okunamayan kaydın üstüne boş ilerleme yazılmaz
     func testOkuYaDaBaslatBozukKayit() throws {
         let d = IlerlemeDosyasi(klasor: klasor)

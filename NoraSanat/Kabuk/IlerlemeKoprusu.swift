@@ -122,16 +122,34 @@ final class IlerlemeKoprusu {
         }
     }
 
-    /// Dosyadaki kayıt; dosya yoksa (yeni kurulum) boş ilerleme yazılır (Z4q: siteden taşıma kalktı).
-    /// Başarısız olursa bir sonraki çağrıda yeniden denenir.
+    /// Z4q: yeni kurulumda sitenin başlangıç konuları en çok bu kadar beklenir
+    var baslangicSuresi: TimeInterval = 8
+
+    /// Z4q: sitenin başlangıç konuları (`data/baslangic_ilerleme.json`; sitede ilk açılışta 1-6, 9, 10, 11 işlenmiş
+    /// gelir, Çalış ve Bugün bunlarla dolu açılır). İnmezse (internet yok, süre doldu) boş: site de dosya yoksa boş başlar.
+    private func baslangicKonulari() async -> [JSONDeger] {
+        let sure = baslangicSuresi
+        return await withCheckedContinuation { devam in
+            let tek = TekSefer(devam)
+            Task { tek.bitir(IlerlemeKurallari.baslangicKonulari(await SiteVerisi().veri("baslangic_ilerleme.json"))) }
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(sure * 1_000_000_000))
+                tek.bitir([])
+            }
+        }
+    }
+
+    /// Dosyadaki kayıt; dosya yoksa (yeni kurulum) sitenin başlangıç konularıyla boş ilerleme yazılır (Z4q: siteden
+    /// taşıma kalktı). Başarısız olursa bir sonraki çağrıda yeniden denenir.
     private func yuklu() async throws -> SiraliNesne {
         if let kayit { return kayit }
         if let yukleme { return try await yukleme.value }
         let t = Task { () throws -> SiraliNesne in
             let yeniKurulum = !dosya.varMi
+            let baslangic = yeniKurulum ? await baslangicKonulari() : []
             let k: SiraliNesne
             do {
-                k = try dosya.okuYaDaBaslat(bugun: Self.bugun, simdi: Self.simdi)
+                k = try dosya.okuYaDaBaslat(bugun: Self.bugun, simdi: Self.simdi, islenen: baslangic)
             } catch IlerlemeDosyasi.Hata.okunamadi(let m) {
                 throw Hata.bozuk(m)
             }
@@ -260,14 +278,14 @@ final class IlerlemeKoprusu {
     }
 }
 
-/// Z4q: bir devamı yalnız bir kez sürdürür (site betiği mi, süre mi önce biterse)
-private final class TekSefer: @unchecked Sendable {
+/// Z4q: bir devamı yalnız bir kez sürdürür (site betiği ya da indirme mi, süre mi önce biterse)
+private final class TekSefer<T>: @unchecked Sendable {
     private let kilit = NSLock()
-    private var devam: CheckedContinuation<Result<Any?, Error>, Never>?
+    private var devam: CheckedContinuation<T, Never>?
 
-    init(_ devam: CheckedContinuation<Result<Any?, Error>, Never>) { self.devam = devam }
+    init(_ devam: CheckedContinuation<T, Never>) { self.devam = devam }
 
-    func bitir(_ sonuc: Result<Any?, Error>) {
+    func bitir(_ sonuc: T) {
         kilit.lock()
         let d = devam
         devam = nil
