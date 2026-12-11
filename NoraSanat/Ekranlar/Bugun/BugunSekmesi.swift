@@ -64,6 +64,9 @@ struct BugunSekmesi: View {
       } else if let hata = depo.hata {
         ContentUnavailableView {
           Text(hata)
+        } description: {
+          // Z4q: neyin neden inmediği (ör. "sanat-atlasi.pages.dev: data/yuruyus.json · İnternet bağlantısı yok")
+          if let neden = depo.neden { Text(neden) }
         } actions: {
           Button("Yeniden dene") { deneme += 1 }
         }

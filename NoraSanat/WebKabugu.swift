@@ -17,13 +17,16 @@ struct WebKabugu: UIViewRepresentable {
     static let adres = URL(string: "https://sanat-atlasi.pages.dev/")!
 
     /// Z2c-3b: site artık yalnız gerektiğinde kurulur. Bütün ekranlar, ilerleme, renkler ve sayaçlar Swift'te; site
-    /// (1) ilerleme bir kez taşınmadıysa (dosya yok), (2) cihazdaki elle odaklar alınmadıysa ve (3) DEBUG `-yalnizSite`
+    /// (1) ilerleme dosyası olan bir kurulumda cihazdaki elle odaklar henüz alınmadıysa ve (2) DEBUG `-yalnizSite`
     /// (CI karşılaştırmaları) ile açılır. Açılışta bir kez karar verilir.
+    /// Z4q: yeni kurulumda (ilerleme dosyası yok) site hiç açılmaz: taşınacak ilerleme de elle odak da yoktur;
+    /// uygulama boş ilerlemeyle başlar (`IlerlemeKoprusu.yuklu`). Eskiden burada site beklenirdi ve internet
+    /// yavaşsa ya da site cevap vermezse sekmeler sonsuza kadar "hazırlanıyor…" derdi.
     @MainActor static let gerekli: Bool = {
         #if DEBUG
         if CommandLine.arguments.contains("-yalnizSite") { return true }
         #endif
-        return !IlerlemeKoprusu.shared.dosya.varMi || !ElleOdaklar.alindiMi
+        return IlerlemeKoprusu.shared.dosya.varMi && !ElleOdaklar.alindiMi
     }()
 
     let tema: TemaDeposu
