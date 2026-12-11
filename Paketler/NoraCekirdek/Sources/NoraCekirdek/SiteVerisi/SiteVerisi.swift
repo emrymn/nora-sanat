@@ -25,6 +25,11 @@ public actor SiteVerisi {
     let kok: URL
     let oturum: URLSession
     private var katalogBellegi: (zaman: Date, katalog: SiteKatalogu)?
+    /// Z4q: son başarısız indirmenin nedeni ("sunucu: neden"; `AgHatasi`). İndirilemeyen dosyada eski kopya dönse de
+    /// yazılır; ekran hata gösterirken nedenini buradan alır. `sonHatayiSil` ile sıfırlanır.
+    public private(set) var sonHata: String?
+
+    public func sonHatayiSil() { sonHata = nil }
 
     /// - Parameters:
     ///   - klasor: önbellek klasörü (varsayılan: Caches/SiteVerisi)
@@ -113,13 +118,28 @@ public actor SiteVerisi {
     func indir(_ dosya: String, onek: String = "data/", json: Bool = true) async -> Data? {
         guard let url = URL(string: onek + dosya, relativeTo: kok) else { return nil }
         let istek = URLRequest(url: url)
-        let sonuc: (Data, URLResponse)? = await withCheckedContinuation { devam in
+        let sonuc: Result<(Data, URLResponse), Error> = await withCheckedContinuation { devam in
             oturum.dataTask(with: istek) { d, y, h in
-                devam.resume(returning: h == nil && d != nil && y != nil ? (d!, y!) : nil)
+                if let d, let y, h == nil { devam.resume(returning: .success((d, y))) }
+                else { devam.resume(returning: .failure(h ?? URLError(.badServerResponse))) }
             }.resume()
         }
-        guard let (d, y) = sonuc, (y as? HTTPURLResponse)?.statusCode == 200,
-              !json || (try? JSONDeger.coz(d)) != nil else { return nil }
-        return d
+        let ad = (url.host.map { $0 + ": " } ?? "") + onek + dosya
+        switch sonuc {
+        case .failure(let h):
+            sonHata = ad + " · " + AgHatasi.neden(h)
+            return nil
+        case .success(let (d, y)):
+            let durum = (y as? HTTPURLResponse)?.statusCode ?? 0
+            guard durum == 200 else {
+                sonHata = ad + " · " + AgHatasi.neden(durum: durum)
+                return nil
+            }
+            guard !json || (try? JSONDeger.coz(d)) != nil else {
+                sonHata = ad + " · JSON değil (araya giren bir sayfa olabilir)"
+                return nil
+            }
+            return d
+        }
     }
 }

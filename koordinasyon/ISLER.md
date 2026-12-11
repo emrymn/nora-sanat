@@ -1400,7 +1400,11 @@ Taşımadan ayrıdır; sitede karşılığı olmadığı için kâhin yerine dav
   - `WebKabugu.gerekli` = dosya var ve elle odaklar alınmadı (ya da DEBUG `-yalnizSite`). Yeni kurulumda site hiç açılmaz.
   - `calistir`: ayna betiği en çok `betikSuresi` (15 sn) bekler, sonra `.siteYok`. `benBetigi` (Ben'in betikleri) ayrı çağrı ve süresiz kaldı; yalnız site açıkken çalışır, önce süreli aynayı bekler.
 - **Değişmeyen:** dosyası olan kurulum (Emre'nin telefonu) aynı yoldan açılır; ilerlemeye dokunulmaz.
-- **Kalan:** Bugün'ün "Yeniden dene"si denerken hata yazısını silmiyor ve gösterge çıkarmıyor (G klasörü, ayrı iş). Simülatör siteye çıkamıyorsa veri sekmeleri yine hata verir, ama artık sonsuza kadar dönmez.
+- **Bugün hatası (Emre'nin isteğiyle, G klasörüne dokunuldu; açık PR'larla çakışma yok):** kodda simülatöre özgü bir neden bulunamadı: bütün adresler https, ATS ayarı yok, süreler makul (veri 20 sn, görsel 30 sn). Telefon eski kopyayla indirme sorunlarını gizlediği için asıl neden görünmüyordu. Şimdi:
+  - `AgHatasi` (NoraCekirdek): URLError, HTTP durumu ve indirme hatalarının kısa Türkçe nedeni (+test).
+  - `SiteVerisi.sonHata`: son inemeyen dosyanın "sunucu: dosya · neden"i; `sonHatayiSil` (+test).
+  - `BugunDeposu`: "Yeniden dene"de eski hata kalkar, gösterge çıkar; hata olunca nedeni (veri dosyası ya da görsel; görsel için bir kez daha denenip nedeni alınır) hatanın altında görünür ve Ayarlar → Gelişmiş → Hata günlüğü'ne ("bugun") yazılır.
+- **Kalan:** asıl ağ nedeni Emre'nin Mac'inde görülecek (simülatörde hatanın altındaki satır). Öbür sekmelerin hata ekranları nedeni henüz göstermiyor.
 - **Bilinen sınır:** Z2b öncesi bir sürümden doğrudan güncellenen, ilerleme dosyası olmayan bir kurulum artık boş başlar; sitedeki eski veri silinmez ama taşınmaz. Bilinen tek kurulum (telefon) çoktan taşındı: sekmeleri dosyadan okuyor.
 - **CI:** `derle` 563bd0a'da yeşil (iki yeni test geçti). Bu oturumda Swift yoktu.
 
