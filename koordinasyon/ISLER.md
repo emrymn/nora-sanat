@@ -1398,10 +1398,11 @@ Taşımadan ayrıdır; sitede karşılığı olmadığı için kâhin yerine dav
   - `IlerlemeDosyasi.okuYaDaBaslat`: kayıt yoksa `IlerlemeKurallari.varsayilan` yazılır; okunamayan kaydın üstüne yazılmaz (+2 test, `IlerlemeKurallariTests`).
   - `IlerlemeKoprusu.yuklu` taşıma yerine bunu kullanır; yeni kurulumda `ElleOdaklar.yeniKurulum()` alındı işaretini koyar. `tasi()` silindi; `okumaBetigi` kullanılmıyor ama duruyor.
   - `WebKabugu.gerekli` = dosya var ve elle odaklar alınmadı (ya da DEBUG `-yalnizSite`). Yeni kurulumda site hiç açılmaz.
-  - `calistir`: site betiği en çok `betikSuresi` (15 sn) bekler, sonra `.siteYok` (ayna ve Ben betikleri takılmasın).
+  - `calistir`: ayna betiği en çok `betikSuresi` (15 sn) bekler, sonra `.siteYok`. `benBetigi` (Ben'in betikleri) ayrı çağrı ve süresiz kaldı; yalnız site açıkken çalışır, önce süreli aynayı bekler.
 - **Değişmeyen:** dosyası olan kurulum (Emre'nin telefonu) aynı yoldan açılır; ilerlemeye dokunulmaz.
 - **Kalan:** Bugün'ün "Yeniden dene"si denerken hata yazısını silmiyor ve gösterge çıkarmıyor (G klasörü, ayrı iş). Simülatör siteye çıkamıyorsa veri sekmeleri yine hata verir, ama artık sonsuza kadar dönmez.
-- **CI sonucu:** PR'da görülecek. Bu oturumda Swift yoktu; paket testleri çalıştırılmadı.
+- **Bilinen sınır:** Z2b öncesi bir sürümden doğrudan güncellenen, ilerleme dosyası olmayan bir kurulum artık boş başlar; sitedeki eski veri silinmez ama taşınmaz. Bilinen tek kurulum (telefon) çoktan taşındı: sekmeleri dosyadan okuyor.
+- **CI:** `derle` 563bd0a'da yeşil (iki yeni test geçti). Bu oturumda Swift yoktu.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)

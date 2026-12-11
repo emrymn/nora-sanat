@@ -12,7 +12,8 @@ import WebKit
 ///
 /// Z4q: taşıma kalktı. Taşınacak tek kurulum (sahibinin telefonu) çoktan taşındı; yeni kurulumda dosya yoksa uygulama
 /// hemen boş ilerlemeyle başlar, gizli siteyi beklemez (simülatörde sekmeler sonsuza kadar "hazırlanıyor…" diyordu).
-/// Site betikleri (ayna, Ben'in betikleri) en çok `betikSuresi` bekler.
+/// Ayna betiği (`calistir`) en çok `betikSuresi` bekler. Ben'in betikleri (`benBetigi`) kendi çağrısıyla çalışır ve
+/// süresizdir; ama yalnız site açıkken çalışır (yeni kurulumda hiç), önce de artık süreli olan aynayı bekler.
 ///
 /// - `oku()`: kaydı verir (dosya yoksa boş ilerlemeyi yazıp verir).
 /// - `yaz(_:)`: okunduğundan beri başka kayıt olduysa (`kayitNo` değiştiyse) yazmaz, `.cakisma` atar.
@@ -48,8 +49,7 @@ final class IlerlemeKoprusu {
         return f.string(from: Date())
     }
 
-    /// Eski Z2b taşımasının betiği: sitenin ilerlemesi. Z4q'dan beri uygulama kullanmıyor (taşıma kalktı); site
-    /// karşılaştırmaları ve elle inceleme için duruyor.
+    /// Eski Z2b taşımasının betiği: sitenin ilerlemesi. Z4q'dan beri uygulama kullanmıyor (taşıma kalktı); silinmedi.
     static let okumaBetigi = """
     /* OKU-BASI */
     const o = await import('/js/ekranlar/ortak.js');
