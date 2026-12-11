@@ -206,7 +206,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4n | Yazı karması varsayılan ve tek takım: Ayarlar\'daki "Yazı takımı" denemesi kalktı, Archivo ve Syne dosyaları silindi, CI\'daki yazı çekimleri kalktı | K | Z4m | 1 | sürüyor (Claude, 2026-11-28) |
 | Z4o | Tam ekran dinlemede eserin yavaş yakınlaşması kalktı (Emre: "yaklaştırıp uzaklaştırıyor") | K | Z4n | 1 | geri alındı (Emre istedi; asıl istenen Z4p, 2026-11-29) |
 | Z4p | Hikâyeler'in öne çıkan kapağında Çalış'tan gelen kapak yürüyüşü (kendi kendine yakınlaşıp uzaklaşma) kalktı; Çalış'ta duruyor | K | Z4o | 1 | bitti (#97, 2026-11-29) |
-| Z4q | Yeni kurulum boş ilerlemeyle başlar: gizli siteden ilerleme taşıma kalktı, site betiklerine 15 sn sınır (simülatörde sekmeler sonsuza kadar "hazırlanıyor…" diyordu) | K | — | 1 | PR açık (2026-12-11) |
+| Z4q | Yeni kurulum boş ilerlemeyle başlar: gizli siteden ilerleme taşıma kalktı, site betiklerine 15 sn sınır (simülatörde sekmeler sonsuza kadar "hazırlanıyor…" diyordu) | K | — | 1 | PR açık (#99, 2026-12-11) |
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
 
 **Sekmeler ne zaman yerli olur:**
@@ -1392,7 +1392,7 @@ Taşımadan ayrıdır; sitede karşılığı olmadığı için kâhin yerine dav
 - **Not:** `data/diziler.json` canlı sitede henüz yayınlanmadığı için (sanat-atlasi PR #280 birleşmeyi bekliyor) simülatörde `SiteVerisi` önbellek yoluna (`Library/Caches/SiteVerisi/diziler.json`) konularak sınandı.
 
 ### Z4q · Yeni kurulum siteyi beklemesin (Claude)
-**Devir notu:** Claude, 2026-12-11 · dal `claude/Z4q-yeni-kurulum`. Emre simülatörde yeni kurulumu denedi: Bugün "Günün tablosu yüklenemedi" dedi, Hikâyeler, Yolculuk, Çalış ve Galeri sonsuza kadar "… hazırlanıyor…" dedi; telefonda sorun yok.
+**Devir notu:** Claude, 2026-12-11 · [PR #99](https://github.com/emrymn/nora-sanat/pull/99) · dal `claude/Z4q-yeni-kurulum`. Emre simülatörde yeni kurulumu denedi: Bugün "Günün tablosu yüklenemedi" dedi, Hikâyeler, Yolculuk, Çalış ve Galeri sonsuza kadar "… hazırlanıyor…" dedi; telefonda sorun yok.
 - **Neden:** dosya yoksa `IlerlemeKoprusu.yuklu` ilerlemeyi gizli siteden taşımayı (`tasi`, `okumaBetigi`) bekliyordu; `callAsyncJavaScript`'in süre sınırı yok, sekmelerin ilk yüklemesi buna bağlıydı. Telefonda dosya olduğu için bu yol hiç çalışmıyordu. Ayrıca `SiteVerisi.veri` inemeyen dosyada eski kopyaya döndüğü için telefon indirme sorunlarını gizler (değişmedi).
 - **Ne değişti:**
   - `IlerlemeDosyasi.okuYaDaBaslat`: kayıt yoksa `IlerlemeKurallari.varsayilan` yazılır; okunamayan kaydın üstüne yazılmaz (+2 test, `IlerlemeKurallariTests`).
