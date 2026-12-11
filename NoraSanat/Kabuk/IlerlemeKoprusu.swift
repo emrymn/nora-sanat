@@ -5,12 +5,16 @@ import WebKit
 /// İlerlemenin okunup yazıldığı tek yer (ISLER.md K2, Z2).
 ///
 /// Z2b'den beri asıl kayıt Swift'te: `Application Support/Ilerleme/ilerleme.json` (`IlerlemeDosyasi`; sitenin
-/// js/depo.js kuralları `IlerlemeKurallari`'nda). Uygulama bu sürümle ilk açıldığında sitenin ilerlemesi bir kez okunup
-/// dosyaya yazılır (taşıma; sitedeki veri silinmez). Sonra site yalnız bir aynadır: her kayıt siteye de yazılır
+/// js/depo.js kuralları `IlerlemeKurallari`'nda). Z2b'de sitenin ilerlemesi bir kez okunup dosyaya yazıldı (taşıma;
+/// sitedeki veri silinmedi). Site açıldığında yalnız bir aynadır: her kayıt siteye de yazılır
 /// (`aynaBetigi`), böylece sitenin hâlâ okuduğu şeyler (tema renkleri, Çalış rozeti, tekrar takvimi, Ben'in bazı
 /// betikleri, CI'daki site karşılaştırmaları) aynı veriyi görür. Z2c'de site tamamen kalkar.
 ///
-/// - `oku()`: kaydı verir (ilk açılışta taşımayı bekler).
+/// Z4q: taşıma kalktı. Taşınacak tek kurulum (sahibinin telefonu) çoktan taşındı; yeni kurulumda dosya yoksa uygulama
+/// hemen boş ilerlemeyle başlar, gizli siteyi beklemez (simülatörde sekmeler sonsuza kadar "hazırlanıyor…" diyordu).
+/// Site betikleri (ayna, Ben'in betikleri) en çok `betikSuresi` bekler.
+///
+/// - `oku()`: kaydı verir (dosya yoksa boş ilerlemeyi yazıp verir).
 /// - `yaz(_:)`: okunduğundan beri başka kayıt olduysa (`kayitNo` değiştiyse) yazmaz, `.cakisma` atar.
 /// - `degistir { … }`: oku → değiştir → yaz; çakışmada taze kayıtla yeniden dener. Swift ekranları bunu kullanmalı.
 @MainActor
@@ -18,7 +22,7 @@ final class IlerlemeKoprusu {
     static let shared = IlerlemeKoprusu()
 
     enum Hata: Error, Equatable {
-        /// Taşıma için site açılmadı (internet yok, ilk açılış) ya da beklerken süre doldu
+        /// Site açılmadı (internet yok, site bu açılışta kurulmadı) ya da beklerken süre doldu
         case siteYok
         /// Kayıt okunamadı ve kilitlendi (dosyada ya da taşımada sitenin kayitKilidi)
         case kilitli
@@ -27,7 +31,7 @@ final class IlerlemeKoprusu {
         case bozuk(String)
     }
 
-    /// Taşımada sitenin yüklenmesi için en çok bu kadar beklenir
+    /// Site betiklerinde sitenin yüklenmesi için en çok bu kadar beklenir
     var bekleme: TimeInterval = 30
 
     let dosya: IlerlemeDosyasi = {
@@ -44,8 +48,8 @@ final class IlerlemeKoprusu {
         return f.string(from: Date())
     }
 
-    /// Taşımada sitenin ilerlemesi: site hazır olana kadar bekler. Site kaydı okuyamayıp kilitlediyse (boş ilerlemeyle
-    /// açıldıysa) taşınmaz.
+    /// Eski Z2b taşımasının betiği: sitenin ilerlemesi. Z4q'dan beri uygulama kullanmıyor (taşıma kalktı); site
+    /// karşılaştırmaları ve elle inceleme için duruyor.
     static let okumaBetigi = """
     /* OKU-BASI */
     const o = await import('/js/ekranlar/ortak.js');
@@ -93,27 +97,46 @@ final class IlerlemeKoprusu {
         throw Hata.siteYok
     }
 
+    /// Z4q: bir site betiği en çok bu kadar bekler (WebKit'in kendi süre sınırı yok; gizli sayfada betik takılırsa
+    /// bekleyen ekran sonsuza kadar dönerdi)
+    var betikSuresi: TimeInterval = 15
+
     private func calistir(_ govde: String, _ arguman: [String: Any] = [:]) async throws -> Any? {
         let w = try await hazirSite()
+        let sure = betikSuresi
+        let sonuc: Result<Any?, Error> = await withCheckedContinuation { devam in
+            let tek = TekSefer(devam)
+            w.callAsyncJavaScript(govde, arguments: arguman, in: nil, in: .page) { r in
+                tek.bitir(r.map { $0 is NSNull ? nil : Optional($0) })
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(sure * 1_000_000_000))
+                tek.bitir(.failure(Hata.siteYok))
+            }
+        }
         do {
-            return try await w.callAsyncJavaScript(govde, arguments: arguman, in: nil, contentWorld: .page)
+            return try sonuc.get()
         } catch {
-            // "Bağlantı yok" sayfasında modüller yok
+            // "Bağlantı yok" sayfasında modüller yok ya da süre doldu
             throw Hata.siteYok
         }
     }
 
-    /// Dosyadaki kayıt; yoksa siteden taşıma. Başarısız olursa bir sonraki çağrıda yeniden denenir.
+    /// Dosyadaki kayıt; dosya yoksa (yeni kurulum) boş ilerleme yazılır (Z4q: siteden taşıma kalktı).
+    /// Başarısız olursa bir sonraki çağrıda yeniden denenir.
     private func yuklu() async throws -> SiraliNesne {
         if let kayit { return kayit }
         if let yukleme { return try await yukleme.value }
         let t = Task { () throws -> SiraliNesne in
+            let yeniKurulum = !dosya.varMi
+            let k: SiraliNesne
             do {
-                if let k = try dosya.oku(bugun: Self.bugun, simdi: Self.simdi) { return k }
+                k = try dosya.okuYaDaBaslat(bugun: Self.bugun, simdi: Self.simdi)
             } catch IlerlemeDosyasi.Hata.okunamadi(let m) {
                 throw Hata.bozuk(m)
             }
-            return try await tasi()
+            if yeniKurulum { ElleOdaklar.yeniKurulum() }
+            return k
         }
         yukleme = t
         do {
@@ -125,20 +148,6 @@ final class IlerlemeKoprusu {
             yukleme = nil
             throw error
         }
-    }
-
-    /// Z2b taşıması: sitenin ilerlemesi bir kez Swift dosyasına (site verisine dokunulmaz)
-    private func tasi() async throws -> SiraliNesne {
-        let sonuc = try await calistir(betik(Self.okumaBetigi, "/* OKU-BASI */", "/* OKU-SONU */"))
-        if sonuc as? String == "kilitli" { throw Hata.kilitli }
-        guard let metin = sonuc as? String else { throw Hata.siteYok }
-        let il: SiraliNesne
-        do {
-            il = try IlerlemeKurallari.dogrula(try JSONDeger.coz(Data(metin.utf8)), bugun: Self.bugun, simdi: Self.simdi)
-        } catch { throw Hata.bozuk("\(error)") }
-        // Dosya bu arada başka bir yoldan oluştuysa (iki çağrı) onu koru
-        if dosya.varMi, let k = try? dosya.oku(bugun: Self.bugun, simdi: Self.simdi) { return k }
-        return try dosya.yaz(il, beklenen: nil)
     }
 
     func oku() async throws -> Ilerleme {
@@ -248,5 +257,21 @@ final class IlerlemeKoprusu {
         }
         try yazHam(yeni, beklenen: il.kayitNo)
         await aynaBitsin()
+    }
+}
+
+/// Z4q: bir devamı yalnız bir kez sürdürür (site betiği mi, süre mi önce biterse)
+private final class TekSefer: @unchecked Sendable {
+    private let kilit = NSLock()
+    private var devam: CheckedContinuation<Result<Any?, Error>, Never>?
+
+    init(_ devam: CheckedContinuation<Result<Any?, Error>, Never>) { self.devam = devam }
+
+    func bitir(_ sonuc: Result<Any?, Error>) {
+        kilit.lock()
+        let d = devam
+        devam = nil
+        kilit.unlock()
+        d?.resume(returning: sonuc)
     }
 }

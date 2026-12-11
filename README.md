@@ -189,6 +189,7 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
   - Aşağı kaydır: kamera her ayrıntıya yaklaşıyor, sağda pirinç noktalar; yürürken sekme çubuğu ve hareket düğmesi kayboluyor, yukarı kaydırınca çubuk geri geliyor.
   - Hayatı'na in: resim bulanıklaşıp koyulaşıyor, üstte tarih ve Ben'in arkasında koyu şerit. Sonda pirinç künye, "Resmi gezdin.", desteli tur kartı, iki karo, Dinle, Başa dön halkası.
   - Telefonu eğ: resim hafifçe kayıyor (Ayarlar'da hareket açıkken, düğmeye basmadan).
+- [ ] (Z4q) Simülatörde yeni kurulum: Xcode'da simülatörü seç, önce simülatördeki Nora Sanat'ı sil, sonra ▶. Sekmeler ilerlemesiz (boş) açılıyor, hiçbiri sonsuza kadar "hazırlanıyor…" demiyor. İnternet sorunu varsa hata ve "Yeniden dene" çıkıyor. Telefondaki uygulamayı silme: ilerlemen onunla gider.
 
 ## Geliştirme
 
