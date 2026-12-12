@@ -73,6 +73,9 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
+- [ ] (S1) Çalış › Pekiştir'de bir tur başlat: soru ekranı Yolculuk'taki gibi (geniş eser, altta yelpaze kartlar, "Bilmiyorum"); cevapla, yaprak ve "Sonraki" eskisi gibi çalışır. Ters soru ("Bu sanatçının hangisi?") eski düzende kalır.
+- [ ] (S2) iPhone'da yazı boyunu büyüt (Ayarlar › Ekran › Metin Boyutu, ortanın iki adım üstü): soru şıkları iki sütunlu ızgaraya geçer, "Piero della Francesca" gibi adlar kısalmaz; cevaptan sonra adlar üç satıra kadar iner.
+- [ ] (S3) Yolculuk'ta bir grubun tanışmasını bitir: 8/8 ekranında düğmeler yerinde, altında "Gruptan bir eser" kartı (yanlış yaptıysan en çok karıştırdığın sanatçının eseri), bakış cümlesi ve "Büyüt"; × ile kapanır, puan değişmez.
 - [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
 - [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.
 - [ ] (A1) Çalış'ta yarım kalan turun ×'i "Turu sil?" sorar; Vazgeç turu korur. Ben › Kurs konuları › "1–N arası hepsi işlendi" önce yalnız işlenmemiş konuları sayar. Ayarlar › Yedek › "Dosyalar'a kaydet": kaydedince "Son yedek: bugün"; vazgeçince ya da panoya kopyalayınca tarih değişmez.

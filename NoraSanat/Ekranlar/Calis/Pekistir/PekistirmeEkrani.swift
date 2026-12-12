@@ -39,13 +39,21 @@ struct PekistirmeEkrani: View {
                 if tur.tanismaBekliyor || tur.kart?.tanisma != nil {
                     TanismaGorunumu(model: model, tur: tur) { model.turAcik = false }
                 } else if let k = tur.kart {
-                    KartGorunumu(
-                        model: model,
-                        tur: tur,
-                        k: k,
-                        kapat: { model.turAcik = false },
-                        disAdreseGit: { adreseGit($0) }
-                    )
+                    Group {
+                        // Yolculuk'taki soru ekranı (Z3y: Geniş Tuval + El Yelpazesi) Çalış'ta da; ters kart eski düzende
+                        if k.ters == nil {
+                            BolumSoruKarti(model: model, tur: tur, k: k, kapat: { model.turAcik = false },
+                                           disAdreseGit: { adreseGit($0) })
+                        } else {
+                            KartGorunumu(
+                                model: model,
+                                tur: tur,
+                                k: k,
+                                kapat: { model.turAcik = false },
+                                disAdreseGit: { adreseGit($0) }
+                            )
+                        }
+                    }
                     .id("\(tur.gorunenKonum)|\(k.resim.eser.anahtar)|\(k.ikinci)")
                     // Z3m: kartın rengi sorulan eserden; yedek yok (cevaptan önce akım rengi ipucu olurdu), palet gelene
                     // kadar önceki kartın rengi durur. Ters soruda cevaptan önce nötr (pekistir.js kartCiz / tersGoster:
