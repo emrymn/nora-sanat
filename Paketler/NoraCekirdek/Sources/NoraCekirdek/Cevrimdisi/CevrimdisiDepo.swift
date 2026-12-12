@@ -107,6 +107,18 @@ public struct CevrimdisiDepo: Sendable {
         return Sayim(adresler: adresler, silinen: korundu || !sil ? 0 : disarida.count, korundu: korundu ? disarida.count : 0)
     }
 
+    /// Nora-Inceleme 06: kullanıcı bir paketi silince listede olmayanların hepsi silinir (`telefondakiler`'in %20
+    /// korumasız hâli; liste kalan paketlerin birleşimidir). Silinen sayısı döner.
+    @discardableResult
+    public func yalnizBunlariTut(_ liste: [String]) -> Int {
+        let tut = Set(liste.compactMap(Self.dosyaAdi))
+        var n = 0
+        for a in adlar() where !tut.contains(a) {
+            if (try? FileManager.default.removeItem(at: klasor.appendingPathComponent(a))) != nil { n += 1 }
+        }
+        return n
+    }
+
     /// Hepsini siler (`kaliciSil`)
     public func temizle() {
         try? FileManager.default.removeItem(at: klasor)

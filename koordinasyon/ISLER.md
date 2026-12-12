@@ -1437,7 +1437,8 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **10 · Yıl girişi:** `ZamanEkrani` yıla dokununca uyarı penceresinde sayı klavyesi; `ZamanKadrani.yilCoz`/`aralik` (testli). Aralık dışında "Bu yıl cetvelde yok". Okların altında adım yazılı.
 - **08 · Karşılaştırma:** `SanatciKarsilastir` satır satır: adlar → ilk eserler yan yana → ilk "Nasıl tanırım?" cümleleri (`CevapYazilari.ilkIpucu`), "Tam metni oku" → kalan eserler. `.xLarge` ve üstünde sanatçılar alt alta. Fark adımları ("01/03 · Kumaş") içerik gerektirdiği için yapılmadı.
 - **ek 03 · İlk kullanım:** açık sanatçı yoksa Çalış'ta "Kursta nerede kaldın?" menüsü (`BenPanosu.topluIsleme` onayı, `PekistirmeModeli.konulariIsle`); "Önce eserlere göz at" dönemlere gider.
-- **Görülmedi:** üçü de simülatörde/telefonda; CI'da görüntü adımı yok.
+- **06 · Çevrimdışı paketler:** `CevrimdisiPaket` (tüm arşiv / dönem / koleksiyon, çekirdek, `CevrimdisiPaketTests`). Liste paketlerin birleşimi; paket silinince `CevrimdisiDepo.yalnizBunlariTut` kalan birleşimin dışındakileri siler (ortaklar kalır). Kayıt yoksa eski kurulum `[.hepsi]` sayılır, telefondaki eski indirme silinmez. Ek alan `ekBayt`, boş yer `volumeAvailableCapacityForImportantUsage`, Wi-Fi istek başına `allowsCellularAccess`. İndirme sürerken paket silinmez (önce Durdur). Kâhin (`cevrimdisi.mjs`) tüm arşiv listesini denetlemeye devam eder.
+- **Görülmedi:** dördü de simülatörde/telefonda; CI'da görüntü adımı yok.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması
