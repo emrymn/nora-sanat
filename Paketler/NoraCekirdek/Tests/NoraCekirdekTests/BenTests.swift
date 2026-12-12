@@ -59,6 +59,32 @@ final class BenTests: XCTestCase {
         XCTAssertFalse(try Ilerleme(json: .nesne(kapali)).gelistiriciModu)
     }
 
+    /// A1b: "1–N arası hepsi işlendi" yalnız işlenmemişleri sayar ve işaretler; işlenmişlere dokunmaz
+    func testTopluIslemeYalnizDegisecekleriSayar() throws {
+        let g = try ornek("girdi")
+        var il = try Ilerleme(json: XCTUnwrap(g["il"]))
+        let sanatcilar = (g["sanatcilar"]?.dizi ?? []).map(Sanatci.init(json:))
+        let konular = Array(Set(sanatcilar.compactMap(\.konu))).sorted()
+        XCTAssertGreaterThanOrEqual(konular.count, 3, "örnekte yeterli konu yok")
+        // İlk ve üçüncü konu işlenmiş, ikinci değil
+        il.islenen = [konular[0], konular[2]]
+        let once = il.acikSanatcilar(sanatcilar).map(\.id)
+        let t = BenPanosu.topluIsleme(Array(konular.prefix(3)) + [konular[1]], il: il, sanatcilar: sanatcilar)
+        XCTAssertEqual(t.konular, [konular[1]])
+        BenPanosu.isaretle(t.konular, islendi: true, il: &il)
+        XCTAssertEqual(il.islenen, Array(konular.prefix(3)))
+        let sonra = il.acikSanatcilar(sanatcilar).map(\.id)
+        XCTAssertEqual(t.yeniSanatci, Set(sonra).subtracting(once).count)
+        XCTAssertTrue(t.onayMetni.hasPrefix("1 konu işlendi sayılacak (\(konular[1]))."))
+        // Hepsi işlenmişse boş: onay sorulmaz, kayda yazılmaz
+        let bos = BenPanosu.topluIsleme(Array(konular.prefix(3)), il: il, sanatcilar: sanatcilar)
+        XCTAssertTrue(bos.bos)
+        XCTAssertEqual(bos.yeniSanatci, 0)
+        // Uzun listede kısaltma
+        let uzun = BenPanosu.TopluIsleme(konular: Array(1...12), yeniSanatci: 0)
+        XCTAssertEqual(uzun.onayMetni, "12 konu işlendi sayılacak (1, 2, 3, 4, 5, 6 … 12). Önceden işlenmiş konulara dokunulmaz.")
+    }
+
     func testYedekOnayindaSiteninSayilari() throws {
         let g = try ornek("girdi"), c = try ornek("cevaplar")
         var guncel = try Ilerleme(json: XCTUnwrap(g["il"]))
