@@ -73,6 +73,12 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
+- [ ] (Animasyon 1) Yolculuk'ta bir durağa dokun: eser ince yaldız çerçevede hafif eğik belirir, yukarı yerleşirken pencere açılır; ad, yıldızlar, başla düğmesi ve satırlar sırayla gelir. Durağın altındaki etiket söner. Pencereyi aşağı çekerek ve ✕ ile kapat: eskisi gibi. İnternetsizken kapak yoksa pencere yalnız solarak açılır.
+- [ ] (Animasyon 2) Haritada yakındaki bir durağa dokun: yolcu yürürken hafifçe salınır, harita büyümez, iz kalmaz. Haritada güneşli yerlerde, suda ve Orta Çağ göğündeki yıldızlarda yavaş ışık (gece güneş ışığı yok). Sağ üstteki dönem adına dokun, başka dönem seç: harita kayar, ortada dönemin adı kısa süre görünür.
+- [ ] (Animasyon 3) Bugün: yakınlaşma bitince sanatçının adı aşağıdan açılır, imza soldan sağa yazılır gibi gelir (imzası olmayan sanatçıda eser satırı solarak gelir).
+- [ ] (Animasyon 4) Galeri: bir akıma gir, resim kemer biçiminde açılıp ekrana yayılır. Sanatçı sayfasında ad soldan açılır, hikâye kartı ve eserler sırayla yükselir. "Tümünü göster"de ekrandaki eserler yukarıdan sırayla açılır; aşağı kaydırınca yeniden oynamaz. Bir esere dokun: tablo küçük resmin yerinden büyür, künye biraz sonra yükselir.
+- [ ] (Animasyon 5) Çalış › bir ders › Gör: ilk eser ortadan yanlara açılır, yazı biraz sonra gelir; "Ayrıntılara bak" eskisi gibi yaklaşır.
+- [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
 - [ ] (A1) Çalış'ta yarım kalan turun ×'i "Turu sil?" sorar; Vazgeç turu korur. Ben › Kurs konuları › "1–N arası hepsi işlendi" önce yalnız işlenmemiş konuları sayar. Ayarlar › Yedek › "Dosyalar'a kaydet": kaydedince "Son yedek: bugün"; vazgeçince ya da panoya kopyalayınca tarih değişmez.
 - [ ] (A2) Ben panosunda Tekrar ve Yeni, Çalış'taki "… tekrar · … yeni" ile aynı; Kalıcı'ya dokununca açıklama. "Kursta bu konuyu bitirdim" önce gelecek sanatçıları gösterir (Ben ve Yolculuk › kurs penceresi). Geliştirici modu açıkken Ben ve Çalış'ta "DENEME", Ayarlar'ın üstünde "Modu kapat".
 - [ ] (B1) Koleksiyon her yerde yer imi: Galeri sağ üst, büyük görüntüleyici sol üst, Yakın okuma sağ üst. Sanatçı sayfasında "Adı dinle" ve hikâye kartında "Hikâyeyi dinle · N dk"; Bugün'ün sonunda "Adı dinle".

@@ -459,6 +459,11 @@ struct EserKarti: View {
                 UzakGorsel(url: url, icerik: kirp ? .fill : .fit, yedek: yedek)
                     .frame(width: w, height: genislik == nil || kirp ? yukseklik : min(yukseklik, w / CGFloat(oran ?? 1)))
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    // Görüntüleyici tabloyu bu yerden büyütür (Atlas-Galeri 4)
+                    .overlay(GeometryReader { g in
+                        Color.clear.contentShape(Rectangle())
+                            .onTapGesture { GoruntuleyiciKaynagi.kaydet(g.frame(in: .global)); ac() }
+                    })
                     .frame(width: w, alignment: .leading)
                 Text(eser.gorunenAd).font(Yazi.okuma(17)).cssSatir(.okuma, 17, 20.74)
                     .foregroundStyle(Color(r.murekkep))

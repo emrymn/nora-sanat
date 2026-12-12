@@ -254,11 +254,13 @@ struct AkimSalonu: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     sahne(uyeler, eserler.first, ust: ekran.safeAreaInsets.top, h: ekran.size.height + ekran.safeAreaInsets.top)
+                        .modifier(KemerAcilisi())
                     VStack(alignment: .leading, spacing: 0) {
                         // Z3l: `.akim-palet` (paletSeridi): `.akim-kimlik` 6 + 4 px aşağıda
                         AkimPaletSeridi(adresler: eserler.compactMap { resim.url($0.eser, 400) }, yedek: renk,
                                         dolu: eserler.first != nil)
                             .padding(.top, 10)
+                            .birKezBelir(0.47)
                         if let ilk = eserler.first {
                             // `.akim-sahne-kunye`: 12.5 px, `--ink-2`; eser adı italik (Archivo'da eğilerek); dokununca büyür
                             Button { eylem.ac(eserler.map(\.eser), 0) } label: {
@@ -273,6 +275,7 @@ struct AkimSalonu: View {
                             }
                             .buttonStyle(.plain)
                             .padding(.bottom, 8)
+                            .birKezBelir(0.526)
                         }
                         if let b = galeri.bilgi[ad], let metin = b["metin"], !metin.isEmpty {
                             bolum("Kısaca", "Dönemin hikâyesi", uslup, renk) { hikaye(b, metin, renk) }
@@ -380,6 +383,7 @@ struct AkimSalonu: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Geri")
             .padding(.top, ust + 18).padding(.leading, 16)
+            .birKezBelir(0.39, dy: 14)
         }
         .clipped()
     }
@@ -759,5 +763,49 @@ struct AkimKarsilastir: View {
         .padding(.top, 8)
         .overlay(alignment: .top) { Rectangle().fill(Color(renk)).frame(height: 4) }
         .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+}
+
+/// Animasyonlar (Atlas-Galeri 1): akım salonu kemerden açılır. 830 ms, `cubic-bezier(.36,0,.19,1)`; kırpım
+/// `inset(22% 24% 12% 24% round 150 150 14 14)` → %28'de `inset(15% 21% 10% 21%)` → tam. Bir kez oynar.
+private struct KemerAcilisi: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var azHareket
+    @Environment(TemaDeposu.self) private var tema
+    @State private var p = 0.0
+
+    func body(content: Content) -> some View {
+        let durgun = HareketAzaltildi.mi(azHareket, tema)
+        let t = durgun ? 1 : p
+        content
+            .clipShape(KemerKirpimi(p: t))
+            .opacity(min(1, t / 0.28))
+            .onAppear {
+                guard !durgun, p == 0 else { return }
+                withAnimation(.timingCurve(0.36, 0, 0.19, 1, duration: 0.83)) { p = 1 }
+            }
+    }
+}
+
+private struct KemerKirpimi: Shape {
+    var p: Double
+    var animatableData: Double {
+        get { p }
+        set { p = newValue }
+    }
+
+    func path(in r: CGRect) -> Path {
+        if p >= 1 { return Path(r) }
+        // Kareler arası doğrusal (eğri bütün zamana uygulanır)
+        let (u, a, b): (Double, [Double], [Double]) = p < 0.28
+            ? (p / 0.28, [0.22, 0.24, 0.12, 0.24, 150, 14], [0.15, 0.21, 0.10, 0.21, 150, 14])
+            : ((p - 0.28) / 0.72, [0.15, 0.21, 0.10, 0.21, 150, 14], [0, 0, 0, 0, 0, 0])
+        let v = zip(a, b).map { $0 + ($1 - $0) * u }
+        let kutu = CGRect(x: r.minX + v[3] * r.width, y: r.minY + v[0] * r.height,
+                          width: r.width * (1 - v[1] - v[3]), height: r.height * (1 - v[0] - v[2]))
+        // CSS: köşeler sığmazsa hepsi aynı oranda küçülür
+        let f = min(1, kutu.width / max(1, 2 * v[4]), kutu.height / max(1, v[4] + v[5]))
+        return UnevenRoundedRectangle(topLeadingRadius: v[4] * f, bottomLeadingRadius: v[5] * f,
+                                      bottomTrailingRadius: v[5] * f, topTrailingRadius: v[4] * f, style: .continuous)
+            .path(in: kutu)
     }
 }
