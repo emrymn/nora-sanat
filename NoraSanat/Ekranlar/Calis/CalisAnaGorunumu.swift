@@ -256,6 +256,8 @@ struct CalisAnaGorunumu: View {
                     .foregroundStyle(KapakUstu.yazi)
                     .shadow(color: .black.opacity(0.45), radius: 7, y: 2)
                     .accessibilityAddTraits(.isHeader)
+                // A2: geliştirici modu açıkken "Deneme" (çözülenler sayılmaz)
+                if model.ilerleme?.gelistiriciModu == true { DenemeIsareti(kapakUstu: true) }
                 Spacer(minLength: 0)
                 if dakika > 0 || !konum.isEmpty {
                     (Text(dakika > 0 ? "~\(dakika) dk" : "").font(Yazi.sans(12.5, agirlik: 600)).foregroundColor(KapakUstu.altin)

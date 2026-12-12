@@ -390,6 +390,8 @@ struct KursPenceresi: View {
     let isle: (Int) -> Void
     let hepsi: () -> Void
     @Environment(TemaDeposu.self) private var tema
+    /// A2: "Kursta bu konuyu bitirdim"e dokununca önce konunun sanatçıları (KonuBitirmeOnizlemesi)
+    @State private var onizleme = false
 
     var body: some View {
         let r = tema.renkler
@@ -415,18 +417,37 @@ struct KursPenceresi: View {
                     .padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(alignment: .top) { Ayrac() }.overlay(alignment: .bottom) { Ayrac() }
                     .padding(.top, 10)
-                    // `.kurs-pencere .hp-basla`: tam genişlik, 58, pirinç
-                    Button { isle(s.no) } label: {
-                        HStack(spacing: 10) {
-                            OnayIsareti(boyut: 20)
-                            Text("İşlendi yap").font(Yazi.sans(17, agirlik: 600))
+                    // `.kurs-pencere .hp-basla`: tam genişlik, 58, pirinç. A2: önce önizleme, sonra "Evet, bitirdim"
+                    if onizleme {
+                        KonuBitirmeOnizlemesi(bilgi: bilgi, konu: s) { onizleme = false } onay: {
+                            Button { onizleme = false; isle(s.no) } label: {
+                                HStack(spacing: 10) {
+                                    OnayIsareti(boyut: 18)
+                                    Text("Evet, bitirdim").font(Yazi.sans(16, agirlik: 600))
+                                }
+                                .foregroundStyle(Color(r.pirincYazi))
+                                .padding(.horizontal, 20)
+                                .frame(minHeight: 48)
+                                .background(Capsule().fill(Color(r.pirinc)))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("kurs-isle-onay")
                         }
-                        .foregroundStyle(Color(r.pirincYazi))
-                        .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(Capsule().fill(Color(r.pirinc)))
+                        .padding(.top, 12)
+                    } else {
+                        Button { onizleme = true } label: {
+                            HStack(spacing: 10) {
+                                OnayIsareti(boyut: 20)
+                                Text("Kursta bu konuyu bitirdim").font(Yazi.sans(17, agirlik: 600))
+                            }
+                            .foregroundStyle(Color(r.pirincYazi))
+                            .frame(maxWidth: .infinity, minHeight: 58)
+                            .background(Capsule().fill(Color(r.pirinc)))
+                        }
+                        .buttonStyle(.plain).padding(.top, 10)
+                        .accessibilityIdentifier("kurs-isle")
+                        .accessibilityHint("Önce bu konunun sanatçılarını gösterir")
                     }
-                    .buttonStyle(.plain).padding(.top, 10)
-                    .accessibilityIdentifier("kurs-isle")
                 } else {
                     Text("Bütün konular işlendi.").font(Yazi.sans(14)).foregroundStyle(Color(r.murekkep2)).padding(.top, 12)
                 }

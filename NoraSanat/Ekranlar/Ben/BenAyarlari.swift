@@ -112,6 +112,11 @@ struct BenAyarlari: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
                             ust
+                            // A2: geliştirici modu açıkken en üstte durum kartı
+                            if depo.il?.gelistiriciModu == true {
+                                GelistiriciDurumKarti(depo: depo)
+                                    .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 12)
+                            }
                             // Şeridin sayfadaki yeri; şerit ayrıca üstte çizilir ve buraya ya da tepeye oturur
                             Color.clear.frame(height: Self.seritYuksekligi)
                                 .background(GeometryReader { g in
