@@ -378,6 +378,8 @@ struct KonuKarti: View {
     let isaretle: ([Int], Bool, Bool) -> Void
     let sanatciAc: (String) -> Void
     @Environment(TemaDeposu.self) private var tema
+    /// A1b: "1–N arası hepsi işlendi" onayı (yalnız değişecek konular)
+    @State private var topluOnay: BenPanosu.TopluIsleme?
 
     var body: some View {
         let r = tema.renkler
@@ -414,7 +416,9 @@ struct KonuKarti: View {
                 .accessibilityLabel("Konu \(konu.no) işlendi")
                 if oncekiAcik {
                     Button {
-                        isaretle(bilgi.konular.filter { $0.no <= konu.no }.map(\.no), true, false)
+                        let t = BenPanosu.topluIsleme(bilgi.konular.filter { $0.no <= konu.no }.map(\.no),
+                                                      il: bilgi.il, sanatcilar: bilgi.katalog.sanatcilar)
+                        if !t.bos { topluOnay = t }
                     } label: {
                         Text("1–\(konu.no) arası hepsi işlendi").font(Yazi.sans(15, agirlik: 500)).underline()
                             .foregroundStyle(Color(r.murekkep))
@@ -431,6 +435,14 @@ struct KonuKarti: View {
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color(r.vurgu).opacity(0.4), lineWidth: 1))
         .padding(.top, 2)
+        .alert("1–\(konu.no) arası işlensin mi?",
+               isPresented: Binding(get: { topluOnay != nil }, set: { if !$0 { topluOnay = nil } }),
+               presenting: topluOnay) { t in
+            Button("Vazgeç", role: .cancel) {}
+            Button("\(t.konular.count) konuyu işle") { isaretle(t.konular, true, false) }
+        } message: { t in
+            Text(t.onayMetni)
+        }
     }
 
     private func portre(_ s: Sanatci, acik: Bool) -> some View {

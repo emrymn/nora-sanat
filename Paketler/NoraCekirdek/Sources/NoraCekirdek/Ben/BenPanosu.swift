@@ -62,6 +62,35 @@ public struct BenPanosu {
         il.islenen = s.sorted()
     }
 
+    /// "1–N arası hepsi işlendi"in önizlemesi (A1b): yalnız henüz işlenmemiş konular değişir; zaten işlenmişlere
+    /// dokunulmaz. `yeniSanatci`: bu işaretlemeyle tekrar sırasına girecek sanatçı sayısı.
+    public struct TopluIsleme: Equatable {
+        public let konular: [Int]
+        public let yeniSanatci: Int
+        public var bos: Bool { konular.isEmpty }
+
+        /// Onay penceresinin metni
+        public var onayMetni: String {
+            let liste = konular.count <= 8 ? konular.map(String.init).joined(separator: ", ")
+                : konular.prefix(6).map(String.init).joined(separator: ", ") + " … \(konular.last!)"
+            var m = "\(konular.count) konu işlendi sayılacak (\(liste))."
+            if yeniSanatci > 0 { m += " \(yeniSanatci) yeni sanatçı tekrar sırana girecek." }
+            return m + " Önceden işlenmiş konulara dokunulmaz."
+        }
+    }
+
+    public static func topluIsleme(_ nolar: [Int], il: Ilerleme, sanatcilar: [Sanatci]) -> TopluIsleme {
+        let islenen = il.islenenKume
+        var gorulen = Set<Int>()
+        let yeni = nolar.filter { !islenen.contains($0) && gorulen.insert($0).inserted }.sorted()
+        guard !yeni.isEmpty else { return TopluIsleme(konular: [], yeniSanatci: 0) }
+        var sonra = il
+        isaretle(yeni, islendi: true, il: &sonra)
+        let once = Set(il.acikSanatcilar(sanatcilar).map(\.id))
+        let acilan = sonra.acikSanatcilar(sanatcilar).filter { !once.contains($0.id) }.count
+        return TopluIsleme(konular: yeni, yeniSanatci: acilan)
+    }
+
     public static func kart(_ fark: Int, il: inout Ilerleme) {
         let n = il.ayar("gunlukKart")?.tamSayi ?? 20
         il.ayarla("gunlukKart", .sayi(max(5, min(100, n + fark))))
