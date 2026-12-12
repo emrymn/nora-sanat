@@ -1409,10 +1409,19 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
   - Geliştirici modu: Ben ve Çalış başlığında "DENEME" hapı. Ayarlar üstünde durum kartı ve "Modu kapat". `Ilerleme.gelistiriciModu`.
   - Ben hizası: sayılara `cssSatir` (sitenin `line-height: 1`), pano ~29 pt kısaldı.
   - Tuzak: `KonuBitirmeOnizlemesi` `BenKitaplik.swift`'te; Yolculuk da kullanıyor.
-- **Denetim:** Claude (ana oturum), 2026-12-12. Üçü de onaylandı, birleştirme sırası A1 → B1 → A2. A1 ve A2 aynı dosyalara dokunuyor, çakışmasız.
+- **B2 · Yanlış cevapta ilk ipucu; hikâye sonunda "Sıradaki · Burada dur"** · Claude (B oturumu), 2026-12-12 · [PR #106](https://github.com/emrymn/nora-sanat/pull/106) · dal `claude/B-yolculuk-hikaye-sonu`.
+  - Yolculuk'ta yanlış ya da "bilmiyorum" cevabında ipucunun ilk cümlesi "Sonraki"nin üstünde görünür. Kartlar o an 36 pt alçalır; kalan cümleler yaprakta.
+  - Karışık kartta ipucu sitedeki gibi bütünüyle gizlenmez; yalnız akımı ele veren cümleler çıkar (`CevapYazilari.cumleler`, `akimiGizle`, `ilkIpucu`, testli).
+  - Tam ekran çalarda yazının son 15 sn'sinde "Sıradaki · Burada dur". `buradaDur` yalnız o dinlemeyi etkiler; `hikayeOtomatik` değişmez.
+- **B3 · Harita madalyonu, süzgeçler ve açılış konumu sitedeki gibi** · Claude (B oturumu), 2026-12-12 · [PR #107](https://github.com/emrymn/nora-sanat/pull/107) · dal `claude/B-site-farklari`. Site @ 3e1224e Playwright'la ölçüldü.
+  - Halka = sembol + 54 (sitenin `padding-inline: 10px`'i).
+  - Süzgeçler: açık 1.2, şimdiki 1.1, kilitli sıcak sepya.
+  - Haritanın alt kenar boşluğu kalktı: dipte siyah şerit yok, dipteki durakta açılış doğru.
+  - Konum işareti `scale: 1.14` payıyla.
+  - Değiştirilmedi: Galeri akım sayfasındaki palet şeridi ve italik eser adı zaten iki tarafta var (CI `galeri-yan-yana-akim`). Tanış'taki ad başlığı sitede de var; yerli ekran vitrini öne alıyor (Emre bunu seçti).
+- **Denetim:** Claude (ana oturum), 2026-12-12. Beşi de onaylandı (sıra A1 → B1 → A2 → B2 → B3); üçü, birleştirme sırası A1 → B1 → A2. A1 ve A2 aynı dosyalara dokunuyor, çakışmasız.
 - **Kalan:**
-  - B2: Yolculuk yanlış cevap ipucu; hikâye sonu "Sıradaki · Burada dur".
-  - B3: akım sayfası renk şeridi ve italik eser adı, Tanış fazla başlık, harita ilk konum ve madalyon.
+  - Tanış sırası: Emre 2026-12-12'de uygulamadakini seçti (büyük eser üstte, ad altında); siteye çevrilmez. Metnin alttaki karta girmesi Z4s'de (PR #108).
   - Grup 3 (çevrimdışı paketler, karşılaştırma, yıl girişi …) sonraya.
 
 ### Fikir havuzu (henüz iş değil)
