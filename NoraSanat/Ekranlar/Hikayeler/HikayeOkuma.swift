@@ -19,6 +19,9 @@ struct HikayeOkuma: View {
     /// Ekranın üstündeki blok (`scrollPosition`)
     @State private var gorunen: String?
     @State private var hazir = false
+    /// Animasyonlar 2 (Atlas-Hikaye-Sade): sayfa ilk kurulurken kapak açılır, baş ve metin belirir (1,2 sn'den sonra
+    /// kaydırınca yeniden kurulan bloklar oynamaz)
+    @State private var giris = true
     /// Z4e: dokunulan eser tam ekranda (hikâyedeki ya da "Daha fazla eser"deki eserler arasında kaydırılır)
     @State private var goruntu: GoruntuSecimi?
     /// Okuma içi çalar açık (bu yazı dinleniyor)
@@ -39,7 +42,7 @@ struct HikayeOkuma: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     bas(c).id("ust")
                     ForEach(bloklar.map { (kimlik($0), $0) }, id: \.0) { k, b in
-                        blok(b, c).id(k)
+                        blok(b, c).birKezBelir(0.49, dy: 0, sure: 0.35, etkin: giris).id(k)
                     }
                     son(c).id("son")
                         .onAppear { yeriYaz(sonda: true) }
@@ -105,6 +108,7 @@ struct HikayeOkuma: View {
         }
         .animation(.spring(response: 0.36, dampingFraction: 0.88), value: dinleme)
         .onDisappear { yeriYaz(sonda: false) }
+        .task { try? await Task.sleep(for: .seconds(1.2)); giris = false }
         .fullScreenCover(item: $goruntu) { g in
             Goruntuleyici(eserler: g.eserler, baslangic: g.baslangic).environment(tema)
         }
@@ -171,6 +175,7 @@ struct HikayeOkuma: View {
                     .font(Yazi.sans(13, agirlik: 600))
                     .foregroundStyle(c.pirinc)
                     .padding(.bottom, 8)
+                    .birKezBelir(0.135, dy: 15, sure: 0.41, etkin: giris)
             }
             Text(hikaye.baslik)
                 .font(Yazi.okuma(31, agirlik: 600, stil: .largeTitle))
@@ -180,6 +185,7 @@ struct HikayeOkuma: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 12)
                 .accessibilityAddTraits(.isHeader)
+                .birKezBelir(0.21, dy: 15, sure: 0.41, etkin: giris)
             if !hikaye.altBaslik.isEmpty {
                 Text(hikaye.altBaslik)
                     .font(Yazi.giris(16))
@@ -187,6 +193,7 @@ struct HikayeOkuma: View {
                     .foregroundStyle(c.yazi2)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 20)
+                    .birKezBelir(0.285, dy: 15, sure: 0.41, etkin: giris)
             }
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -205,7 +212,8 @@ struct HikayeOkuma: View {
             .overlay(alignment: .top) { Rectangle().fill(c.kenar).frame(height: 1) }
             .overlay(alignment: .bottom) { Rectangle().fill(c.kenar).frame(height: 1) }
             .padding(.bottom, 24)
-            if let k = kapak { eser(k, c, kapakMi: true) }
+            .birKezBelir(0.36, dy: 15, sure: 0.41, etkin: giris)
+            if let k = kapak { eser(k, c, kapakMi: true).modifier(KapakAcilisi(etkin: giris)) }
         }
         .padding(.top, 60)
     }
@@ -691,4 +699,25 @@ struct GoruntuSecimi: Identifiable {
     let id = UUID()
     let eserler: [Eser]
     let baslangic: Int
+}
+
+/// `.hk-okuma-kapak`: sol kenarından menteşeli kapak gibi açılır (`perspective(1000px) rotateY(-51deg)`, parlaklık .45,
+/// saydamlık .35 → düz; 750 ms). Hareket tam değilse yok.
+private struct KapakAcilisi: ViewModifier {
+    let etkin: Bool
+    @Environment(\.accessibilityReduceMotion) private var azHareket
+    @State private var p = 0.0
+
+    func body(content: Content) -> some View {
+        let oynar = etkin && !HareketAzaltildi.mi(azHareket, TemaDeposu.shared)
+        let t = oynar ? p : 1
+        content
+            .colorMultiply(Color(white: 0.45 + 0.55 * t))
+            .rotation3DEffect(.degrees(-51 * (1 - t)), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.4)
+            .opacity(0.35 + 0.65 * t)
+            .onAppear {
+                guard oynar, p == 0 else { return }
+                withAnimation(.timingCurve(0.22, 0.68, 0.18, 1, duration: 0.75)) { p = 1 }
+            }
+    }
 }

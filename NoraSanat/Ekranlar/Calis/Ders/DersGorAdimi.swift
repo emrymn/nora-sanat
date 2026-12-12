@@ -16,6 +16,7 @@ struct DersGorAdimi: View {
     let bitir: () -> Void
 
     @Environment(TemaDeposu.self) private var tema
+    @Environment(\.accessibilityReduceMotion) private var azHareket
     @State private var konum = 0
     @State private var gorulen = 0
     @State private var hazir = false
@@ -25,6 +26,9 @@ struct DersGorAdimi: View {
     @State private var sahneBoyu: CGSize = .zero
     @State private var kamera = GorKamerasi()
     @State private var metinNo = 0
+    /// Animasyonlar (Atlas-Galeri 5): ilk eser merkezden yanlara açılır (820 ms), metin 320 ms sonra 85 ms arayla
+    @State private var acilis = 0.0
+    @State private var panelGirisi = true
 
     private var kareler: [GorKaresi] { DersAdimKurallari.gorKareleri(eserler.map(\.noktalar.count)) }
     private var hareketAz: Bool { tema.ayar.hareketAzaltilmis }
@@ -44,6 +48,7 @@ struct DersGorAdimi: View {
                 DersRenkleri.sahne.zemin
 
                 GorSahnesi(kamera: kamera)
+                    .modifier(OrtadanAcilis(p: acilis))
                     .accessibilityLabel(DersAdimKurallari.gorEserAdi(es, kisaAd: kisa, eserAdi: eserAdi))
                     .accessibilityAddTraits(.isImage)
 
@@ -84,6 +89,7 @@ struct DersGorAdimi: View {
             konum = DersAdimKurallari.gorBaslangici(kareler, i: b.kayit.gor.i, toplam: toplam)
             gorulen = DersAdimKurallari.gorulen(i: b.kayit.gor.i, toplam: toplam)
             hazir = true
+            Task { try? await Task.sleep(for: .seconds(1.2)); panelGirisi = false }
             await resmiYukle()
         }
         .onChange(of: konum) { eski, yeni in
@@ -122,6 +128,7 @@ struct DersGorAdimi: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .birKezBelir(0.32, dy: 13, sure: 0.365, etkin: panelGirisi)
             .id(metinNo)
             .transition(hareketAz ? .identity : .asymmetric(
                 insertion: .opacity.combined(with: .offset(y: 10)),
@@ -151,6 +158,7 @@ struct DersGorAdimi: View {
                     .accessibilityIdentifier("gor-ileri")
             }
             .padding(.top, 6)
+            .birKezBelir(0.405, dy: 13, sure: 0.365, etkin: panelGirisi)
         }
         .padding(.top, 34)
         .padding(.horizontal, 22)
@@ -210,12 +218,18 @@ struct DersGorAdimi: View {
         let adres = katalog.gorsel.yuruyusAdresleri(ad: es.gorsel, buyuk: es.buyuk)
         guard let resim = await GorselCozucu.shared.resim(URL(string: adres.kucuk), piksel: 1280) else {
             kamera.resimsiz(ei: ei)
+            acilis = 1
             return
         }
         guard kareler[konum].ei == ei else { return }
         let boyut = CGSize(width: resim.size.width * resim.scale, height: resim.size.height * resim.scale)
         kamera.yeniResim(ei: ei, resim: resim, boyut: boyut)
         kameraKur(aninda: hareketAz, oturma: !hareketAz)
+        if acilis == 0 {
+            // Dersin ayrıntıya yaklaşma (oturma) hareketi sürer; açılış yalnız kırpım ve saydamlık
+            if hareketAz || azHareket { acilis = 1 }
+            else { withAnimation(.timingCurve(0.35, 0, 0.2, 1, duration: 0.82)) { acilis = 1 } }
+        }
         if !adres.buyuk.isEmpty, let buyuk = await GorselCozucu.shared.resim(URL(string: adres.buyuk), piksel: 2560) {
             kamera.keskinlestir(ei: ei, resim: buyuk)
         }
@@ -400,5 +414,21 @@ private struct GorSahnesi: View {
             if !Task.isCancelled { tik += 1 }
         }
         .ignoresSafeArea()
+    }
+}
+
+/// `.ders-gor-sahne img`: `inset(0 49.95% 0 49.95%)` saydam → %38'de `inset(0 32% 0 32%)` → tam
+private struct OrtadanAcilis: ViewModifier, Animatable {
+    var p: Double
+    var animatableData: Double {
+        get { p }
+        set { p = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let yan = p < 0.38 ? Hareket.ara(0.4995, 0.32, p / 0.38) : Hareket.ara(0.32, 0, (p - 0.38) / 0.62)
+        content
+            .clipShape(AcilanKirpim(sag: p >= 1 ? 0 : yan, sol: p >= 1 ? 0 : yan))
+            .opacity(min(1, p / 0.38))
     }
 }

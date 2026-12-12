@@ -198,6 +198,16 @@ private struct YolculukHaritaEkrani: View {
     @Environment(\.accessibilityReduceMotion) private var hareketAz
     @State private var animasyonYeri: YolcuPatikasi.Nokta?
     @State private var animasyonOn = false
+    /// Yürüyüşün ilerlemesi (0…1): tek parça figürün salınımı (`YolcuSalinimi`)
+    @State private var animasyonK = 0.0
+    /// Dönem göstergesinden seçilen dönem: kamera aynı ölçekte kayar (`DonemGecisi.elle`)
+    @State private var hedefDonem: Int?
+    @State private var gecisAdi: Int?
+    @State private var gecisOpakligi = 0.0
+    @State private var gecis: Task<Void, Never>?
+    @State private var ekranda = false
+    /// Saklı motifin kart dönüşü (Atlas-Motif-Kart); hareket kapalıysa yok
+    @State private var motifKarti: MotifKarti?
     @State private var yuruyus: Task<Void, Never>?
     /// DEBUG `-yolculukProva gecis`: Rönesans köprüsü ortaya kaydırılır (CI karşılaştırması)
     @State private var provaKaydir: String?
@@ -214,7 +224,7 @@ private struct YolculukHaritaEkrani: View {
                     VStack(spacing: 0) {
                         ust.padding(.horizontal, BenOlcu.yan).padding(.top, 6).padding(.bottom, 10)
                         ForEach(bolgeler.indices.reversed(), id: \.self) { i in
-                            donem(i, en)
+                            donem(i, en, ekran: g.size.height).id("donem-\(i)")
                                 .background(GeometryReader { r in
                                     Color.clear.preference(key: DonemYerleri.self, value: [i: r.frame(in: .named("harita")).midY])
                                 })
@@ -245,20 +255,47 @@ private struct YolculukHaritaEkrani: View {
                     let orta = g.size.height / 2
                     gorunenDonem = yerler.min { abs($0.value - orta) < abs($1.value - orta) }?.key
                 }
+                .onChange(of: hedefDonem) { _, hedef in
+                    guard let hedef else { return }
+                    hedefDonem = nil
+                    // İleri (daha yeni dönem) yukarıdadır: yeni dönemin girişine (altına), geriye giderken üstüne varılır
+                    let ileri = hedef > (gorunenDonem ?? 0)
+                    let capa: UnitPoint = ileri ? .bottom : .top
+                    if hareketYok {
+                        vekil.scrollTo("donem-\(hedef)", anchor: capa)
+                    } else {
+                        withAnimation(.timingCurve(0.42, 0, 0.2, 1, duration: DonemGecisi.elle)) { vekil.scrollTo("donem-\(hedef)", anchor: capa) }
+                    }
+                }
                 #if DEBUG && targetEnvironment(simulator)
                 .task { await prova() }
                 .onChange(of: provaKaydir) { _, hedef in if let hedef { vekil.scrollTo(hedef, anchor: .center) } }
                 #endif
             }
+            .overlay { donemAdi }
             .overlay(alignment: .top) { ustDugmeler }
             .overlay {
                 if let p = pencere {
-                    pencereGorunumu(p).transition(.move(edge: .bottom).combined(with: .opacity))
+                    // Bölüm penceresi kendi çerçeveli açılışını oynar (`CerceveAcilisi`); kapanışı eskisi gibi
+                    let cerceveli: Bool = {
+                        switch p {
+                        case .durak: return !hareketYok
+                        case .motif: return motifKarti != nil
+                        case .kurs: return false
+                        }
+                    }()
+                    pencereGorunumu(p).transition(.asymmetric(insertion: cerceveli ? .identity : .move(edge: .bottom).combined(with: .opacity),
+                                                              removal: .move(edge: .bottom).combined(with: .opacity)))
                 }
             }
             .animation(tema.ayar.hareketAzaltilmis ? nil : .spring(response: 0.38, dampingFraction: 0.86), value: pencere)
+            // Kartın ön yüzü (motifin kesiti) pencerenin de üstünde uçar
+            .overlay {
+                if case .motif = pencere, let k = motifKarti, k.kesitGorunur { MotifKesiti(kart: k) }
+            }
         }
-        .onDisappear { yuruyus?.cancel() }
+        .onAppear { ekranda = true }
+        .onDisappear { yuruyus?.cancel(); gecis?.cancel(); ekranda = false }
         .fullScreenCover(item: $motifEser) { e in Goruntuleyici(eserler: [e], baslangic: 0).environment(tema) }
     }
 
@@ -315,7 +352,13 @@ private struct YolculukHaritaEkrani: View {
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 8) {
                 vakitDugmesi
-                donemGostergesi
+                Menu {
+                    ForEach(bolgeler.indices.reversed(), id: \.self) { i in
+                        Button(YolculukHaritasi.adlar[i]) { donemeGit(i) }.disabled(i == gorunenDonem)
+                    }
+                } label: { donemGostergesi }
+                .menuOrder(.fixed)
+                .accessibilityLabel("Dönem: \(gorunenDonem.map { YolculukHaritasi.adlar[$0] } ?? ""). Başka döneme git")
             }
         }
         .padding(.horizontal, 12).padding(.top, 10)
@@ -383,7 +426,6 @@ private struct YolculukHaritaEkrani: View {
                 .overlay(RoundedRectangle(cornerRadius: 12).fill(Color(r.zemin).opacity(0.72))))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(red: 0.788, green: 0.635, blue: 0.29).opacity(0.45), lineWidth: 1))
             .shadow(color: .black.opacity(0.6), radius: 8, y: 6)
-            .allowsHitTesting(false)
             .transition(.opacity)
             .id(i)
             .accessibilityHidden(true)
@@ -397,7 +439,9 @@ private struct YolculukHaritaEkrani: View {
         case .durak(let id):
             if let d = depo.duraklar.first(where: { $0.id == id }) {
                 DurakPenceresi(durak: d, katalog: katalog, il: il, kapat: { pencere = nil },
-                               basla: { sv in pencere = nil; basla(d, sv) }, adreseGit: { a, s in pencere = nil; adreseGit(a, s) })
+                               basla: { sv in pencere = nil; basla(d, sv) }, adreseGit: { a, s in pencere = nil; adreseGit(a, s) },
+                               acilis: !hareketYok)
+                    .id(id)
             }
         case .kurs:
             if let bilgi = depo.kurs {
@@ -408,19 +452,78 @@ private struct YolculukHaritaEkrani: View {
         case .motif(let id):
             MotifPenceresi(anahtar: id, harita: depo.dosyalar["harita.json"], motifler: depo.dosyalar["harita_motifler.json"],
                            katalog: katalog, il: il, kapat: { pencere = nil }, eserAc: { motifEser = $0 },
-                           sanatciAc: { pencere = nil; adreseGit("#/sanatci/" + SiteYazisi.uriBileseni($0), .galeri) })
+                           sanatciAc: { pencere = nil; adreseGit("#/sanatci/" + SiteYazisi.uriBileseni($0), .galeri) },
+                           kart: motifKarti)
+                .id(id)
         }
     }
 
     // MARK: Harita
 
-    private func donem(_ i: Int, _ en: CGFloat) -> some View {
+    private var hareketYok: Bool { hareketAz || tema.ayar.hareketAzaltilmis }
+
+    /// Dönem göstergesinden elle seçim: kamera kayar, yeni dönemin adı ortada kısa süre görünür (`passage`)
+    private func donemeGit(_ i: Int) {
+        guard i != gorunenDonem else { return }
+        gecis?.cancel()
+        hedefDonem = i
+        guard !hareketYok else { return }
+        gecisAdi = i
+        gecisOpakligi = 0
+        let sure = DonemGecisi.elle
+        gecis = Task { @MainActor in
+            // `s(k, .12, .38) * (1 - s(k, .62, .88))`
+            try? await Task.sleep(for: .seconds(sure * 0.12))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: sure * 0.26)) { gecisOpakligi = 1 }
+            try? await Task.sleep(for: .seconds(sure * 0.5))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: sure * 0.26)) { gecisOpakligi = 0 }
+            try? await Task.sleep(for: .seconds(sure * 0.26))
+            if !Task.isCancelled { gecisAdi = nil }
+        }
+    }
+
+    /// Geçişte ortadaki dönem adı: koyu tül, ad, iki yanında çizgi ve elmas
+    @ViewBuilder private var donemAdi: some View {
+        if let i = gecisAdi {
+            let cizgi = Color(red: 244 / 255, green: 215 / 255, blue: 165 / 255)
+            let tul = Color(red: 22 / 255, green: 22 / 255, blue: 19 / 255)
+            ZStack {
+                LinearGradient(stops: [.init(color: tul.opacity(0), location: 0), .init(color: tul.opacity(0.32), location: 0.25),
+                                       .init(color: tul.opacity(0.77), location: 0.5), .init(color: tul.opacity(0.32), location: 0.75),
+                                       .init(color: tul.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 530)
+                VStack(spacing: 10) {
+                    Text(YolculukHaritasi.adlar[i]).font(Yazi.serif(44)).minimumScaleFactor(0.5).lineLimit(1)
+                        .foregroundStyle(Color(red: 1, green: 243 / 255, blue: 220 / 255))
+                        .shadow(color: Color(red: 25 / 255, green: 15 / 255, blue: 8 / 255), radius: 4)
+                    HStack(spacing: 10) {
+                        Rectangle().fill(cizgi).frame(width: 55, height: 1)
+                        Rectangle().fill(Color(red: 239 / 255, green: 210 / 255, blue: 156 / 255)).frame(width: 6, height: 6).rotationEffect(.degrees(45))
+                        Rectangle().fill(cizgi).frame(width: 55, height: 1)
+                    }
+                }
+                .padding(.horizontal, 24)
+            }
+            .opacity(gecisOpakligi)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func donem(_ i: Int, _ en: CGFloat, ekran: CGFloat) -> some View {
         let bolge = bolgeler[i]
         let motifler = depo.dosyalar["harita.json"]?["bolgeler"]?[bolge]?["motifler"]?.dizi ?? []
         let bunlar = depo.duraklar.filter { $0.bolge == bolge }
         return ZStack(alignment: .topLeading) {
             donemResmi(i)
-            ForEach(motifler.indices, id: \.self) { j in motifDugmesi(motifler[j], no: j, en: en) }
+            // Mevcut resimdeki güneşli yerler, su ve (Orta Çağ'da) gökteki yıldızlarda yavaş ışık; yalnız ekrandaki dönemde
+            if !hareketYok, ekranda, let o = gorunenDonem, abs(o - i) <= 1, HaritaIsigi.isikli(bolge),
+               Double(8 - i) * 1.34 + 1 > sepyaSiniri {
+                HaritaIsigiKatmani(bolge: bolge, en: en, ekran: ekran, gece: tur == "gece")
+            }
+            ForEach(motifler.indices, id: \.self) { j in motifDugmesi(motifler[j], no: j, en: en, bolge: bolge) }
             ForEach(bunlar) { d in durakDugmesi(d, en: en) }
             if let d = depo.yolcu, d.bolge == bolge { yolcu(d, en: en) }
 
@@ -455,14 +558,33 @@ private struct YolculukHaritaEkrani: View {
         }
     }
 
-    @ViewBuilder private func motifDugmesi(_ m: JSONDeger, no: Int, en: CGFloat) -> some View {
+    @ViewBuilder private func motifDugmesi(_ m: JSONDeger, no: Int, en: CGFloat, bolge: String) -> some View {
         if let p = m["kutu"]?.dizi?.compactMap(\.sayi), p.count == 4, let id = m["eser"]?.metin {
             let w = CGFloat(p[2] - p[0]) * en
             let h = CGFloat(p[3] - p[1]) * en * 3
-            Button { pencere = .motif(id) } label: { Color.clear.contentShape(Rectangle()) }
-                .frame(width: w, height: h).offset(x: CGFloat(p[0]) * en, y: CGFloat(p[1]) * en * 3)
-                .accessibilityLabel("Saklı motif \(no + 1)")
+            // Atlas-Motif-Kart: motifin ekrandaki yeri kartın ön yüzü olur
+            Color.clear.contentShape(Rectangle())
+                .frame(width: w, height: h)
+                .background(GeometryReader { g in
+                    Color.clear.contentShape(Rectangle())
+                        .onTapGesture { motifAc(id, kutu: g.frame(in: .global), p: p, en: en, bolge: bolge) }
+                        .accessibilityElement()
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityLabel("Saklı motif \(no + 1)")
+                        .accessibilityAction { motifAc(id, kutu: g.frame(in: .global), p: p, en: en, bolge: bolge) }
+                })
+                .offset(x: CGFloat(p[0]) * en, y: CGFloat(p[1]) * en * 3)
         }
+    }
+
+    /// Hareket kapalıysa ya da iOS'ta azaltılmışsa kart yok; sade kipte yalnız pencere belirir
+    private func motifAc(_ id: String, kutu: CGRect, p: [Double], en: CGFloat, bolge: String) {
+        let kapali = hareketAz || tema.ayar.hareket == "kapali"
+        motifKarti = kapali ? nil : MotifKarti(
+            kaynak: kutu,
+            harita: CGRect(x: kutu.minX - CGFloat(p[0]) * en, y: kutu.minY - CGFloat(p[1]) * en * 3, width: en, height: en * 3),
+            resim: haritaGorseli("donem_\(bolge)_\(tur)"), tam: !hareketYok)
+        pencere = .motif(id)
     }
 
     /// `durakHtml` + `madalyonHtml`: sembol (`scale: 1.14`), çevresinde halka (genişlik + 20 dolgu + 34; yıldız / 3 kadar pirinç),
@@ -523,12 +645,14 @@ private struct YolculukHaritaEkrani: View {
         }
         .buttonStyle(.plain)
         .scaleEffect(1.14)
-        .overlay(alignment: etiketHizasi(d)) {
+        .overlay(alignment: etiketHizasi(d, en: en)) {
             // `.durak-etiket`: halkanın 18 altında (haritanın dibindeyse 30 üstünde); x > 0.6 sağa, x < 0.4 sola yaslı (17 taşar)
             if simdiki {
-                let ustte = d.bolge == "ortacag" && d.y * 1170 > 1170 - 190
+                let ustte = etiketUstte(d, en: en)
                 let mesafe = h / 2 + (w + 34) * 1.14 / 2  // B3: etiket yeri değişmesin (halka büyüdü)
                 durakEtiketi(d)
+                    .opacity(durakAcik || motifAcik ? 0 : 1)
+                    .animation(hareketYok ? nil : .easeOut(duration: CerceveAcilisi.etiketSuresi), value: durakAcik || motifAcik)
                     .offset(x: d.x > 0.6 ? 17 : d.x < 0.4 ? -17 : 0,
                             y: ustte ? -(mesafe + 30) : mesafe + 18)
             }
@@ -538,8 +662,34 @@ private struct YolculukHaritaEkrani: View {
         .position(x: x, y: y)
     }
 
-    private func etiketHizasi(_ d: YolculukDuragi) -> Alignment {
-        let ustte = d.bolge == "ortacag" && d.y * 1170 > 1170 - 190
+    private var durakAcik: Bool { if case .durak = pencere { return true } else { return false } }
+
+    private var motifAcik: Bool { if case .motif = pencere { return true } else { return false } }
+
+    /// Etiket altta; haritanın dibinde ya da altındaki yer saklı bir motifi örterse (üstü örtmüyorsa) üstte.
+    /// Etiketin boyu yaklaşık (iki satır 60 pt, en çok 260 pt geniş).
+    private func etiketUstte(_ d: YolculukDuragi, en: CGFloat) -> Bool {
+        if d.bolge == "ortacag" && d.y * 1170 > 1170 - 190 { return true }
+        let motifler = (depo.dosyalar["harita.json"]?["bolgeler"]?[d.bolge]?["motifler"]?.dizi ?? []).compactMap { m -> CGRect? in
+            guard let p = m["kutu"]?.dizi?.compactMap(\.sayi), p.count == 4 else { return nil }
+            return CGRect(x: CGFloat(p[0]) * en, y: CGFloat(p[1]) * en * 3,
+                          width: CGFloat(p[2] - p[0]) * en, height: CGFloat(p[3] - p[1]) * en * 3)
+        }
+        guard !motifler.isEmpty else { return false }
+        let olcek = en / 390
+        let w = CGFloat(d.en) * olcek, h = CGFloat(d.boy) * olcek
+        let cx = CGFloat(d.x) * en + CGFloat(0.5 - d.ax) * w
+        let cy = CGFloat(d.y) * en * 3 + CGFloat(0.5 - d.ay) * h
+        let mesafe = h / 2 + (w + 34) * 1.14 / 2
+        let genislik: CGFloat = 260, boy: CGFloat = 60
+        let sol = d.x > 0.6 ? cx + w / 2 + 17 - genislik : d.x < 0.4 ? cx - w / 2 - 17 : cx - genislik / 2
+        let alt = CGRect(x: sol, y: cy - h / 2 + mesafe + 18, width: genislik, height: boy)
+        let ust = CGRect(x: sol, y: cy + h / 2 - mesafe - 30 - boy, width: genislik, height: boy)
+        return motifler.contains { $0.intersects(alt) } && !motifler.contains { $0.intersects(ust) }
+    }
+
+    private func etiketHizasi(_ d: YolculukDuragi, en: CGFloat) -> Alignment {
+        let ustte = etiketUstte(d, en: en)
         let yatay: HorizontalAlignment = d.x > 0.6 ? .trailing : d.x < 0.4 ? .leading : .center
         return Alignment(horizontal: yatay, vertical: ustte ? .bottom : .top)
     }
@@ -571,9 +721,13 @@ private struct YolculukHaritaEkrani: View {
             let olcu = v["pozlar"]?[poz]
             let w = CGFloat(olcu?["w"]?.sayi ?? 33) * en / 390
             let y = CGFloat(p.y + 96 * (0.5 - (olcu?["ay"]?.sayi ?? 1))) * en / 390
+            // Yürürken tek parça figür hafifçe salınır (ayaklarının çevresinde; ölçek ve iz yok)
+            let s = animasyonYeri == nil ? (dy: 0.0, egim: 0.0) : YolcuSalinimi.deger(animasyonK)
             UzakGorselSaydam(url: haritaGorseli("\(ad)_\(d.bolge)_\(poz)_\(tur)"))
                 .frame(width: w, height: 96 * en / 390)
                 .scaleEffect(x: d.x > 0.5 && !on ? -1 : 1, y: 1)
+                .rotationEffect(.radians(s.egim), anchor: .bottom)
+                .offset(y: CGFloat(s.dy) * en / 390)
                 .position(x: CGFloat(p.x) * en / 390, y: y).allowsHitTesting(false)
         }
     }
@@ -591,7 +745,7 @@ private struct YolculukHaritaEkrani: View {
                 while !Task.isCancelled {
                     let t = Date().timeIntervalSince(bas) / yol.sure
                     let nokta = yol.konum(t)
-                    animasyonYeri = nokta.yer; animasyonOn = nokta.on
+                    animasyonYeri = nokta.yer; animasyonOn = nokta.on; animasyonK = min(1, t)
                     if t >= 1 { break }
                     try? await Task.sleep(for: .milliseconds(20))
                 }

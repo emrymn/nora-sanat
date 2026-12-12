@@ -19,6 +19,8 @@ struct UzakGorsel: View {
     /// Z3m: kırpılan (`.fill`) görselde odak noktası ([x, y] yüzde; sitenin `object-position`'ı, `odakliGorsel`). nil
     /// ise ortadan.
     var odak: [Double]? = nil
+    /// Görsel ilk kez gösterildiğinde (bölüm açılışı kapağın yüklenip yüklenmediğine göre oynar)
+    var yuklendi: (() -> Void)? = nil
 
     @Environment(\.displayScale) private var olcek
     @Environment(TemaDeposu.self) private var tema
@@ -50,11 +52,12 @@ struct UzakGorsel: View {
             }
             .task(id: "\(url?.absoluteString ?? "")|\(piksel)") {
                 guard piksel > 0 else { return }
-                if let hazir = GorselCozucu.shared.bellekte(url, piksel) { resim = hazir; return }
+                if let hazir = GorselCozucu.shared.bellekte(url, piksel) { resim = hazir; yuklendi?(); return }
                 var r = await GorselCozucu.shared.resim(url, piksel: piksel)
                 if r == nil, let yedek { r = await GorselCozucu.shared.resim(yedek, piksel: piksel) }
                 guard !Task.isCancelled else { return }
                 withAnimation(tema.ayar.hareketAzaltilmis ? nil : .easeOut(duration: 0.25)) { resim = r }
+                if r != nil { yuklendi?() }
             }
         }
     }
