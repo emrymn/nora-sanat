@@ -170,8 +170,9 @@ struct YolculukSekmesi: View {
     #endif
 }
 
+/// Z4r: kök `SiteVerisi.site` (atlas.noracloud.ai); `sanat-atlasi.pages.dev` Türkiye'de kapalı
 func haritaGorseli(_ ad: String) -> URL? {
-    URL(string: "https://sanat-atlasi.pages.dev/gorseller/harita/\(ad).webp")
+    URL(string: "gorseller/harita/\(ad).webp", relativeTo: SiteVerisi.site)?.absoluteURL
 }
 
 private struct DonemYerleri: PreferenceKey {

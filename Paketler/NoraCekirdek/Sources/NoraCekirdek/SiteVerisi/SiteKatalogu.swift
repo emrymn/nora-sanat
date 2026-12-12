@@ -39,8 +39,10 @@ public struct SiteKatalogu: Sendable {
     let onbellekSirasi: [String]
     let suzgec: ResimSuzgeci
 
-    /// - Parameter dosyalar: `data/` altındaki dosya adı → içerik ("sanatcilar.json" …). İlk üçü zorunlu.
-    public init(dosyalar: [String: Data]) throws {
+    /// - Parameters:
+    ///   - dosyalar: `data/` altındaki dosya adı → içerik ("sanatcilar.json" …). İlk üçü zorunlu.
+    ///   - kok: sitenin görsellerinin çözüleceği kök (Z4r: kâhin testleri cevapları alındığı eski adresi verir)
+    public init(dosyalar: [String: Data], kok: URL = SiteVerisi.site) throws {
         func oku(_ ad: String) -> JSONDeger? { dosyalar[ad].flatMap { try? JSONDeger.coz($0) } }
         func zorunlu(_ ad: String) throws -> [JSONDeger] {
             guard let d = dosyalar[ad] else { throw Hata.eksikDosya(ad) }
@@ -96,7 +98,8 @@ public struct SiteKatalogu: Sendable {
         akimSira = Dictionary(akimlar.map { ($0.ad, $0.sira) }, uniquingKeysWith: { _, b in b })
         let oranlar = oku("gorsel_oranlari.json")
         dikeyler = oranlar?["dikeyler"]?.dizi.map { Set($0.map(\.jsMetni)) }
-        gorsel = GorselAdresleri(yerel: oku("yerel_gorseller.json"), oranlar: oranlar, kaynak: oku("gorsel_kaynagi.json"))
+        gorsel = GorselAdresleri(yerel: oku("yerel_gorseller.json"), oranlar: oranlar, kaynak: oku("gorsel_kaynagi.json"),
+                                 kok: kok)
         kurallar = EserKurallari(kopya: oku("kopya_eserler.json"), cikarilan: oku("cikarilan_gorseller.json"),
                                  duzeltme: oku("eser_duzeltmeleri.json"), adlar: oku("eser_adlari_tr.json"),
                                  onbellek: onbellekSirali,

@@ -36,6 +36,10 @@ final class SiteVerisiTests: XCTestCase {
         let uzaklar: [UzakC]
     }
 
+    /// Z4r: kâhin cevapları site `sanat-atlasi.pages.dev`'deyken alındı; görsel adresleri o köke göre. Uygulama artık
+    /// siteyi kendi alan adından okur (`SiteVerisi.site`); adres kuralları aynı, yalnız kök farklı.
+    static let kahinKoku = URL(string: "https://sanat-atlasi.pages.dev/")!
+
     static func dosya(_ ad: String) throws -> Data {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "Ornekler/site_verisi/\(ad)", withExtension: nil))
         return try Data(contentsOf: url)
@@ -45,7 +49,7 @@ final class SiteVerisiTests: XCTestCase {
         guard let c = try? JSONDecoder().decode(Cevaplar.self, from: dosya("cevaplar.json")) else { return nil }
         var d: [String: Data] = [:]
         for f in SiteVerisi.katalogDosyalari { d[f] = try? dosya(f) }
-        guard let k = try? SiteKatalogu(dosyalar: d) else { return nil }
+        guard let k = try? SiteKatalogu(dosyalar: d, kok: kahinKoku) else { return nil }
         return (c, k)
     }()
 
@@ -193,6 +197,35 @@ final class SiteVerisiTests: XCTestCase {
         // indirilemeyince eski kopya döner
         let d = await site.veri("yuruyus.json")
         XCTAssertEqual(d, icerik)
+    }
+
+    /// Z4q: inemeyen dosyanın nedeni `sonHata`'da (sunucu, dosya ve kısa neden); `sonHatayiSil` sıfırlar
+    func testSonHata() async throws {
+        let klasor = FileManager.default.temporaryDirectory.appendingPathComponent("SiteVerisiTest-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: klasor) }
+        let site = SiteVerisi(klasor: klasor, kok: URL(string: "https://yok.invalid/")!)
+        let bas = await site.sonHata
+        XCTAssertNil(bas)
+        let d = await site.veri("yuruyus.json")
+        XCTAssertNil(d)
+        let neden = await site.sonHata
+        let n = try XCTUnwrap(neden)
+        XCTAssertTrue(n.hasPrefix("yok.invalid: data/yuruyus.json · "), n)
+        await site.sonHatayiSil()
+        let son = await site.sonHata
+        XCTAssertNil(son)
+    }
+
+    func testAgHatasiNedenleri() {
+        XCTAssertEqual(AgHatasi.neden(URLError(.notConnectedToInternet)), "İnternet bağlantısı yok")
+        XCTAssertEqual(AgHatasi.neden(URLError(.timedOut)), "Sunucu zamanında cevap vermedi")
+        XCTAssertEqual(AgHatasi.neden(URLError(.cannotFindHost)), "Adres bulunamadı (DNS)")
+        XCTAssertEqual(AgHatasi.neden(URLError(.serverCertificateUntrusted)), "Güvenli bağlantı kurulamadı (sertifika)")
+        XCTAssertEqual(AgHatasi.neden(GorselDeposu.Hata.yanit(403)), "Sunucu erişimi reddetti (HTTP 403)")
+        XCTAssertEqual(AgHatasi.neden(durum: 404), "Dosya sunucuda yok (HTTP 404)")
+        XCTAssertEqual(AgHatasi.neden(SiteVerisi.Hata.yok("sanatcilar.json")), "sanatcilar.json indirilemedi")
+        XCTAssertEqual(AgHatasi.neden(URLError(.timedOut), adres: URL(string: "https://gorsel.ornek.dev/b/a.jpg")),
+                       "gorsel.ornek.dev: Sunucu zamanında cevap vermedi")
     }
 
     /// İndirme katmanı canlı siteye karşı (yalnız CANLI=1 ile; CI'da ağa bağlı test yok)
