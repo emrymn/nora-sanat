@@ -239,6 +239,78 @@ struct YeniliklerYapragi: View {
     }
 }
 
+// MARK: Geliştirici modu işaretleri (A2)
+
+/// Geliştirici modu açıkken Ben ve Çalış başlığında küçük "Deneme" hapı: o sırada çözülenler sayılmaz.
+/// `kapakUstu`: Çalış'ın resimli kapağının üstünde (açık yazı, koyu buzlu zemin).
+struct DenemeIsareti: View {
+    var kapakUstu = false
+    @Environment(TemaDeposu.self) private var tema
+
+    var body: some View {
+        let r = tema.renkler
+        let renk = kapakUstu ? Color.white : Color(r.vurguAcik)
+        Text("DENEME")
+            .font(Yazi.sans(10.5, agirlik: 700, stil: .caption2))
+            .tracking(1.4)
+            .foregroundStyle(renk)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(Capsule().fill(kapakUstu ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color(r.vurgu).opacity(0.14))))
+            .overlay(Capsule().strokeBorder(renk.opacity(0.55), lineWidth: 1))
+            .environment(\.colorScheme, kapakUstu ? .dark : (r.koyu ? .dark : .light))
+            .fixedSize()
+            .accessibilityLabel("Geliştirici modu açık: deneme")
+    }
+}
+
+/// Geliştirici modunu açar ya da kapatır (sitenin `gelistiriciAc` / `gelistiriciKapat`'ı, köprüden)
+@MainActor
+func gelistiriciDegistir(_ depo: BenDeposu, ac: Bool) {
+    depo.yap {
+        guard let l = depo.gelistiriciListeleri() else { throw URLError(.notConnectedToInternet) }
+        try await depo.kopru.gelistirici(ac: ac, konular: l.nolar, bolumIdleri: l.bolumler)
+    }
+}
+
+/// Ayarlar'ın en üstünde, geliştirici modu açıkken: ne zamandan beri açık, ne anlama geldiği ve "Kapat"
+struct GelistiriciDurumKarti: View {
+    let depo: BenDeposu
+    @Environment(TemaDeposu.self) private var tema
+    @State private var kapatOnayi = false
+
+    var body: some View {
+        let r = tema.renkler
+        let tarih = depo.il?.gelistiriciTarihi.map { AyarYazilari.tarih(String($0.prefix(10)), bugun: depo.bugun) }
+        HStack(alignment: .top, spacing: 12) {
+            AyarSimgeKabi(simge: .kod)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text("Geliştirici modu açık").font(Yazi.sans(16, agirlik: 600)).foregroundStyle(Color(r.murekkep))
+                    DenemeIsareti()
+                }
+                Text((tarih.map { "Açılış: \($0). " } ?? "")
+                     + "Bütün konular ve sanatçılar açık; bu sırada çözdüklerin sayılmaz. Kapatınca önceki ilerlemen geri gelir.")
+                    .font(Yazi.sans(13.5, stil: .footnote)).foregroundStyle(Color(r.murekkep2))
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Modu kapat") { kapatOnayi = true }
+                    .buttonStyle(CamHap())
+                    .padding(.top, 6)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color(r.vurgu).opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color(r.vurguAcik).opacity(0.5), lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .confirmationDialog("Geliştirici modu kapatılsın mı?", isPresented: $kapatOnayi, titleVisibility: .visible) {
+            Button("Kapat ve ilerlememi geri getir") { gelistiriciDegistir(depo, ac: false) }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Mod açılmadan önceki ilerlemen olduğu gibi geri gelir; mod açıkken çözdüklerin silinir.")
+        }
+    }
+}
+
 // MARK: Gelişmiş
 
 /// "Geliştirici ve bakım": kapalı bölüm. Açınca geliştirici modu, hata günlüğü, bildirdiğim görseller, elle odaklar
@@ -258,7 +330,7 @@ struct GelismisBolumu: View {
 
     var body: some View {
         let il = depo.il
-        let gelistirici = il?[alan: "gelistirici"]?.nesne != nil
+        let gelistirici = il?.gelistiriciModu ?? false
         let bildirimler = il?[alan: "bildirimler"]?.dizi ?? []
         AyarKarti {
             AcilirSatir(simge: .kod, ad: "Geliştirici ve bakım", alt: "Geliştirici modu, günlük, odaklar, bildirimler",
@@ -314,15 +386,17 @@ struct GelismisBolumu: View {
                 }
             }
         }
-        .confirmationDialog("Mod açıkken bütün konular açılır. Kapatınca önceki ilerleme geri gelir.",
+        // A2: açarken ve kapatırken ne olacağı ayrı yazılır
+        .confirmationDialog(gelistirici ? "Geliştirici modu kapatılsın mı?" : "Geliştirici modu açılsın mı?",
                             isPresented: $modOnayi, titleVisibility: .visible) {
-            Button("Geliştirici modunu değiştir") {
-                let ac = depo.il?[alan: "gelistirici"]?.nesne == nil
-                depo.yap {
-                    guard let l = depo.gelistiriciListeleri() else { throw URLError(.notConnectedToInternet) }
-                    try await depo.kopru.gelistirici(ac: ac, konular: l.nolar, bolumIdleri: l.bolumler)
-                }
+            Button(gelistirici ? "Kapat ve ilerlememi geri getir" : "Deneme için aç") {
+                gelistiriciDegistir(depo, ac: !gelistirici)
             }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text(gelistirici
+                 ? "Mod açılmadan önceki ilerlemen olduğu gibi geri gelir; mod açıkken çözdüklerin silinir."
+                 : "Bütün konular, sanatçılar ve harita bölümleri açılır. Ben ve Çalış’ta “Deneme” işareti görünür; bu sırada çözdüklerin sayılmaz.")
         }
         .alert("Görsel bildirimleri temizlensin mi?", isPresented: $bildirimSil) {
             Button("Temizle", role: .destructive) { depo.degistir { $0[alan: "bildirimler"] = .dizi([]) } }

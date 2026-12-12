@@ -212,10 +212,19 @@ final class IlerlemeKoprusu {
 
     // MARK: Yedek ve geliştirici modu (Ben → Ayarlar)
 
-    /// "Yedekle": son yedek günü yazılır (`yedekTarihiYaz`), sitenin biçiminde yedek metni
-    func yedekAl() async throws -> String {
-        let il = try await degistir { $0[alan: "sonYedek"] = .metin(Self.bugun) }
+    /// Sitenin biçiminde yedek metni. Kayda bir şey yazmaz: metnin içindeki `sonYedek` bugündür (geri yüklenince
+    /// "Son yedek" doğru görünsün), ama kayıttaki `sonYedek` yalnız dosya kaydı başarılı olunca yazılır
+    /// (`yedekKaydedildi`). Panoya kopyalamak yedek sayılmaz (A1c).
+    func yedekMetni() async throws -> String {
+        var il = try await oku()
+        il[alan: "sonYedek"] = .metin(Self.bugun)
         return IlerlemeKurallari.yedekMetni(il.json, tarih: Self.simdi)
+    }
+
+    /// Yedek dosyası Dosyalar'a kaydedildi: son yedek günü yazılır (`yedekTarihiYaz`)
+    func yedekKaydedildi() async throws {
+        try await degistir { $0[alan: "sonYedek"] = .metin(Self.bugun) }
+        await aynaBitsin()
     }
 
     /// Yedek metnini doğrular (`yedekCoz`); hata metni sitenin
