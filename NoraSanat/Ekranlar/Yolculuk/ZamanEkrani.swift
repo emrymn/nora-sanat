@@ -12,6 +12,10 @@ struct ZamanEkrani: View {
     let sanatciAc: (String) -> Void
     @State private var yil: Int
     @State private var suruklemeBasi: Int?
+    /// Yıl girişi (Nora-Inceleme 10, sitede yok): yıla dokununca sayı klavyesiyle yıl yazılır
+    @State private var yilGirisi = false
+    @State private var girilen = ""
+    @State private var gecersiz = false
     private let cubuklar: [ZamanKadrani.Cubuk]
     @Environment(TemaDeposu.self) private var tema
 
@@ -38,7 +42,7 @@ struct ZamanEkrani: View {
                 Section {
                     VStack(alignment: .leading, spacing: 0) {
                         // `.zm-ipucu`: 13px/1.45, --ink-3, 12 4 0
-                        Text("Cetveli kaydır ya da dokun: o yıl hayatta olanlar aşağıda.")
+                        Text("Cetveli kaydır, dokun ya da yıla dokunup yaz: o yıl hayatta olanlar aşağıda.")
                             .font(Yazi.sans(13)).lineSpacing(5.85 - 13 * 0.2).foregroundStyle(Color(r.murekkep3))
                             .padding(.top, 12).padding(.horizontal, 4)
                         if liste.isEmpty {
@@ -94,20 +98,46 @@ struct ZamanEkrani: View {
                 // `.zm-yil`: etiket (vurgu), 52px/0.95 Bodoni yıl, 13px "n sanatçı hayatta" (sayı pirinç, kalın); 6 aralık
                 VStack(spacing: 6) {
                     VurguEtiket(ZamanKadrani.evre(yil))
-                    Text(String(yil)).font(Yazi.serif(52)).monospacedDigit().cssSatir(.serif, 52, 49.4)
-                        .foregroundStyle(Color(r.murekkep))
-                        .contentTransition(.numericText())
+                    Button {
+                        girilen = ""
+                        yilGirisi = true
+                    } label: {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(String(yil)).font(Yazi.serif(52)).monospacedDigit().cssSatir(.serif, 52, 49.4)
+                                .foregroundStyle(Color(r.murekkep))
+                                .contentTransition(.numericText())
+                            Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color(r.murekkep3))
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Yıl \(yil)")
+                    .accessibilityHint("Yıl yazmak için dokun")
                     (Text("\(sayi)").font(Yazi.sans(13, agirlik: 700)).foregroundColor(Color(r.pirinc))
                      + Text(" sanatçı hayatta").font(Yazi.sans(13)).foregroundColor(Color(r.murekkep2)))
                 }
                 .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .contain)
                 adim(10)
             }
             .padding(.horizontal, BenOlcu.yan)
             cetvel.padding(.top, 10)
         }
         .padding(.top, 8)
+        .alert("Yıl gir", isPresented: $yilGirisi) {
+            TextField("Örneğin 1656", text: $girilen).keyboardType(.numberPad)
+            Button("Git") { yilaGit() }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("\(ZamanKadrani.aralik.lowerBound) ile \(ZamanKadrani.aralik.upperBound) arası bir yıl.")
+        }
+        .alert("Bu yıl cetvelde yok", isPresented: $gecersiz) {
+            Button("Yeniden yaz") { girilen = ""; yilGirisi = true }
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Zaman cetveli \(ZamanKadrani.aralik.lowerBound) ile \(ZamanKadrani.aralik.upperBound) arasını kapsar.")
+        }
         .background {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
@@ -183,16 +213,29 @@ struct ZamanEkrani: View {
         .accessibilityAdjustableAction { yon in yil = ZamanKadrani.sinirla(Double(yil + (yon == .increment ? 1 : -1))) }
     }
 
+    private func yilaGit() {
+        guard let y = ZamanKadrani.yilCoz(girilen) else {
+            if !girilen.trimmingCharacters(in: .whitespaces).isEmpty { gecersiz = true }
+            return
+        }
+        withAnimation(tema.ayar.hareketAzaltilmis ? nil : .easeOut(duration: 0.3)) { yil = y }
+    }
+
     /// `.zm-adim`: 44, 1 px `--border`, saydam zemin, `--ink`; ikon 22 / 1.6
     private func adim(_ fark: Int) -> some View {
         Button {
             withAnimation(tema.ayar.hareketAzaltilmis ? nil : .easeOut(duration: 0.3)) { yil = ZamanKadrani.sinirla(Double(yil + fark)) }
         } label: {
-            GaleriIkon(simge: fark < 0 ? .geri : .ileri, boyut: 22, kalinlik: 1.6)
-                .foregroundStyle(Color(r.murekkep))
-                .frame(width: 44, height: 44)
-                .overlay(Circle().strokeBorder(Color(r.kenar), lineWidth: 1))
-                .contentShape(Circle())
+            // Nora-Inceleme 10: okun adımı yazılı ("−10 yıl" / "+10 yıl")
+            VStack(spacing: 4) {
+                GaleriIkon(simge: fark < 0 ? .geri : .ileri, boyut: 22, kalinlik: 1.6)
+                    .foregroundStyle(Color(r.murekkep))
+                    .frame(width: 44, height: 44)
+                    .overlay(Circle().strokeBorder(Color(r.kenar), lineWidth: 1))
+                Text(fark < 0 ? "−\(-fark) yıl" : "+\(fark) yıl")
+                    .font(Yazi.sans(11, agirlik: 500)).monospacedDigit().foregroundStyle(Color(r.murekkep3))
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(fark < 0 ? "10 yıl geri" : "10 yıl ileri")

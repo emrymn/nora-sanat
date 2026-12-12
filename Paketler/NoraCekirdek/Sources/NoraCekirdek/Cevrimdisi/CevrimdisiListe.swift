@@ -23,9 +23,16 @@ public struct CevrimdisiListe: Codable, Sendable, Equatable {
     /// - Parameters:
     ///   - gosterilen: gösterilen görsellerin yerel anahtarları (`gosterilenGorseller()`); nil: hesaplanamadı
     ///   - yalnizDevasa: sitenin `__atlasYalnizDevasa`'sı (testler)
-    public init(gorsel g: GorselAdresleri, gosterilen: [String]?, yalnizDevasa: Bool = false) {
+    ///   - bos: önbellek yokken tüm arşiv dışındaki paket: liste boş, telefondakiler silinmez (Nora-Inceleme 06)
+    public init(gorsel g: GorselAdresleri, gosterilen: [String]?, yalnizDevasa: Bool = false, bos: Bool = false) {
         devasaSayisi = g.devasa.count
         devasaBayt = g.devasaBayt
+        if bos {
+            suzuldu = false
+            devasaAdresleri = []
+            telefonAdresleri = []
+            return
+        }
         guard let gosterilen else {
             suzuldu = false
             devasaAdresleri = g.devasaListesi.map(g.devasaYolu)

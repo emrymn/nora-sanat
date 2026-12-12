@@ -28,6 +28,40 @@ final class CevrimdisiIndirici {
     /// "Telefondan sil"den sonra
     private(set) var silindi = false
 
+    /// Nora-Inceleme 06: indirilen paketler (liste bunların birleşimi). Kayıt yoksa eski kurulumda tüm arşiv
+    /// (önceden tek seçenek oydu), yeni kurulumda hiçbiri.
+    private(set) var paketler: [CevrimdisiPaket] = CevrimdisiIndirici.kayitliPaketler()
+
+    private static func kayitliPaketler() -> [CevrimdisiPaket] {
+        if let d = UserDefaults.standard.data(forKey: paketAnahtari),
+           let l = try? JSONDecoder().decode([CevrimdisiPaket].self, from: d) { return l }
+        let eski = UserDefaults.standard.object(forKey: durumAnahtari) != nil
+            || UserDefaults.standard.bool(forKey: surdurAnahtari)
+            || FileManager.default.fileExists(atPath: CevrimdisiDepo.varsayilan.klasor.path)
+        return eski ? [.hepsi] : []
+    }
+
+    private func paketleriKoy(_ l: [CevrimdisiPaket]) {
+        paketler = l
+        if let d = try? JSONEncoder().encode(l) { UserDefaults.standard.set(d, forKey: Self.paketAnahtari) }
+    }
+    /// Paket başına tahmini boy ve telefondaki oran (`hazirla`'da)
+    private(set) var paketBilgisi: [String: PaketBilgisi] = [:]
+    struct PaketBilgisi: Equatable {
+        var bayt: Double
+        var telefonda: Int
+        var hepsi: Int
+    }
+    /// Yalnız Wi-Fi'de indir (istek başına `allowsCellularAccess`)
+    private(set) var yalnizWifi: Bool = UserDefaults.standard.object(forKey: CevrimdisiIndirici.wifiAnahtari) as? Bool ?? true
+
+    func yalnizWifiKoy(_ v: Bool) {
+        yalnizWifi = v
+        UserDefaults.standard.set(v, forKey: Self.wifiAnahtari)
+    }
+    @ObservationIgnored private var sonKatalog: SiteKatalogu?
+    @ObservationIgnored private var sonKoleksiyon: Set<String> = []
+
     @ObservationIgnored private var oturum: URLSession!
     /// Arka plan aktarım servisi çalışmazsa (simülatörde `NSURLErrorUnknown`) uygulama içi oturum; o açılış boyunca
     /// bununla iner, uygulama arka plana geçince iOS'tan biraz süre istenir
@@ -53,6 +87,8 @@ final class CevrimdisiIndirici {
 
     private static let surdurAnahtari = "cevrimdisi.surdur"
     private static let durumAnahtari = "cevrimdisi.durum"
+    private static let paketAnahtari = "cevrimdisi.paketler"
+    private static let wifiAnahtari = "cevrimdisi.yalnizWifi"
     private var listeDosyasi: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("CevrimdisiListe.json")
@@ -101,15 +137,84 @@ final class CevrimdisiIndirici {
         siteIndirmesiniDurdur()
     }
 
-    /// Ayarlar açılınca: listeyi güncel katalogdan kurar ve telefondakileri sayar
-    func hazirla(_ katalog: SiteKatalogu) async {
-        let yeni = await Task.detached(priority: .userInitiated) { CevrimdisiListe(katalog: katalog) }.value
+    /// Ayarlar açılınca: listeyi güncel katalogdan (seçili paketlerin birleşimi) kurar ve telefondakileri sayar
+    func hazirla(_ katalog: SiteKatalogu, koleksiyon: Set<String> = []) async {
+        sonKatalog = katalog
+        sonKoleksiyon = koleksiyon
+        let pk = paketler
+        let yeni = await Task.detached(priority: .userInitiated) {
+            CevrimdisiListe(katalog: katalog, paketler: pk, koleksiyon: koleksiyon)
+        }.value
+        guard pk == paketler else { return }   // bu arada paket değişti; yeni çağrı kurar
         if yeni != liste {
             liste = yeni
             let dosya = listeDosyasi
             Task.detached(priority: .utility) { try? JSONEncoder().encode(yeni).write(to: dosya, options: .atomic) }
         }
         await say()
+        await paketleriSay()
+    }
+
+    /// Her paketin tahmini boyu ve telefonda olanları
+    private func paketleriSay() async {
+        guard let k = sonKatalog else { return }
+        let pk = paketler, kol = sonKoleksiyon, depo = depo
+        paketBilgisi = await Task.detached(priority: .utility) { () -> [String: PaketBilgisi] in
+            let var_ = depo.adlar()
+            var b: [String: PaketBilgisi] = [:]
+            for p in pk {
+                let l = CevrimdisiListe(katalog: k, paketler: [p], koleksiyon: kol)
+                let t = l.telefonAdresleri.filter { CevrimdisiDepo.dosyaAdi($0).map(var_.contains) ?? false }.count
+                b[p.id] = PaketBilgisi(bayt: l.toplamBayt, telefonda: t, hepsi: l.telefonAdresleri.count)
+            }
+            return b
+        }.value
+    }
+
+    /// Bir paketin eklenince gerektireceği ek alan (telefondaki birleşimde olmayanlar)
+    func ekAlan(_ p: CevrimdisiPaket) async -> Double? {
+        guard let k = sonKatalog else { return nil }
+        let kol = sonKoleksiyon, mevcut = liste
+        return await Task.detached(priority: .userInitiated) {
+            CevrimdisiListe(katalog: k, paketler: [p], koleksiyon: kol).ekBayt(mevcut: mevcut)
+        }.value
+    }
+
+    /// Cihazdaki boş alan (önemli kullanım için)
+    static var bosAlan: Double? {
+        let ev = URL(fileURLWithPath: NSHomeDirectory())
+        guard let v = try? ev.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]),
+              let b = v.volumeAvailableCapacityForImportantUsage else { return nil }
+        return Double(b)
+    }
+
+    /// İndirme sürüyor mu (paket silmek için önce durdurulur)
+    var mesgul: Bool { durum?.suruyor == true || hazirlaniyor }
+
+    /// Paketi ekler ve indirmeye başlar. İndirme sürüyorsa süren parça biter, sıradaki parça yeni listeden gelir.
+    func paketEkle(_ p: CevrimdisiPaket) async {
+        guard let k = sonKatalog else { return }
+        let yeni = CevrimdisiPaketleri.ekle(p, paketler)
+        if yeni != paketler {
+            paketleriKoy(yeni)
+            await hazirla(k, koleksiyon: sonKoleksiyon)
+        }
+        if !mesgul { indir() } else { surdur = true }
+    }
+
+    /// Paketi siler: kalan paketlerin birleşiminde olmayan görseller telefondan silinir (ortaklar kalır).
+    /// İndirme sürerken çağrılmaz (ekranda önce "Durdur").
+    func paketSil(_ p: CevrimdisiPaket) async {
+        guard let k = sonKatalog, !mesgul else { return }
+        paketleriKoy(CevrimdisiPaketleri.cikar(p, paketler))
+        await hazirla(k, koleksiyon: sonKoleksiyon)
+        if let l = liste, l.suzuldu {
+            let depo = depo
+            await Task.detached(priority: .userInitiated) { depo.yalnizBunlariTut(l.telefonAdresleri) }.value
+        }
+        await say()
+        await paketleriSay()
+        if paketler.isEmpty { durum = nil; surdur = false; kaydet() }
     }
 
     /// Listedekilerden telefonda olanları sayar; listede olmayan eski dosyaları siler (`telefondakiler`)
@@ -145,6 +250,8 @@ final class CevrimdisiIndirici {
     }
 
     func sil() async {
+        paketleriKoy([])
+        paketBilgisi = [:]
         surdur = false
         durdurIstendi = true
         hepsiniIptalEt()
@@ -158,6 +265,7 @@ final class CevrimdisiIndirici {
         telefonda = 0
         silindi = true
         durdurIstendi = false
+        if let k = sonKatalog { await hazirla(k, koleksiyon: sonKoleksiyon) }
     }
 
     // MARK: Parçalar
@@ -202,6 +310,7 @@ final class CevrimdisiIndirici {
             guard let url = URL(string: u) else { bekleyen.remove(u); continue }
             var istek = URLRequest(url: url)
             istek.cachePolicy = .reloadIgnoringLocalCacheData   // `cache: 'no-store'`
+            istek.allowsCellularAccess = !yalnizWifi
             gorevVer(u, istek)
         }
     }
@@ -244,6 +353,7 @@ final class CevrimdisiIndirici {
             arkaPlanYok = true
             var istek = URLRequest(url: url)
             istek.cachePolicy = .reloadIgnoringLocalCacheData
+            istek.allowsCellularAccess = !yalnizWifi
             gorevVer(adres, istek)
             return
         }

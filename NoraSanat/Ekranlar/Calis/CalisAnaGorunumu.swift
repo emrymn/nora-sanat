@@ -24,6 +24,8 @@ struct CalisAnaGorunumu: View {
     @Environment(TemaDeposu.self) private var tema
     @State private var ustCubukAcik = false
     @State private var secilenGun = 0
+    /// İlk kullanım (ek 03): "Kursta nerede kaldın?" seçiminin onayı
+    @State private var ilkOnay: (konu: Konu, toplu: BenPanosu.TopluIsleme)?
 
     /// Tasarımın yan boşluğu (`.ekran-ic { padding: 0 20px }`)
     private let yan: CGFloat = 20
@@ -96,7 +98,7 @@ struct CalisAnaGorunumu: View {
                             }
 
                             if acikSanatcilar.isEmpty {
-                                bosAcikKutu
+                                bosAcikKutu(katalog: katalog, il: il)
                             } else {
                                 if let b = bugunDers {
                                     bugununDersi(b, dakika: dersDakika, katalog: katalog, il: il)
@@ -319,25 +321,63 @@ struct CalisAnaGorunumu: View {
             .accessibilityHidden(true)
     }
 
-    private var bosAcikKutu: some View {
+    /// Nora-Inceleme ek 03 (sitede yok): açık sanatçı yoksa kullanıcı Ben'e gönderilmez; burada "Kursta nerede kaldın?"
+    /// ile konu seçer (onayda kaç konunun işleneceği ve kaç sanatçının açılacağı yazar). Henüz başlamayan biri
+    /// ilerlemeyi değiştirmeden dönemlere bakabilir.
+    private func bosAcikKutu(katalog: SiteKatalogu, il: Ilerleme) -> some View {
         let r = tema.renkler
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 12) {
             Text("Henüz açık sanatçı yok.")
                 .font(Yazi.okuma(18))
                 .foregroundStyle(Color(r.murekkep))
-            Button {
-                adreseGit("#/ilerleme")
+            Text("Kursta hangi konuya kadar geldiysen seç; o konulara kadar olan sanatçılar çalışmaya girer.")
+                .font(Yazi.sans(14)).foregroundStyle(Color(r.murekkep2))
+                .fixedSize(horizontal: false, vertical: true)
+            Menu {
+                ForEach(katalog.konular) { k in
+                    Button("\(k.no) · \(k.baslik)") {
+                        let t = BenPanosu.topluIsleme(katalog.konular.filter { $0.no <= k.no }.map(\.no),
+                                                      il: il, sanatcilar: katalog.sanatcilar)
+                        if !t.bos { ilkOnay = (k, t) }
+                    }
+                }
             } label: {
-                (Text("Ben").underline() + Text(" sayfasında işlediğin konuları işaretle."))
-                    .font(Yazi.sans(14))
-                    .foregroundStyle(Color(r.murekkep2))
+                HStack {
+                    Text("Kursta nerede kaldın?").font(Yazi.sans(16, agirlik: 600))
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold))
+                }
+                .foregroundStyle(Color(r.zemin))
+                .padding(.horizontal, 18).frame(minHeight: 50)
+                .background(Capsule().fill(Color(r.murekkep)))
+                .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            HStack(spacing: 16) {
+                Button { donemlereGit(false) } label: {
+                    Text("Önce eserlere göz at").font(Yazi.sans(14, agirlik: 500)).underline()
+                        .foregroundStyle(Color(r.murekkep)).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("İlerlemeni değiştirmez")
+                Button { adreseGit("#/ilerleme") } label: {
+                    Text("Bütün konular").font(Yazi.sans(14)).underline()
+                        .foregroundStyle(Color(r.murekkep2)).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(r.yuzey)))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color(r.kenar), lineWidth: 1))
+        .alert(ilkOnay.map { "\($0.konu.no). konuya kadar mı?" } ?? "",
+               isPresented: Binding(get: { ilkOnay != nil }, set: { if !$0 { ilkOnay = nil } }),
+               presenting: ilkOnay) { o in
+            Button("Vazgeç", role: .cancel) {}
+            Button("Evet, buraya kadar bitirdim") { Task { await model.konulariIsle(o.toplu.konular) } }
+        } message: { o in
+            Text(o.toplu.onayMetni)
+        }
     }
 
     // MARK: 2 · Bugünün dersi (`.oturum-bas`, `.akis-izi`, `.davet-metin`, `.asil-dugme`)
