@@ -1,51 +1,102 @@
-// Kaynak: sanat-atlasi js/kunye.js (oynatmaOturumu, sesDosyasi, sesSec, oku) @ a866b86
+// Kaynak: sanat-atlasi js/kunye.js (oynatmaOturumu, sesDosyasi, sesSec, oku, sesGelmedi) @ a866b86
 import AVFoundation
 import NoraCekirdek
+import os
 
 /// "Dinle" düğmeleri (Bugün'ün sonu, sanatçı künyesi) için tek ses: adın kaydı varsa o, yoksa telefonun o dildeki sesi.
-/// Site gibi ses oturumu "oynatma" türündedir: sessiz moddayken de duyulur (önceden yerli düğmeler sessiz moddayken
-/// hiç ses çıkarmıyordu). Aynı sanatçıya ikinci dokunuş durdurur.
+/// Site gibi ses oturumu "oynatma" türündedir: sessiz moddayken de duyulur. Aynı sanatçıya ikinci dokunuş durdurur.
+/// Z4 (Emre: "sanatçıların ismini dinle kısmı çalışmıyor"): AVPlayer kaydı açamıyordu (sunucu Range desteklemiyor);
+/// kayıt artık bütün indirilip AVAudioPlayer ile çalınır. Yine de açılamazsa telefonun sesiyle okunur ve nedeni
+/// günlüğe yazılır (Xcode konsolu, alt sistem "nora.adokuyucu").
 @MainActor
 final class AdOkuyucu {
     static let shared = AdOkuyucu()
     private let sentez = AVSpeechSynthesizer()
-    private var oynatici: AVPlayer?
+    private var oynatici: AVAudioPlayer?
+    private var indirme: Task<Void, Never>?
+    /// Kayıt iniyor (ikinci dokunuş bunu da durdurur)
+    private var indiriliyor = false
+    /// İndirilen kayıtlar (oturum boyunca; küçük)
+    private static var onbellek: [URL: Data] = [:]
     private var calan: String?
+    private let gunluk = Logger(subsystem: "nora.adokuyucu", category: "dinle")
 
     func oku(id: String, ad: String, kunye k: JSONDeger?) {
         // Aynı ad hâlâ çalıyorsa ikinci dokunuş durdurur; bitmişse yeniden okur
-        let caliyor = calan == id && (sentez.isSpeaking || (oynatici?.rate ?? 0) > 0)
+        let caliyor = calan == id && (sentez.isSpeaking || oynatici?.isPlaying == true || indiriliyor)
         durdur()
         if caliyor { return }
         oturumuAc()
         calan = id
-        if let uzanti = GaleriKatalogu.sesUzantisi(k) {
-            let url = SiteVerisi.site.appendingPathComponent("gorseller/ses/\(id).\(uzanti)")
-            let p = AVPlayer(url: url)
-            oynatici = p
-            p.play()
-        } else {
-            let dil = k?["dil"]?.metin
-            let soz = AVSpeechUtterance(string: GaleriKatalogu.okunacakAd(ad))
-            soz.voice = Self.sesSec(dil)
-            // sitenin u.rate = 0.85'i (Web'de 1 olağan hız; AVSpeech'te olağan hız 0.5)
-            soz.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85
-            sentez.speak(soz)
+        guard let uzanti = GaleriKatalogu.sesUzantisi(k) else {
+            konus(ad, dil: k?["dil"]?.metin)
+            return
+        }
+        let url = SiteVerisi.site.appendingPathComponent("gorseller/ses/\(id).\(uzanti)")
+        let dil = k?["dil"]?.metin
+        // Sitenin sunucusu parça (Range) isteklerine 206 değil bütün dosyayla (200) cevap veriyor; AVPlayer akışta
+        // bunu şart koştuğu için kaydı açamıyor ve sessiz kalıyordu. Site de bu yüzden dosyayı önce bütün indirip
+        // Web Audio ile çalar (js/kunye.js dosyayiCal). Kayıtlar küçük (10–40 KB): bütün indirilir, bellekten çalınır.
+        indiriliyor = true
+        indirme = Task { [weak self] in
+            defer { if self?.calan == id { self?.indiriliyor = false } }
+            do {
+                let veri: Data
+                if let v = Self.onbellek[url] { veri = v } else {
+                    let (v, yanit) = try await URLSession.shared.data(from: url)
+                    guard (yanit as? HTTPURLResponse)?.statusCode == 200, !v.isEmpty else {
+                        throw URLError(.badServerResponse)
+                    }
+                    Self.onbellek[url] = v
+                    veri = v
+                }
+                guard !Task.isCancelled, let self, self.calan == id else { return }
+                let p = try AVAudioPlayer(data: veri)
+                self.oynatici = p
+                if !p.play() { throw URLError(.cannotDecodeContentData) }
+            } catch {
+                guard !Task.isCancelled else { return }
+                self?.yedege(id: id, ad: ad, dil: dil, neden: "\(url.lastPathComponent): \(error.localizedDescription)")
+            }
         }
     }
 
     func durdur() {
-        oynatici?.pause()
+        indirme?.cancel()
+        indirme = nil
+        indiriliyor = false
+        oynatici?.stop()
         oynatici = nil
         if sentez.isSpeaking { sentez.stopSpeaking(at: .immediate) }
         calan = nil
     }
 
+    /// Kayıt çalmadıysa telefonun sesiyle okur
+    private func yedege(id: String, ad: String, dil: String?, neden: String) {
+        guard calan == id else { return }
+        gunluk.error("\(id, privacy: .public): kayıt \(neden, privacy: .public); telefonun sesiyle okunuyor")
+        oynatici?.stop()
+        oynatici = nil
+        konus(ad, dil: dil)
+    }
+
+    private func konus(_ ad: String, dil: String?) {
+        let soz = AVSpeechUtterance(string: GaleriKatalogu.okunacakAd(ad))
+        soz.voice = Self.sesSec(dil)
+        // sitenin u.rate = 0.85'i (Web'de 1 olağan hız; AVSpeech'te olağan hız 0.5)
+        soz.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85
+        sentez.speak(soz)
+    }
+
     /// iOS 17+ `navigator.audioSession.type = 'playback'`
     private func oturumuAc() {
         let o = AVAudioSession.sharedInstance()
-        try? o.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? o.setActive(true)
+        do {
+            try o.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try o.setActive(true)
+        } catch {
+            gunluk.error("ses oturumu açılamadı: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     /// `sesSec`: dil koduna ("nl") uyan ses ("nl-NL", "nl-BE"); önce telefonun dilindeki bölge, sonra daha kaliteli olan
