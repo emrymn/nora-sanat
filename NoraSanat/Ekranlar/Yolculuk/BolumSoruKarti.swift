@@ -18,6 +18,7 @@ struct BolumSoruKarti: View {
     let disAdreseGit: (String) -> Void
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketAz
+    @Environment(\.dynamicTypeSize) private var yaziBoyu
     @State private var gosterim: GosterimIstegi?
     @State private var ipucuAcik = false
     @State private var ayrintiAcik = false
@@ -191,7 +192,9 @@ struct BolumSoruKarti: View {
 
             ZStack {
                 if cevaplandi {
-                    donukKartlar(o).transition(.opacity)
+                    donukKartlar(o, kisa: !ipucuParcalari.ilk.isEmpty).transition(.opacity)
+                } else if izgara(o) {
+                    sikIzgarasi(o).transition(hareketAz ? .opacity : .opacity.combined(with: .offset(y: 28)))
                 } else {
                     yelpaze(o).transition(hareketAz ? .opacity : .opacity.combined(with: .offset(y: 28)))
                 }
@@ -199,6 +202,10 @@ struct BolumSoruKarti: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             if cevaplandi {
+                let ilk = ipucuParcalari.ilk
+                if !ilk.isEmpty {
+                    ilkIpucuSatiri(ilk).transition(.opacity)
+                }
                 gecisSatiri.transition(hareketAz ? .opacity : .opacity.combined(with: .offset(y: 10)))
             }
         }
@@ -209,6 +216,41 @@ struct BolumSoruKarti: View {
     private var soruYazisi: String { k.ikinci ? "Hangi akım?" : "Bu eser kimin?" }
 
     private func ad(_ id: String) -> String { k.ikinci ? id : model.sanatci(id)?.ad ?? id }
+
+    /// İnceleme ek bulgu 04: büyük yazıda ya da en uzun ad yelpaze kartına iki satırda sığmıyorsa şıklar iki sütunlu
+    /// ızgaraya geçer; adlar kısalmaz ("Piero della Francesca").
+    private func izgara(_ o: SoruYelpazesi.Olcu) -> Bool { yaziBoyu >= .xLarge || o.satir > 2 }
+
+    /// İki sütun, iki satır: aynı müze kartı, eğiksiz; basılan kart parlar, ötekiler söner
+    private func sikIzgarasi(_ o: SoruYelpazesi.Olcu) -> some View {
+        GeometryReader { g in
+            let aralik: CGFloat = 10
+            let w = (g.size.width - aralik) / 2
+            let h = max(56, (g.size.height - aralik) / 2)
+            let sutunlar = [GridItem(.fixed(w), spacing: aralik), GridItem(.fixed(w), spacing: aralik)]
+            LazyVGrid(columns: sutunlar, spacing: aralik) {
+                ForEach(Array(liste.enumerated()), id: \.element) { i, deger in
+                    Button {
+                        basili = nil
+                        Task { await model.cevapla(deger) }
+                    } label: {
+                        MuzeKarti(ad: ad(deger), olcu: o, akim: k.ikinci, parlak: basili == i, boyut: CGSize(width: w, height: h))
+                    }
+                    .buttonStyle(KartBasisi(i: i, basili: $basili))
+                    .opacity(basili != nil && basili != i ? SoruYelpazesi.digerOpaklik : 1)
+                    .accessibilityLabel("Şık \(i + 1), \(ad(deger))")
+                    .accessibilityIdentifier("sik-\(i)")
+                }
+            }
+        }
+        .padding(.top, 4).padding(.bottom, o.kucuk ? 8 : 10)
+        .animation(hareketAz ? nil : .easeOut(duration: 0.15), value: basili)
+        .onChange(of: basili) { _, yeni in
+            if yeni != nil { Titresim.secim(acik: titresimAcik) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(k.ikinci ? "akim-secenekleri" : "sanatci-secenekleri")
+    }
 
     /// Dört dikey müze kartı yelpaze gibi (`.yelpaze`, `.muze-kart[data-i]`)
     private func yelpaze(_ o: SoruYelpazesi.Olcu) -> some View {
@@ -242,13 +284,29 @@ struct BolumSoruKarti: View {
         .accessibilityIdentifier(k.ikinci ? "akim-secenekleri" : "sanatci-secenekleri")
     }
 
-    /// Cevaptan sonra: elenen iki kart çekilir; doğru ve seçilen düzleşip ters döner (D3)
-    private func donukKartlar(_ o: SoruYelpazesi.Olcu) -> some View {
+    /// B2: yanlış cevapta ipucunun ilk cümlesi (en çok iki satır); sabit alana sığsın diye kartlar o an kısalır
+    private func ilkIpucuSatiri(_ metin: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "lightbulb").font(.system(size: 12, weight: .medium)).foregroundStyle(Color(r.pirinc))
+                .accessibilityHidden(true)
+            Text(metin).font(Yazi.sans(13.5)).foregroundStyle(Color(r.murekkep))
+                .lineSpacing(2).lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 4).padding(.bottom, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("İpucu: \(metin)")
+        .accessibilityIdentifier("ilk-ipucu")
+    }
+
+    /// Cevaptan sonra: elenen iki kart çekilir; doğru ve seçilen düzleşip ters döner (D3).
+    /// `kisa`: üstte ilk ipucu varken kartlar alçalır; işaret "Doğrusu/Seçtiğin" yazısının yanına iner (B2).
+    private func donukKartlar(_ o: SoruYelpazesi.Olcu, kisa: Bool = false) -> some View {
         HStack(spacing: CGFloat(o.cevapAraligi)) {
             ForEach(SoruYelpazesi.kalanlar(liste, dogru: dogruDeger, secilen: secilen), id: \.self) { deger in
                 let dogruMu = deger == dogruDeger
-                KartArkasi(ad: ad(deger), dogru: dogruMu, olcu: o)
-                    .frame(width: CGFloat(o.cevapGenisligi), height: CGFloat(o.cevapYuksekligi))
+                KartArkasi(ad: ad(deger), dogru: dogruMu, olcu: o, kisa: kisa, satir: izgara(o) ? 3 : 2)
+                    .frame(width: CGFloat(o.cevapGenisligi), height: CGFloat(o.cevapYuksekligi - (kisa ? 36 : 0)))
                     .transition(hareketAz ? .identity : .asymmetric(
                         insertion: .modifier(active: KartDonusu(aci: 90, olcek: 0.94, opaklik: 0.5),
                                              identity: KartDonusu(aci: 0, olcek: 1, opaklik: 1)),
@@ -334,15 +392,24 @@ struct BolumSoruKarti: View {
         }
         let sonuc = CevapYazilari.sonuc(dogru: dogru, bilmiyorum: k.bilmiyorum)
         let ipucu = model.ipucu(k.resim.id)
-        // karışıkta akım henüz söylenmez
-        let not = karisik && CevapYazilari.akimiAciklarMi(ipucu, s?.akim ?? "") ? "" : ipucu
+        // karışıkta akım henüz söylenmez. B2: sitede ipucu bütünüyle gizlenir; burada yalnız akımı ele veren cümleler çıkar.
+        let not = karisik ? CevapYazilari.akimiGizle(ipucu, akim: s?.akim ?? "") : ipucu
         return (sonuc, dogru, (s?.ad ?? "", CevapYazilari.eserAdi(k.resim.eser)), not)
+    }
+
+    /// B2: yanlış (ya da "bilmiyorum") cevapta ipucunun ilk cümlesi "Sonraki"nin üstünde, kaydırmadan görünür;
+    /// kalanı yaprakta. Doğru cevapta ipucu eskisi gibi bütünüyle yaprakta.
+    private var ipucuParcalari: (ilk: String, kalan: String) {
+        let not = yaprakBilgisi().not
+        guard k.sonuc == false, !not.isEmpty else { return ("", not) }
+        return CevapYazilari.ilkIpucu(not)
     }
 
     /// Cevap yaprağı: içerik Z3y'den önceki gibi. Sonuç satırı ve "Sonraki" düğmesi yaprağın üstündeki geçiş
     /// satırına çıktı (sik-5.html `.gecis-satir`); yaprakta "Sanatçı" düğmesi kaldı.
     private var yaprak: some View {
-        let (_, _, bilgi, not) = yaprakBilgisi()
+        let (_, _, bilgi, _) = yaprakBilgisi()
+        let not = ipucuParcalari.kalan
         return VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(bilgi.0).font(Yazi.serif(22)).foregroundStyle(Color(r.murekkep))
@@ -599,29 +666,33 @@ private struct MuzeKarti: View {
     let olcu: SoruYelpazesi.Olcu
     let akim: Bool
     let parlak: Bool
+    /// Izgarada kartın boyu (yatay kart); yoksa yelpaze ölçüsü
+    var boyut: CGSize? = nil
     @Environment(TemaDeposu.self) private var tema
 
     var body: some View {
         let r = tema.renkler
         let sekil = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        let w = boyut?.width ?? CGFloat(olcu.kartGenisligi)
+        let h = boyut?.height ?? CGFloat(olcu.kartYuksekligi)
         ZStack {
             KartZemini().clipShape(sekil)
             icCerceve(Color(r.pirinc))
             VStack(spacing: 0) {
-                Elmas().fill(Color(r.pirinc).opacity(0.75)).frame(width: 10, height: 10)
-                Spacer(minLength: 4)
-                Text(ad).font(Yazi.sans(CGFloat(olcu.punto), agirlik: 500, stil: .footnote))
+                Elmas().fill(Color(r.pirinc).opacity(0.75)).frame(width: boyut == nil ? 10 : 8, height: boyut == nil ? 10 : 8)
+                Spacer(minLength: boyut == nil ? 4 : 2)
+                Text(ad).font(Yazi.sans(boyut == nil ? CGFloat(olcu.punto) : 15, agirlik: 500, stil: .footnote))
                     .lineSpacing(1)
                     .multilineTextAlignment(.center)
-                    .lineLimit(3).minimumScaleFactor(0.75)
+                    .lineLimit(3).minimumScaleFactor(boyut == nil ? 0.75 : 0.6)
                     .foregroundStyle(Color(r.murekkep))
-                    .frame(width: CGFloat(olcu.kartGenisligi - olcu.icPay))
-                Spacer(minLength: 4)
+                    .frame(width: w - CGFloat(olcu.icPay))
+                Spacer(minLength: boyut == nil ? 4 : 2)
                 Capsule().fill(Color(r.pirinc).opacity(0.42)).frame(width: 18, height: 1.5)
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, boyut == nil ? 10 : 8)
         }
-        .frame(width: CGFloat(olcu.kartGenisligi), height: CGFloat(olcu.kartYuksekligi))
+        .frame(width: w, height: h)
         .overlay(sekil.strokeBorder(parlak ? Color(r.pirinc) : Color(r.murekkep).opacity(0.17), lineWidth: 1))
         .shadow(color: parlak ? Color(r.pirinc).opacity(0.45) : .clear, radius: 1)
         .shadow(color: .black.opacity(tema.ayar.tema == .gece ? (parlak ? 0.62 : 0.56) : (parlak ? 0.22 : 0.16)),
@@ -646,6 +717,9 @@ private struct KartArkasi: View {
     let ad: String
     let dogru: Bool
     let olcu: SoruYelpazesi.Olcu
+    var kisa = false
+    /// Izgara düzeninde (büyük yazı) ad 3 satıra kadar iner
+    var satir = 2
     @Environment(TemaDeposu.self) private var tema
 
     var body: some View {
@@ -658,19 +732,27 @@ private struct KartArkasi: View {
             sekil.fill(Color(dogru ? r.dogruZemin : r.yanlisZemin))
             ic.inset(by: 5).strokeBorder(renk.opacity(0.48), lineWidth: 1)
             ic.inset(by: 7.5).strokeBorder(renk.opacity(0.48), lineWidth: 1)
-            VStack(spacing: olcu.kucuk ? 4 : 7) {
-                Image(systemName: dogru ? "checkmark" : "xmark").font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(r.zemin))
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(renk))
+            VStack(spacing: olcu.kucuk || kisa ? 4 : 7) {
+                if !kisa { isaret(renk, r) }
                 Text(ad).font(Yazi.sans(14, agirlik: 500, stil: .footnote)).foregroundStyle(Color(r.murekkep))
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.center).lineLimit(satir).minimumScaleFactor(0.75)
                     .padding(.horizontal, 12)
-                Text(dogru ? "Doğrusu" : "Seçtiğin").font(Yazi.sans(11.5, agirlik: 600, stil: .caption2))
-                    .foregroundStyle(Color(r.murekkep2))
+                // B2: kısa kartta işaret yazının yanına iner (bir satır kazanılır, "Doğrusu/Seçtiğin" kalır)
+                HStack(spacing: 5) {
+                    if kisa { isaret(renk, r, boyut: 18) }
+                    Text(dogru ? "Doğrusu" : "Seçtiğin").font(Yazi.sans(11.5, agirlik: 600, stil: .caption2))
+                        .foregroundStyle(Color(r.murekkep2))
+                }
             }
         }
         .overlay(sekil.strokeBorder(renk, lineWidth: 1))
+    }
+
+    private func isaret(_ renk: Color, _ r: TemaRenkleri, boyut: CGFloat = 24) -> some View {
+        Image(systemName: dogru ? "checkmark" : "xmark").font(.system(size: boyut * 11 / 24, weight: .bold))
+            .foregroundStyle(Color(r.zemin))
+            .frame(width: boyut, height: boyut)
+            .background(Circle().fill(renk))
     }
 }
 

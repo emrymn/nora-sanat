@@ -183,6 +183,12 @@ public struct Ilerleme: Equatable, Sendable {
         gecmis = g
     }
 
+    /// Geliştirici modu açık mı (`ilerleme.gelistirici` dolu; İş 42). A2: Ben/Çalış başlığındaki "Deneme" işareti
+    public var gelistiriciModu: Bool { self[alan: "gelistirici"]?.dogruMu == true }
+
+    /// Geliştirici modunun açıldığı an (`gelistirici.tarih`, ISO)
+    public var gelistiriciTarihi: String? { gelistiriciModu ? self[alan: "gelistirici"]?["tarih"]?.metin : nil }
+
     /// `acikSanatcilar(d.sanatcilar, islenen, ekSanatcilar)` — sitenin `acikListe()`'si
     public func acikSanatcilar(_ sanatcilar: [Sanatci]) -> [Sanatci] {
         Kilit.acikSanatcilar(sanatcilar, islenen: islenenKume, ek: ekSanatcilar)

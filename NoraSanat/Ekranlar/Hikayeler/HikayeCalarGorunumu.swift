@@ -154,6 +154,13 @@ struct HikayeMiniCalar: View {
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(calar.caliyor ? "Duraklat" : "Oynat")
+                    // Emre: "alttaki oynatıcıyı gizleyecek bir şey yap": çaları kapatır (kalınan yer kaydedilir,
+                    // hikâyeye dönünce oradan sürer)
+                    Button { Titresim.dokunus(); calar.kapat() } label: {
+                        Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(c.yazi2).frame(width: 36, height: 44)
+                    }
+                    .accessibilityLabel("Çaları kapat")
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(c.yazi)

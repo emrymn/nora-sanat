@@ -76,6 +76,11 @@ public struct Goruntuleyici: View {
     @State private var genelBakisTy: CGFloat = 0
     @State private var kameraGorevi: Task<Void, Never>? = nil
     @Environment(\.accessibilityReduceMotion) private var azHareket
+    /// Animasyonlar (Atlas-Galeri 4): Galeri'de dokunulan küçük görselin yeri; tablo oradan büyür, künye 295 ms sonra
+    /// yükselir. Yalnız açılışta (sade görünüm ya da eser değişince yeniden oynamaz).
+    @State private var girisKaynagi: CGRect?
+    @State private var giris: Double
+    @State private var girisBitti = false
 
     // Z2c-3b: elle odak
     @State private var gelistirici = false
@@ -108,6 +113,18 @@ public struct Goruntuleyici: View {
         self.konuSecildi = konuSecildi
         self.kapaninca = kapaninca
         self._sira = State(initialValue: guvenliBaslangic)
+        let kaynak = GoruntuleyiciKaynagi.al()
+        self._girisKaynagi = State(initialValue: kaynak)
+        self._giris = State(initialValue: kaynak == nil ? 1 : 0)
+    }
+
+    private var girisOynar: Bool { girisKaynagi != nil && !girisBitti }
+
+    private func girisiBaslat() {
+        guard giris < 1 else { return }
+        if hareketAz { giris = 1; girisBitti = true; return }
+        withAnimation(.timingCurve(0.3, 0.02, 0.13, 1, duration: 0.59)) { giris = 1 }
+        Task { try? await Task.sleep(for: .seconds(1.1)); girisBitti = true }
     }
 
     private var etkinBaglam: GoruntuleyiciBaglami {
@@ -176,6 +193,11 @@ public struct Goruntuleyici: View {
                         }
                         .scaleEffect(olcek * CGFloat(1.0 - cekOrani * 0.45))
                         .offset(x: kayma.width, y: kayma.height)
+                        .modifier(GoruntuleyiciGirisi(
+                            p: giris,
+                            kaynak: girisKaynagi.map { $0.offsetBy(dx: -geo.frame(in: .global).minX, dy: -geo.frame(in: .global).minY) },
+                            hedef: CGRect(x: (sahneBoyutu.width - tabanBoyutu.width) / 2, y: (sahneBoyutu.height - tabanBoyutu.height) / 2,
+                                          width: tabanBoyutu.width, height: tabanBoyutu.height)))
 
                         if odakModu, let r = tuvalCercevesi(taban: tabanBoyutu, sahne: sahneBoyutu) {
                             Rectangle()
@@ -228,6 +250,7 @@ public struct Goruntuleyici: View {
                         ustCubuk(eser: eser)
                             .padding(.horizontal, 12)
                             .padding(.top, 10)
+                            .birKezBelir(0.36, dy: 0, etkin: girisOynar)
                             .sahneCercevesi(Self.sahneAlani, $ustCubukCercevesi)
 
                         Spacer()
@@ -235,11 +258,13 @@ public struct Goruntuleyici: View {
                         if eserler.count > 1 {
                             yanOklar(sahne: sahneBoyutu, taban: tabanBoyutu)
                                 .padding(.horizontal, 8)
+                                .birKezBelir(0.385, dy: 0, etkin: girisOynar)
                             Spacer()
                         }
 
                         if !sadeGorunum && etkinInceleme == nil {
                             altKart(eser: eser, gorsel: gorsel, taban: tabanBoyutu, sahne: sahneBoyutu)
+                                .birKezBelir(0.295, dy: 34, sure: 0.41, etkin: girisOynar)
                         }
                     }
                     .opacity(arayuzOpakligi)
@@ -276,6 +301,7 @@ public struct Goruntuleyici: View {
         // İş 180: kartın ve düğmelerin ölçüsü sahnenin (GeometryReader'ın) koordinatında
         .coordinateSpace(.named(Self.sahneAlani))
         .preferredColorScheme(.dark)
+        .onAppear { girisiBaslat() }
         .task {
             await verileriYukle()
         }
@@ -297,8 +323,7 @@ public struct Goruntuleyici: View {
                 Button {
                     Task { await koleksiyonDegistir(eser: eser) }
                 } label: {
-                    Image(systemName: koleksiyonda ? "bookmark.fill" : "bookmark")
-                        .font(.system(size: 18, weight: .medium))
+                    KoleksiyonSimgesi(dolu: koleksiyonda, boyut: 18)
                         .foregroundStyle(koleksiyonda ? GoruntuleyiciTema.zemin : GoruntuleyiciTema.murekkep)
                         .frame(width: 44, height: 44)
                         .background(
@@ -311,7 +336,7 @@ public struct Goruntuleyici: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(koleksiyonda ? "Koleksiyonumdan çıkar" : "Koleksiyonuma ekle")
+                .accessibilityLabel(KoleksiyonSimgesi.dugmeAdi(koleksiyonda))
             }
 
             Spacer()

@@ -256,6 +256,8 @@ struct CalisAnaGorunumu: View {
                     .foregroundStyle(KapakUstu.yazi)
                     .shadow(color: .black.opacity(0.45), radius: 7, y: 2)
                     .accessibilityAddTraits(.isHeader)
+                // A2: geliştirici modu açıkken "Deneme" (çözülenler sayılmaz)
+                if model.ilerleme?.gelistiriciModu == true { DenemeIsareti(kapakUstu: true) }
                 Spacer(minLength: 0)
                 if dakika > 0 || !konum.isEmpty {
                     (Text(dakika > 0 ? "~\(dakika) dk" : "").font(Yazi.sans(12.5, agirlik: 600)).foregroundColor(KapakUstu.altin)
@@ -1394,10 +1396,14 @@ struct CalisDevamKarti: View {
     let devamEt: () -> Void
     let bitir: () -> Void
     @Environment(TemaDeposu.self) private var tema
+    /// A1a: × yarım turu onaysız silmesin
+    @State private var silOnay = false
 
     var body: some View {
         let r = tema.renkler
         let toplam = max(1, tur.oturum.kuyruk.count)
+        // Cevaplanıp geçilen kartlar (`oturum.konum` kart tam cevaplanınca artar)
+        let tamamlanan = min(max(0, tur.oturum.konum), tur.oturum.kuyruk.count)
         let sira = min(tur.gorunenKonum + 1, toplam)
         let oran = Double(sira) / Double(toplam)
         let resim = tur.sonResim ?? tur.kart?.resim
@@ -1468,7 +1474,7 @@ struct CalisDevamKarti: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("devam-kart")
 
-            Button(action: bitir) {
+            Button { silOnay = true } label: {
                 BenIkon(simge: .kapat, boyut: 16, kalinlik: 1.6)
                     .foregroundStyle(Color(r.murekkep2))
                     .frame(width: 44, height: 44)
@@ -1478,6 +1484,12 @@ struct CalisDevamKarti: View {
             .padding(.trailing, 72)
             .accessibilityLabel("Yarım kalan turu sil")
             .accessibilityIdentifier("devam-bitir")
+        }
+        .alert("Turu sil?", isPresented: $silOnay) {
+            Button("Vazgeç", role: .cancel) {}
+            Button("Sil", role: .destructive, action: bitir)
+        } message: {
+            Text("\(tamamlanan)/\(tur.oturum.kuyruk.count) kart tamamlandı.")
         }
     }
 }

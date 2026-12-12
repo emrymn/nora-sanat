@@ -385,7 +385,7 @@ ben() {
     xcrun simctl io "$UDID" screenshot "ekranlar/ben-ayarlar-gunduz${BOLUM:+-$BOLUM}.png"
   done
   "$RUNNER_TEMP/ben-ekran" ekranlar/ben-ayarlar-gunduz.png "Gündüz rengi"
-  "$RUNNER_TEMP/ben-ekran" ekranlar/ben-ayarlar-gunduz-yedek.png "lerlemeni yedekle"
+  "$RUNNER_TEMP/ben-ekran" ekranlar/ben-ayarlar-gunduz-yedek.png "osyalar"
   xcrun simctl terminate "$UDID" "$PAKET" || true
   python3 -c 'import json,sys; p=sys.argv[1]; v=json.load(open(p)); v.setdefault("ayarlar",{})["tema"]="gece"; json.dump(v,open(p,"w"),ensure_ascii=False)' "$IL"
   # C5: Swift'te gerçek indirme (arka plan URLSession). Küçük bir parça (2 en büyük kopya kadar) iner,
@@ -567,7 +567,7 @@ yolculuk() {
   hazir_yolculuk cevap-yanlis
   sleep 3
   xcrun simctl io "$UDID" screenshot "ekranlar/yerli-yolculuk-cevap-yanlis.png"
-  "$RUNNER_TEMP/ben-ekran" ekranlar/yerli-yolculuk-cevap-yanlis.png "Seçtiğin"
+  "$RUNNER_TEMP/ben-ekran" ekranlar/yerli-yolculuk-cevap-yanlis.png "Sonraki"   # B2: ipucu varken kartta "Seçtiğin" yazmaz
   xcrun simctl terminate "$UDID" "$PAKET"
   rm -f "$VERI/tmp/yolculuk-hazir"
   xcrun simctl launch "$UDID" "$PAKET" -yalnizSite -adres "#/harita" -yolculukProva geri-yukle -izinSorma

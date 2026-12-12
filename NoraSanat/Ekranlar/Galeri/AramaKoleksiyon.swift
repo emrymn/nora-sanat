@@ -144,7 +144,7 @@ struct KoleksiyonSayfasi: View {
             VStack(alignment: .leading, spacing: 0) {
                 GaleriSayfaUst(etiket: "\(eserler.count) eser", baslik: "Koleksiyonum", geri: eylem.geri)
                 if eserler.isEmpty {
-                    OkumaMetni(metin: "Henüz eser işaretlemedin. Bir eseri büyütüp sağ üstteki işarete dokun.")
+                    OkumaMetni(metin: "Henüz eser işaretlemedin. Bir eseri büyütüp üstteki yer imine dokun.")
                 } else {
                     KoleksiyonDuvari(eserler: eserler, galeri: galeri, ilerleme: il) { eylem.ac(eserler, $0) }
                 }

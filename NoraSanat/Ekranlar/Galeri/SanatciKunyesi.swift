@@ -38,7 +38,7 @@ struct SanatciKunyesi: View {
                     Button { dinle(kayit, dil: dil) } label: {
                         HStack(spacing: 7) {
                             GaleriIkon(simge: .ses, boyut: 18, kalinlik: 1.7)
-                            Text("Dinle").font(Yazi.sans(13, agirlik: 600, stil: .footnote))
+                            Text("Adı dinle").font(Yazi.sans(13, agirlik: 600, stil: .footnote))
                         }
                         // Z3m: `.isim-ek .dinle { color: var(--vurgu-acik) }` (ekranın eserinin rengi)
                         .foregroundStyle(Color(r.vurguAcik))

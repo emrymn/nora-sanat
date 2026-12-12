@@ -51,6 +51,10 @@ struct HikayeTamCalar: View {
                         ust(h).opacity(arayuz ? 1 : 0).allowsHitTesting(arayuz)
                         Spacer(minLength: 0)
                         altyazi(e, isaret)
+                        if let s = calar.sonaYakinSiradaki {
+                            sonSorusu(s).padding(.top, 14)
+                                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        }
                         if arayuz {
                             VStack(spacing: 0) {
                                 ilerleme().padding(.top, 16)
@@ -67,6 +71,7 @@ struct HikayeTamCalar: View {
                 .environment(\.colorScheme, .dark)
                 .offset(y: asagi)
                 .animation(.easeOut(duration: 0.25), value: arayuz)
+                .animation(azHareket ? nil : .easeOut(duration: 0.3), value: calar.sonaYakinSiradaki?.id)
                 .task(id: "\(h.id)|\(calar.isaretSirasi)") {
                     eserSirasi = 0
                     guard eserler.count > 1 else { return }
@@ -88,6 +93,54 @@ struct HikayeTamCalar: View {
     private func kapat() {
         Titresim.dokunus()
         calar.tamEkran = false
+    }
+
+    /// B2: yazının son 15 saniyesinde: sıradaki yazı ve iki düğme. "Sıradaki" hemen geçer; "Burada dur" yalnız bu
+    /// dinlemede otomatik geçişi durdurur (Bölümler'deki "Otomatik sonraki" ayarı değişmez).
+    private func sonSorusu(_ s: SanatciHikayesi) -> some View {
+        let satir = depo.satir(s)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                UzakGorsel(url: satir.kapak, icerik: .fill, yedek: satir.kapakYedek, odak: [50, 30])
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Sıradaki").font(Yazi.sans(11, agirlik: 600)).tracking(1.2).foregroundStyle(pirinc)
+                    Text(s.baslik).font(Yazi.okuma(16, agirlik: 600)).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            HStack(spacing: 10) {
+                Button {
+                    Titresim.secim()
+                    calar.siradakineGec(s)
+                } label: {
+                    Text("Sıradaki").font(Yazi.sans(14.5, agirlik: 600)).foregroundStyle(.black)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Capsule().fill(.white))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Sıradakini dinle: \(s.baslik)")
+                .accessibilityIdentifier("son-siradaki")
+                Button {
+                    Titresim.dokunus()
+                    calar.buradaDurdur()
+                } label: {
+                    Text("Burada dur").font(Yazi.sans(14.5, agirlik: 600))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.4), lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Bu yazı bitince sıradakine geçilmez")
+                .accessibilityIdentifier("son-burada-dur")
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.ultraThinMaterial))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 1))
     }
 
     /// Aşağı çekince kapanır

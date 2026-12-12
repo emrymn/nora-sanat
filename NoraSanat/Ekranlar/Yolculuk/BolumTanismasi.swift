@@ -166,9 +166,11 @@ struct BolumTanismasi: View {
                           geri: geri,
                           geriEylem: { Task { await model.tanismaGeri() } },
                           eylem: { Task { await model.tanismaGec() } })
-            .padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 14)
+            // Z4s (Emre, CI yan-yana-yolculuk-tanisma): "Nasıl tanırım?" metni ilerleme çizgisinin altından görünüyordu;
+            // geçiş yalnız düğmenin üstündeki 24 pt'te, çizgi ve kart tam zemin üstünde (sitede sayfa kartın üstünde biter).
+            .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 14)
             .background(LinearGradient(stops: [.init(color: Color(r.zemin).opacity(0), location: 0),
-                                               .init(color: Color(r.zemin), location: 0.2)],
+                                               .init(color: Color(r.zemin), location: 0.14)],
                                        startPoint: .top, endPoint: .bottom).ignoresSafeArea())
     }
 }

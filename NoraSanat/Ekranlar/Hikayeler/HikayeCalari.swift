@@ -38,6 +38,19 @@ final class HikayeCalari {
     var otomatik: Bool = UserDefaults.standard.object(forKey: "hikayeOtomatik") as? Bool ?? true {
         didSet { UserDefaults.standard.set(otomatik, forKey: "hikayeOtomatik") }
     }
+    /// B2: "Burada dur": bu yazı bitince sıradakine geçilmez. Yalnız bu dinlemeyi etkiler: kalıcı `otomatik` değişmez,
+    /// çalar kapanınca ya da başka yazı başlayınca sıfırlanır.
+    private(set) var buradaDur = false
+
+    /// B2: yazının son 15 saniyesinde (otomatik geçiş açık, uyku kurulu değil, "Burada dur" denmemişse) sıradaki yazı;
+    /// tam ekran çalar bunu "Sıradaki · Burada dur" sorusuyla gösterir.
+    var sonaYakinSiradaki: SanatciHikayesi? {
+        guard acik, caliyor, !bitti, otomatik, uyku == nil, !buradaDur, toplam > 0, toplam - gecen <= 15 else { return nil }
+        return siradaki.first
+    }
+
+    /// B2: bu dinlemede sıradakine geçme
+    func buradaDurdur() { buradaDur = true }
 
     /// Şu anki bölüm işaretinin sırası
     var isaretSirasi: Int { HikayeSesi.isaret(isaretler, gecen: gecen) }
@@ -158,6 +171,7 @@ final class HikayeCalari {
         akis = nil
         akisSira = -1
         uyku = nil
+        buradaDur = false
         tamEkran = false
         sira = 0
         an = 0
@@ -325,10 +339,10 @@ final class HikayeCalari {
             Titresim.dogru()
             self.simdiCalan()
             // Z4e: otomatik sonraki (uyku zamanlayıcı kurulu değilse)
-            if self.otomatik, self.uyku == nil, let s = self.siradaki.first {
+            if self.otomatik, self.uyku == nil, !self.buradaDur, let s = self.siradaki.first {
                 Task { @MainActor [weak self] in
                     try? await Task.sleep(for: .seconds(2))
-                    guard let self, self.bitti, self.hikaye != nil else { return }
+                    guard let self, self.bitti, self.hikaye != nil, !self.buradaDur else { return }
                     self.siradakineGec(s)
                 }
             }

@@ -73,6 +73,25 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
+- [ ] (S1) Çalış › Pekiştir'de bir tur başlat: soru ekranı Yolculuk'taki gibi (geniş eser, altta yelpaze kartlar, "Bilmiyorum"); cevapla, yaprak ve "Sonraki" eskisi gibi çalışır. Ters soru ("Bu sanatçının hangisi?") eski düzende kalır.
+- [ ] (S2) iPhone'da yazı boyunu büyüt (Ayarlar › Ekran › Metin Boyutu, ortanın iki adım üstü): soru şıkları iki sütunlu ızgaraya geçer, "Piero della Francesca" gibi adlar kısalmaz; cevaptan sonra adlar üç satıra kadar iner.
+- [ ] (S3) Yolculuk'ta bir grubun tanışmasını bitir: 8/8 ekranında düğmeler yerinde, altında "Gruptan bir eser" kartı (yanlış yaptıysan en çok karıştırdığın sanatçının eseri), bakış cümlesi ve "Büyüt"; × ile kapanır, puan değişmez.
+- [ ] (Animasyon 1) Yolculuk'ta bir durağa dokun: eser ince yaldız çerçevede hafif eğik belirir, yukarı yerleşirken pencere açılır; ad, yıldızlar, başla düğmesi ve satırlar sırayla gelir. Durağın altındaki etiket söner. Pencereyi aşağı çekerek ve ✕ ile kapat: eskisi gibi. İnternetsizken kapak yoksa pencere yalnız solarak açılır.
+- [ ] (Animasyon 2) Haritada yakındaki bir durağa dokun: yolcu yürürken hafifçe salınır, harita büyümez, iz kalmaz. Haritada güneşli yerlerde, suda ve Orta Çağ göğündeki yıldızlarda yavaş ışık (gece güneş ışığı yok). Sağ üstteki dönem adına dokun, başka dönem seç: harita kayar, ortada dönemin adı kısa süre görünür.
+- [ ] (Animasyon 3) Bugün: yakınlaşma bitince sanatçının adı aşağıdan açılır, imza soldan sağa yazılır gibi gelir (imzası olmayan sanatçıda eser satırı solarak gelir).
+- [ ] (Animasyon 4) Galeri: bir akıma gir, resim kemer biçiminde açılıp ekrana yayılır. Sanatçı sayfasında ad soldan açılır, hikâye kartı ve eserler sırayla yükselir. "Tümünü göster"de ekrandaki eserler yukarıdan sırayla açılır; aşağı kaydırınca yeniden oynamaz. Bir esere dokun: tablo küçük resmin yerinden büyür, künye biraz sonra yükselir.
+- [ ] (Animasyon 5) Çalış › bir ders › Gör: ilk eser ortadan yanlara açılır, yazı biraz sonra gelir; "Ayrıntılara bak" eskisi gibi yaklaşır.
+- [ ] (Animasyon 6) Alt sekmelerde başka sekmeye dokun: yaldızlı hap yeni yere kayarken hafifçe uzayıp oturur, seçilen simge kendine özgü küçük hareketi yapar (Yolculuk'un yolu çizilir). Peş peşe hızlı dokun: hap olduğu yerden devam eder, iki seçim işareti görünmez. Hareket "Sade"de hap yalnız parlar.
+- [ ] (Animasyon 7) Yolculuk'ta saklı motife dokun: harita yerinde kalır, motifin parçası yaldız çizgili bir kart olup pencereye doğru kayarak döner, arka yüzünde tablo yerine oturur; yazılar ardından gelir. Pencereyi aşağı çekerek ve ✕ ile kapat, tabloya dokunup tam ekran aç: eskisi gibi. "Buradasın" etiketi bir motifin üstüne düşüyorsa durağın üstünde durur.
+- [ ] (Animasyon 8) Bir hikâyeyi aç: kapak resmi kitap kapağı gibi soldan açılır, etiket-başlık-yazar sırayla gelir.
+- [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
+- [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
+- [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.
+- [ ] (A1) Çalış'ta yarım kalan turun ×'i "Turu sil?" sorar; Vazgeç turu korur. Ben › Kurs konuları › "1–N arası hepsi işlendi" önce yalnız işlenmemiş konuları sayar. Ayarlar › Yedek › "Dosyalar'a kaydet": kaydedince "Son yedek: bugün"; vazgeçince ya da panoya kopyalayınca tarih değişmez.
+- [ ] (A2) Ben panosunda Tekrar ve Yeni, Çalış'taki "… tekrar · … yeni" ile aynı; Kalıcı'ya dokununca açıklama. "Kursta bu konuyu bitirdim" önce gelecek sanatçıları gösterir (Ben ve Yolculuk › kurs penceresi). Geliştirici modu açıkken Ben ve Çalış'ta "DENEME", Ayarlar'ın üstünde "Modu kapat".
+- [ ] (B1) Koleksiyon her yerde yer imi: Galeri sağ üst, büyük görüntüleyici sol üst, Yakın okuma sağ üst. Sanatçı sayfasında "Adı dinle" ve hikâye kartında "Hikâyeyi dinle · N dk"; Bugün'ün sonunda "Adı dinle".
+- [ ] (Z4 mini-kapat) Bir hikâyeyi dinlemeye başla, başka sekmeye geç: alttaki küçük çalarda ✕ çaları kapatır (hikâyeye dönünce kaldığın yerden sürer). Bugün'ün sonunda adın yanındaki "Dinle": hikâye duraklar, ad okunur.
+- [ ] (Z4 ad-dinle) Bir sanatçı sayfasında ve Bugün'ün sonunda adın yanındaki "Dinle": ad duyulmalı. Kayıt artık önce bütün indirilip çalınıyor (sunucu parça isteklerini desteklemediği için AVPlayer açamıyordu); yine açılmazsa telefonun sesiyle okunur. Caravaggio ile dene. Hâlâ ses yoksa Mac'te Xcode'la çalıştırırken konsolda "nora.adokuyucu" satırını bana gönder.
 - [ ] Ana ekrandaki simgenin altında **Nora Sanat** yazıyor.
 - [ ] Açılınca Tuval geliyor. Üstte saat/pil çubuğu okunuyor, altta sekme çubuğu tam görünüyor (çentik ve alt çizgi üstüne binmiyor).
 - [ ] Sekmeler, kaydırma ve tam ekran görüntüleyici çalışıyor.

@@ -33,6 +33,9 @@ struct BugunSekmesi: View {
   /// Z3j: yazılar yakınlaşma bittikten sonra gelir (kullanıcı: "önce yakınlaşacak sonra yazı gelecek"). Sitede
   /// ad 0,55 sn'de belirir (css/app.css `main.perde .sahne-isim`); bu bilinçli bir fark.
   @State private var yaziAcik = false
+  /// Animasyonlar (Atlas-Galeri 0): sanatçının adı alttan açılır (550 ms), imza 335 ms sonra soldan sağa (830 ms)
+  @State private var adAcik = false
+  @State private var imzaAcik = false
   @State private var acilisBasladi = false
   @State private var hareketHatasi = false
   @State private var atlama: Int?
@@ -447,6 +450,9 @@ struct BugunSekmesi: View {
             Text(s.ad.son).font(Yazi.serif(64)).cssSatir(.serif, 64, 62.72).tracking(-0.64)
               .lineLimit(1).minimumScaleFactor(34.0 / 64)
           }
+          // `inset(0 0 100% 0)` → tam, 15 pt aşağıdan
+          .clipShape(AcilanKirpim(alt: adAcik || durgun ? 0 : 1, tasma: 40))
+          .offset(y: adAcik || durgun ? 0 : 15)
         }
         if let imza = depo.imza {
           Image(uiImage: imza).renderingMode(.template).resizable().scaledToFit()
@@ -456,8 +462,11 @@ struct BugunSekmesi: View {
             )
             .foregroundStyle(Color(tema.renkler.pirinc)).accessibilityLabel(
               s.tablo.sanatci + " imzası")
+            // `inset(-12px 100% -12px -12px)` → tam: imza soldan sağa yazılır gibi
+            .clipShape(AcilanKirpim(sag: imzaAcik || durgun ? 0 : 1, tasma: 12))
         } else {
           Text(s.tablo.eserSatiri).font(Yazi.okuma(17, italik: true)).cssSatir(.okuma, 17, 22.95)
+            .modifier(BugunYaziBelirmesi(acik: yaziAcik || durgun))
         }
         HStack(spacing: 8) {
           if let e = s.eser, depo.baglam?.hikaye(e) != nil {
@@ -475,10 +484,8 @@ struct BugunSekmesi: View {
               .accessibilityLabel("Dinleyerek bak")
           }
         }.padding(.top, 12)
+          .modifier(BugunYaziBelirmesi(acik: yaziAcik || durgun))
       }.padding(.horizontal, 24).padding(.bottom, ekranAlti + 124)
-        .opacity(yaziAcik || durgun ? 1 : 0)
-        .offset(y: yaziAcik || durgun ? 0 : 14)
-        .blur(radius: yaziAcik || durgun ? 0 : 4)
       Image(systemName: "chevron.down").frame(maxWidth: .infinity).padding(.bottom, ekranAlti + 92)
         .accessibilityHidden(true).allowsHitTesting(false)
     }.buttonStyle(.plain).foregroundStyle(.white)
@@ -492,11 +499,17 @@ struct BugunSekmesi: View {
     if durgun {
       perde = true
       yaziAcik = true
+      adAcik = true
+      imzaAcik = true
       return
     }
     // js/yuruyus.js: 1 + 0,08·(1 − yumusak(t)), yumusak = kübik gir-çık (ACILIS_MS 2600)
     withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: 2.6)) { perde = true }
     withAnimation(.timingCurve(0.2, 0.7, 0.2, 1, duration: 0.9).delay(1.9)) { yaziAcik = true }
+    // Ad ve imza da yakınlaşmadan sonra (Z3j): ad 550 ms, imza 335 ms gecikmeyle 830 ms
+    let e = KubikEgri.galeri
+    withAnimation(.timingCurve(e.x1, e.y1, e.x2, e.y2, duration: 0.55).delay(1.9)) { adAcik = true }
+    withAnimation(.easeInOut(duration: 0.83).delay(1.9 + 0.335)) { imzaAcik = true }
   }
 
   private func hap(_ ad: String, _ simge: String, _ yap: @escaping () -> Void) -> some View {
@@ -633,5 +646,13 @@ private struct BugunOturmasi: ScrollTargetBehavior {
     let eski = (context.originalTarget.rect.minY / boy).rounded()
     let yeni = min(eski + 1, max(eski - 1, (target.rect.minY / boy).rounded()))
     target.rect.origin.y = max(0, min(hayat, yeni * boy))
+  }
+}
+
+/// Kapaktaki yazılar (eser satırı, haplar): bulanıktan netleşip yükselerek gelir (`isim-acil`)
+private struct BugunYaziBelirmesi: ViewModifier {
+  let acik: Bool
+  func body(content: Content) -> some View {
+    content.opacity(acik ? 1 : 0).offset(y: acik ? 0 : 14).blur(radius: acik ? 0 : 4)
   }
 }

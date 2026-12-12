@@ -26,6 +26,8 @@ struct BenSekmesi: View {
     @State private var hizli = false
     @State private var kursSecili: Int?
     @State private var tanis: TanisKarti.Veri?
+    /// A2: "Kalıcı"ya dokununca açıklama
+    @State private var kaliciAcik = false
 
     var body: some View {
         ZStack {
@@ -169,6 +171,8 @@ struct BenSekmesi: View {
         l = Array((l.filter { $0.kaynak == "kurs" } + l.filter { $0.kaynak != "kurs" }).prefix(12))
         while !l.isEmpty && l.count < 9 { l = Array((l + l).prefix(9)) }
         let duvar = l.map { bilgi.kucuk($0.id) }
+        // A2: pano sitedekinden ~29 pt uzundu (sayıların satır yüksekliği `line-height: 1` değildi); pano alttan hizalı
+        // olduğundan "Kursun neresindesin" sitedekinden yukarıda başlıyordu (CI yan-yana-ilerleme, 2026-12-12).
         // `.ilr-govde { margin-top: auto }`: pano 560 pt'lik sahnenin dibinde (alttan 22), üst (`.pk-ust`, 60) en üstte.
         // Z3n: sitede `padding-top: 120px` sonraki kuralla 16'ya iner (ölçüldü: 390×844, deste ve "Tekrar bekliyor"la
         // pano 155'te başlıyor). Uygulama 120'yi üstün altına boşluk olarak koyuyordu: pano uzunken sahne uzuyor, pano
@@ -180,6 +184,8 @@ struct BenSekmesi: View {
             .frame(maxWidth: .infinity, minHeight: 560 + ust, alignment: .bottomLeading)
             .overlay(alignment: .top) {
                 BenUst(baslik: "Ben", geri: { kabuk.sec(kabuk.benOncesi) }) {
+                    // A2: geliştirici modu açıkken "Deneme"
+                    if il.gelistiriciModu { DenemeIsareti() }
                     Button { gecis { ayarlar = true } } label: { BenIkon(simge: .ayarlar, boyut: 22, kalinlik: 1.4) }
                         .buttonStyle(YuvarlakDugme())
                         .accessibilityLabel("Ayarlar")
@@ -213,6 +219,7 @@ struct BenSekmesi: View {
         let konular = k.kursKonulari
         let sayi = konular.filter { islenen.contains($0.no) }.count
         let yuzde = Double(sayi) / Double(max(1, konular.count))
+        let tur = CalisKurallari.turBilgisi(sanatcilar: k.sanatcilar, ilerleme: il, bugun: depo.bugun, karisik: true)
         return VStack(alignment: .leading, spacing: 10) {
             Etiket("Kursun neresindesin")
             HStack(alignment: .lastTextBaseline, spacing: 10) {
@@ -220,7 +227,7 @@ struct BenSekmesi: View {
                     .foregroundStyle(Color(r.murekkep))
                     .padding(.top, -46).padding(.bottom, -45)   // `line-height: .78`: rakamın üstü ve altı boş kalmasın
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("/ \(konular.count)").font(Yazi.serif(28))
+                    Text("/ \(konular.count)").font(Yazi.serif(28)).cssSatir(.serif, 28, 28)   // `.ilr-buyuk span { 28px/1 }`
                     Etiket("konu işlendi", aralik: 0.18)
                 }
                 .padding(.bottom, 6)
@@ -236,14 +243,29 @@ struct BenSekmesi: View {
             }
             .frame(height: 3)
             .accessibilityLabel("%\(Int((yuzde * 100).rounded())) tamamlandı")
+            // A2: Ben "Tekrar 0" ile Çalış "8 kart" çelişiyor görünüyordu (Çalış yeni kartları da sayar). Sayılar artık
+            // Çalış'ın karışık tur özetinden: tekrarı gelen ve yeni kart ayrı sütun; düğme Çalış'taki kart sayısını gösterir.
             HStack(alignment: .top, spacing: 0) {
                 sutun("Sanatçı", "\(p.acik)", "/\(k.sanatcilar.count)", ilk: true)
-                sutun("Kalıcı", "\(p.kalici)", p.acik > 0 ? " %\(Int((Double(p.kalici) * 100 / Double(p.acik)).rounded()))" : "")
-                sutun("Tekrar", "\(p.vade)", "")
+                Button { kaliciAcik = true } label: {
+                    sutun("Kalıcı", "\(p.kalici)", p.acik > 0 ? " %\(Int((Double(p.kalici) * 100 / Double(p.acik)).rounded()))" : "",
+                          bilgi: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Kalıcının ne demek olduğunu açıklar")
+                .popover(isPresented: $kaliciAcik) {
+                    Text(BenPanosu.kaliciAciklamasi)
+                        .font(Yazi.sans(15)).foregroundStyle(Color(r.murekkep))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(16).frame(width: 280)
+                        .presentationCompactAdaptation(.popover)
+                }
+                sutun("Tekrar", "\(tur.tekrar)", "")
+                sutun("Yeni", "\(tur.yeni)", "")
             }
             .padding(.top, 6)
-            if p.vade > 0 {
-                TabloDugme(baslik: "Tekrar bekliyor", alt: "karışık turu başlat", sayi: p.vade,
+            if tur.toplam > 0 {
+                TabloDugme(baslik: BenPanosu.turBasligi(tur), alt: CalisKurallari.turAltYazisi(tur), sayi: tur.toplam,
                            eserler: il.sonCalisilanlar.first.map { id in
                                // `eserKareleriDoldur`: yelpaze 0–2, zemin `zeminSirasi()` (3 + güne göre 0–6)
                                // Eseri olmayan sanatçıda yelpaze çıkmaz (sitede tuval dolmadan görünmez)
@@ -266,13 +288,25 @@ struct BenSekmesi: View {
     }
 
     /// `.ilr-sayilar > div`: etiket ve 32 px serif sayı; ilk sütun dışında solda çizgi
-    private func sutun(_ ad: String, _ deger: String, _ ek: String, ilk: Bool = false) -> some View {
+    private func sutun(_ ad: String, _ deger: String, _ ek: String, ilk: Bool = false, bilgi: Bool = false) -> some View {
         let r = tema.renkler
         return VStack(alignment: .leading, spacing: 4) {
-            Etiket(ad, boyut: 10.5, aralik: 0.18)
+            HStack(spacing: 4) {
+                Etiket(ad, boyut: 10.5, aralik: 0.18)
+                if bilgi {
+                    Image(systemName: "info.circle").font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(Color(r.murekkep3))
+                        .accessibilityHidden(true)
+                }
+            }
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(deger).font(Yazi.serif(32)).foregroundStyle(Color(r.murekkep))
-                if !ek.isEmpty { Text(ek).font(Yazi.sans(12, agirlik: 500, stil: .caption1)).foregroundStyle(Color(r.murekkep2)) }
+                // A2: dört sütun (Sanatçı · Kalıcı · Tekrar · Yeni): dar ekranda sayı küçülür, kaymaz
+                Text(deger).font(Yazi.serif(32)).foregroundStyle(Color(r.murekkep)).lineLimit(1).minimumScaleFactor(0.6)
+                    .cssSatir(.serif, 32, 32)   // `.ilr-sayilar dd { font: 32px/1 }`
+                if !ek.isEmpty {
+                    Text(ek).font(Yazi.sans(12, agirlik: 500, stil: .caption1)).foregroundStyle(Color(r.murekkep2))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
             }
         }
         .padding(.leading, ilk ? 0 : 12).padding(.trailing, 12)

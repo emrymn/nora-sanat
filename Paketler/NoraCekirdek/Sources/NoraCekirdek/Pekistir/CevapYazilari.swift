@@ -43,6 +43,55 @@ public enum CevapYazilari {
             .contains { m.contains(String($0.prefix(5))) }
     }
 
+    /// B2 (uygulamaya özgü): metnin cümleleri. Nokta, ünlem, soru ya da üç noktadan sonra boşluk ve büyük harf gelirse
+    /// bölünür; kısaltmalar ("M.Ö. 500", "y.y. Floransa") ve küçük harfle süren yerler bölünmez. Noktalama cümlede kalır.
+    public static func cumleler(_ metin: String) -> [String] {
+        let h = Array(metin)
+        var sonuc: [String] = []
+        var bas = 0
+        var i = 0
+        while i < h.count {
+            if ".!?…".contains(h[i]), i + 2 < h.count, h[i + 1].isWhitespace {
+                var j = i + 1
+                while j < h.count, h[j].isWhitespace { j += 1 }
+                // son sözcük (noktalamasız) en az üç harf: "M.Ö." ya da "y.y." kısaltma sayılır
+                var k = i
+                while k > bas, !h[k - 1].isWhitespace { k -= 1 }
+                let harf = h[k..<i].filter(\.isLetter).count
+                let kisaltma = h[i] == "." && ((1...2).contains(harf) || h[k..<i].contains("."))
+                if j < h.count, h[j].isUppercase, !kisaltma {
+                    let t = String(h[bas...i]).trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !t.isEmpty { sonuc.append(t) }
+                    bas = j
+                    i = j
+                    continue
+                }
+            }
+            i += 1
+        }
+        let t = bas < h.count ? String(h[bas...]).trimmingCharacters(in: .whitespacesAndNewlines) : ""
+        if !t.isEmpty { sonuc.append(t) }
+        return sonuc
+    }
+
+    /// B2 (uygulamaya özgü; sitede ipucu bütünüyle gizlenir): karışık kartta ikinci soru akımı soracaksa birinci
+    /// cevaptan sonra gösterilen ipucu. Akımı ele veren cümleler (`akimiAciklarMi` ya da akımın tam adı) çıkar, kalanı gösterilir.
+    public static func akimiGizle(_ ipucu: String, akim: String) -> String {
+        guard !akim.isEmpty else { return ipucu }
+        let tr = Locale(identifier: "tr")
+        let tam = akim.lowercased(with: tr)
+        return cumleler(ipucu)
+            .filter { !akimiAciklarMi($0, akim) && !$0.lowercased(with: tr).contains(tam) }
+            .joined(separator: " ")
+    }
+
+    /// B2: yanlış cevapta "Sonraki"nin üstünde görünen ilk ipucu ve yaprakta kalan kısmı
+    public static func ilkIpucu(_ ipucu: String) -> (ilk: String, kalan: String) {
+        let c = cumleler(ipucu)
+        guard let ilk = c.first else { return ("", "") }
+        return (ilk, c.dropFirst().joined(separator: " "))
+    }
+
     /// Sonuç satırı: büyük yazı ve yanındaki küçük not
     public static func sonuc(dogru: Bool, bilmiyorum: Bool) -> (String, String) {
         dogru ? ("Doğru", "") : bilmiyorum ? ("Bilmiyorum", tekrarNotu) : ("Yanlış", tekrarNotu)

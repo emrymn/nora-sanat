@@ -60,13 +60,16 @@ private let kitapYazisi = Color(red: 246 / 255, green: 241 / 255, blue: 231 / 25
 
 // MARK: Sıradaki konu
 
-/// `siradakiKonuHtml`: büyük numara, başlık ve "İşlendi yap"; konunun sanatçıları kilitli kareler olarak sağda
+/// `siradakiKonuHtml`: büyük numara, başlık ve "Kursta bu konuyu bitirdim" (A2: önce sanatçı önizlemesi, sonra onay);
+/// konunun sanatçıları kilitli kareler olarak sağda
 struct SiradakiKonu: View {
     let bilgi: KursBilgisi
     let isle: (Int) -> Void
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var azHareket
     @State private var doldu: Int?
+    /// A2: "Kursta bu konuyu bitirdim"e dokununca önce konunun sanatçıları gösterilir
+    @State private var onizlenen: Int?
 
     var body: some View {
         let r = tema.renkler
@@ -88,8 +91,22 @@ struct SiradakiKonu: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                isleDugmesi(x.no)
+                if onizlenen == x.no {
+                    KonuBitirmeOnizlemesi(bilgi: bilgi, konu: x) { onizlenen = nil } onay: {
+                        isleDugmesi(x.no, yazi: "Evet, bitirdim")
+                    }
+                    .padding(.top, 10)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                } else {
+                    Button {
+                        withAnimation(azHareket || tema.ayar.hareketAzaltilmis ? nil : .easeOut(duration: 0.25)) { onizlenen = x.no }
+                    } label: {
+                        bitirdimEtiketi
+                    }
+                    .buttonStyle(BasincBicimi())
                     .padding(.leading, 56)
+                    .accessibilityHint("Önce bu konunun sanatçılarını gösterir")
+                }
             }
             .padding(.vertical, resimli ? 18 : 14).padding(.horizontal, resimli ? 16 : 0)
             .background {
@@ -136,18 +153,33 @@ struct SiradakiKonu: View {
         .accessibilityHidden(true)
     }
 
+    /// `.siradaki-dugme.isle-ince`'nin görünüşü: "Kursta bu konuyu bitirdim" (A2; eskiden "İşlendi yap")
+    private var bitirdimEtiketi: some View {
+        let r = tema.renkler
+        return HStack(spacing: 10) {
+            Circle().strokeBorder(Color(r.vurguAcik), lineWidth: 1.5).frame(width: 20, height: 20)
+            Text("Kursta bu konuyu bitirdim").font(Yazi.sans(15, agirlik: 600)).tracking(0.3)
+        }
+        .foregroundStyle(Color(r.murekkep))
+        .padding(.leading, 16).padding(.trailing, 22)
+        .frame(minHeight: 48)
+        .overlay(Capsule().strokeBorder(Color(r.vurguAcik), lineWidth: 1))
+        .contentShape(Capsule())
+    }
+
     /// `.siradaki-dugme.isle-ince`: dokununca soldan sağa dolar, "İşlendi" olur, sonra konu işlenir
-    private func isleDugmesi(_ no: Int) -> some View {
+    private func isleDugmesi(_ no: Int, yazi: String = "Evet, bitirdim") -> some View {
         let r = tema.renkler
         let dolu = doldu == no
         return Button {
             guard doldu == nil else { return }
-            if azHareket || tema.ayar.hareketAzaltilmis { return isle(no) }
+            if azHareket || tema.ayar.hareketAzaltilmis { onizlenen = nil; return isle(no) }
             withAnimation(.timingCurve(0.3, 0.7, 0.2, 1, duration: 0.45)) { doldu = no }
             Task {
                 try? await Task.sleep(nanoseconds: 520_000_000)
                 isle(no)
                 doldu = nil
+                onizlenen = nil
             }
         } label: {
             HStack(spacing: 10) {
@@ -157,7 +189,7 @@ struct SiradakiKonu: View {
                         .opacity(dolu ? 1 : 0).scaleEffect(dolu ? 1 : 0.4)
                 }
                 .frame(width: 20, height: 20)
-                Text(dolu ? "İşlendi" : "İşlendi yap").font(Yazi.sans(15, agirlik: 600)).tracking(0.3)
+                Text(dolu ? "İşlendi" : yazi).font(Yazi.sans(15, agirlik: 600)).tracking(0.3)
             }
             .foregroundStyle(Color(dolu ? r.vurguAcikYazi : r.murekkep))
             .padding(.leading, 16).padding(.trailing, 22)
@@ -172,6 +204,57 @@ struct SiradakiKonu: View {
             .contentShape(Capsule())
         }
         .buttonStyle(BasincBicimi())
+    }
+}
+
+/// A2: "Kursta bu konuyu bitirdim"den sonra, konu işlenmeden önce: bu konuyla tekrar sırasına girecek sanatçılar
+/// (portre ve ad) ve onay. Ben › Sıradaki konu ile Yolculuk › Kurs penceresi kullanır.
+struct KonuBitirmeOnizlemesi<Onay: View>: View {
+    let bilgi: KursBilgisi
+    let konu: Konu
+    let vazgec: () -> Void
+    @ViewBuilder let onay: () -> Onay
+    @Environment(TemaDeposu.self) private var tema
+
+    var body: some View {
+        let r = tema.renkler
+        let l = bilgi.sanatcilar(konu.no).filter { !bilgi.il.acikSanatcilar(bilgi.katalog.sanatcilar).map(\.id).contains($0.id) }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(l.isEmpty ? "Bu konuda yeni sanatçı yok; konu yalnız işlenmiş sayılır."
+                 : "Bu konuyu bitirdiysen şu \(l.count) sanatçı tekrar sırana girer:")
+                .font(Yazi.sans(14)).foregroundStyle(Color(r.murekkep2))
+                .fixedSize(horizontal: false, vertical: true)
+            if !l.isEmpty {
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: 10) {
+                        ForEach(l) { s in
+                            VStack(alignment: .leading, spacing: 6) {
+                                UzakGorsel(url: bilgi.kucuk(s.id))
+                                    .frame(width: 60, height: 60)
+                                    .clipShape(Circle())
+                                    .overlay(Circle().strokeBorder(Color(r.vurgu).opacity(0.6), lineWidth: 1.5))
+                                Text(bilgi.katalog.bilinenAd(s.id) ?? s.ad)
+                                    .font(Yazi.sans(12, agirlik: 500, stil: .caption1)).lineLimit(2)
+                                    .foregroundStyle(Color(r.murekkep))
+                            }
+                            .frame(width: 64, alignment: .leading)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+                .scrollIndicators(.hidden)
+            }
+            HStack(spacing: 14) {
+                onay()
+                Button("Vazgeç", action: vazgec)
+                    .font(Yazi.sans(15, agirlik: 500)).foregroundStyle(Color(r.murekkep2))
+                    .frame(minHeight: 44)
+                    .buttonStyle(.plain)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Konu \(konu.no) önizlemesi")
     }
 }
 
@@ -378,6 +461,8 @@ struct KonuKarti: View {
     let isaretle: ([Int], Bool, Bool) -> Void
     let sanatciAc: (String) -> Void
     @Environment(TemaDeposu.self) private var tema
+    /// A1b: "1–N arası hepsi işlendi" onayı (yalnız değişecek konular)
+    @State private var topluOnay: BenPanosu.TopluIsleme?
 
     var body: some View {
         let r = tema.renkler
@@ -414,7 +499,9 @@ struct KonuKarti: View {
                 .accessibilityLabel("Konu \(konu.no) işlendi")
                 if oncekiAcik {
                     Button {
-                        isaretle(bilgi.konular.filter { $0.no <= konu.no }.map(\.no), true, false)
+                        let t = BenPanosu.topluIsleme(bilgi.konular.filter { $0.no <= konu.no }.map(\.no),
+                                                      il: bilgi.il, sanatcilar: bilgi.katalog.sanatcilar)
+                        if !t.bos { topluOnay = t }
                     } label: {
                         Text("1–\(konu.no) arası hepsi işlendi").font(Yazi.sans(15, agirlik: 500)).underline()
                             .foregroundStyle(Color(r.murekkep))
@@ -431,6 +518,14 @@ struct KonuKarti: View {
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color(r.vurgu).opacity(0.4), lineWidth: 1))
         .padding(.top, 2)
+        .alert("1–\(konu.no) arası işlensin mi?",
+               isPresented: Binding(get: { topluOnay != nil }, set: { if !$0 { topluOnay = nil } }),
+               presenting: topluOnay) { t in
+            Button("Vazgeç", role: .cancel) {}
+            Button("\(t.konular.count) konuyu işle") { isaretle(t.konular, true, false) }
+        } message: { t in
+            Text(t.onayMetni)
+        }
     }
 
     private func portre(_ s: Sanatci, acik: Bool) -> some View {

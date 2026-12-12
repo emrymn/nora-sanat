@@ -28,12 +28,14 @@ struct SanatciSayfasi: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SanatciUst(etiket: s.akim, geri: eylem.geri) { eylem.git(.akim(s.akim)) }
+                // Animasyonlar (Atlas-Galeri 2): ad bloğu soldan açılır (590 ms), kartlar 86 ms arayla yükselir
                 SanatciKunyesi(s: s, g: galeri, il: il)
+                    .birKezAcil(AcilanKirpim(sag: 0.99, tasma: 24), opaklik: 0.3, sure: 0.59)
                 // Z4i: hikâyesi ve geçtiği dizi bölümleri (Hikâyeler'e geçiş)
                 if hikayeDeposu.hikaye(s.id) != nil || !hikayeDeposu.sanatcininBolumleri(s.id).isEmpty {
                     VStack(alignment: .leading, spacing: 18) {
-                        SanatciHikayeKarti(sanatci: s.id, renk: .tema(r))
-                        SanatciDiziBolumleri(sanatci: s.id, renk: .tema(r))
+                        SanatciHikayeKarti(sanatci: s.id, renk: .tema(r)).birKezBelir(0.195, dy: 19, sure: 0.44)
+                        SanatciDiziBolumleri(sanatci: s.id, renk: .tema(r)).birKezBelir(0.281, dy: 19, sure: 0.44)
                     }
                     .padding(.top, 22)
                 }
@@ -56,6 +58,7 @@ struct SanatciSayfasi: View {
                         .buttonStyle(.plain)
                     }
                     .padding(.top, 22)
+                    .birKezBelir(0.367, dy: 19, sure: 0.44)
                     EserSeridi(eserler: eserler, resim: resim, ac: { eylem.ac(eserler, $0) }) {
                         Button { eylem.git(.eserler(s.id)) } label: {
                             Text("Tümü (\(eserler.count))").font(Yazi.sans(15, agirlik: 600, stil: .subheadline))
@@ -67,6 +70,7 @@ struct SanatciSayfasi: View {
                         .buttonStyle(.plain)
                     }
                     .padding(.top, 8)
+                    .birKezBelir(0.367, dy: 19, sure: 0.44)
                 }
                 // `notBolumleri(s)`
                 if let not = s.kursNotu ?? s.anlatim {
@@ -218,7 +222,7 @@ struct TumEserler: View {
                 if eserler.isEmpty {
                     Text("Bu sanatçı için doğrulanmış görsel bulunamadı.").font(Yazi.sans(13, stil: .footnote))
                 } else {
-                    IkiSutunDuvar(eserler: eserler, resim: resim) { eylem.ac(eserler, $0) }.padding(.top, 8)
+                    IkiSutunDuvar(eserler: eserler, resim: resim, acilis: true) { eylem.ac(eserler, $0) }.padding(.top, 8)
                 }
             }
             .padding(.horizontal, BenOlcu.yan).padding(.top, 12).padding(.bottom, 32)
@@ -232,11 +236,15 @@ struct TumEserler: View {
 struct IkiSutunDuvar: View {
     let eserler: [Eser]
     let resim: GaleriResim
+    /// Animasyonlar (Atlas-Galeri 3): ekrandaki kartlar yukarıdan sırayla 65 ms arayla açılır (en çok 8 sıra, 480 ms);
+    /// aşağıdakiler kaydırınca hazır durur
+    var acilis = false
     let ac: (Int) -> Void
 
     var body: some View {
         GeometryReader { g in
             let w = (g.size.width - 12) / 2
+            let sira = acilis ? gorunenSira(w) : [:]
             HStack(alignment: .top, spacing: 12) {
                 ForEach(0..<2, id: \.self) { sutun in
                     VStack(alignment: .leading, spacing: 18) {
@@ -245,6 +253,8 @@ struct IkiSutunDuvar: View {
                             let oran = resim.oran(e) ?? 0.75
                             EserKarti(eser: e, url: resim.url(e, 400), yedek: resim.yedek(e), oran: oran,
                                       yukseklik: w / CGFloat(oran), genislik: w) { ac(i) }
+                                .birKezAcil(AcilanKirpim(alt: 0.58, kose: 6), dy: 22, sure: 0.48,
+                                            gecikme: Double(min(8, sira[i] ?? 0)) * 0.065, etkin: sira[i] != nil)
                         }
                     }
                     .frame(width: w, alignment: .topLeading)
@@ -257,6 +267,18 @@ struct IkiSutunDuvar: View {
     /// Kartın tahmini yüksekliği: resim + ad (iki satır) + tarih
     private func boy(_ i: Int, _ w: CGFloat) -> CGFloat {
         w / CGFloat(resim.oran(eserler[i]) ?? 0.75) + 12 + 41.5 + 21.5
+    }
+
+    /// Ekranın ilk boyunda görünen kartların yukarıdan sırası (üstte ~120 pt başlık)
+    private func gorunenSira(_ w: CGFloat) -> [Int: Int] {
+        var ustler: [(Int, CGFloat)] = [], h: [CGFloat] = [0, 0]
+        for i in eserler.indices {
+            let s = h[0] <= h[1] ? 0 : 1
+            ustler.append((i, h[s]))
+            h[s] += boy(i, w) + 18
+        }
+        let sinir = UIScreen.main.bounds.height - 120
+        return Dictionary(uniqueKeysWithValues: ustler.filter { $0.1 < sinir }.sorted { $0.1 < $1.1 }.enumerated().map { ($1.0, $0) })
     }
 
     private func dagit(_ w: CGFloat) -> [[Int]] {

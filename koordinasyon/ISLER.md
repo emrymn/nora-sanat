@@ -1420,6 +1420,47 @@ Taşımadan ayrıdır; sitede karşılığı olmadığı için kâhin yerine dav
 - **Ön şart (Emre):** Cloudflare → Workers & Pages → sanat-atlasi → Custom domains → `atlas.noracloud.ai`. Bu yapılmadan birleştirilirse uygulama hiçbir yerde veri indiremez; CI `ekran` işleri de kırmızı olur.
 - **Denenmedi:** koddaki öbür `pages.dev` yazımları aranamadı (bu oturumda kod araması kapalıydı); `SiteVerisi.site`'tan türemeyen sabit bir adres varsa eski adreste kalır. Sitenin kendi kodunda (`emrymn/sanat-atlasi`) `pages.dev` yazıyorsa ayrıca bakılmalı. `-yalnizSite` karşılaştırmalarında site eski adresten, yerli ekran yeni adresten okur; görsel adresleri farklı çıkabilir.
 
+### GPT incelemesi düzeltmeleri: A ve B oturumları (Claude)
+Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar main 5ff1c6a'da doğrulandı. İş iki hesaba bölündü: A (Çalış · Ben · Kurs) ve B (Galeri · Hikâyeler · Yolculuk). Ana oturum denetleyip birleştirir; ISLER ve README'yi o yazar.
+
+- **A1 · Onaysız silme/işleme ve yedek akışı** · Claude (A oturumu), 2026-12-12 · [PR #103](https://github.com/emrymn/nora-sanat/pull/103) · dal `claude/A-onaylar`.
+  - Yarım tur × "Turu sil? n/m kart tamamlandı" sorar.
+  - "1–N arası hepsi işlendi" yalnız işlenmemiş konuları sayar ve açılacak sanatçı sayısını söyler (`BenPanosu.topluIsleme`, testli).
+  - Yedek: birincil düğme "Dosyalar'a kaydet". `sonYedek` yalnız dosya kaydı başarılı olunca yazılır (`yedekKaydedildi`). Panoya kopyalamak ikincil ve tarih yazmaz.
+  - Siteden fark: sitede "Yedekle" tarihi hep yazar.
+  - `IlerlemeKoprusu.yedekAl()` kalktı, yerine `yedekMetni()` geldi.
+- **B1 · Koleksiyon tek simge; "Adı dinle" / "Hikâyeyi dinle"** · Claude (B oturumu), 2026-12-12 · [PR #105](https://github.com/emrymn/nora-sanat/pull/105) · dal `claude/B-koleksiyon-dinle`.
+  - Eser koleksiyonu her yerde yer imi (`KoleksiyonSimgesi`): görüntüleyici, Yakın okuma, Galeri girişi. Kalp yalnız hikâye beğenisi. Sitede Galeri'deki işaret kalp.
+  - Boş koleksiyon metni yön söylemiyor: "üstteki yer imine".
+  - Künye ve Bugün'de ad okuyan düğme "Adı dinle". Hikâye kartında "Hikâyeyi dinle · N dk".
+- **A2 · Ben/Çalış netliği** · Claude (A oturumu), 2026-12-12 · [PR #104](https://github.com/emrymn/nora-sanat/pull/104) · dal `claude/A-netlik`.
+  - Ben panosu Sanatçı · Kalıcı (ⓘ açıklama) · Tekrar · Yeni. Tekrar ve Yeni Çalış'ın karışık tur özetinden (`CalisKurallari.turBilgisi`). Eski "Tekrar" sitenin `vade`'siydi. Tur düğmesinin başlığı `BenPanosu.turBasligi`.
+  - "İşlendi yap" → "Kursta bu konuyu bitirdim": önce `KonuBitirmeOnizlemesi` (girecek sanatçılar), sonra "Evet, bitirdim". Ben › Sıradaki konu ve Yolculuk › Kurs penceresi.
+  - Geliştirici modu: Ben ve Çalış başlığında "DENEME" hapı. Ayarlar üstünde durum kartı ve "Modu kapat". `Ilerleme.gelistiriciModu`.
+  - Ben hizası: sayılara `cssSatir` (sitenin `line-height: 1`), pano ~29 pt kısaldı.
+  - Tuzak: `KonuBitirmeOnizlemesi` `BenKitaplik.swift`'te; Yolculuk da kullanıyor.
+- **B2 · Yanlış cevapta ilk ipucu; hikâye sonunda "Sıradaki · Burada dur"** · Claude (B oturumu), 2026-12-12 · [PR #106](https://github.com/emrymn/nora-sanat/pull/106) · dal `claude/B-yolculuk-hikaye-sonu`.
+  - Yolculuk'ta yanlış ya da "bilmiyorum" cevabında ipucunun ilk cümlesi "Sonraki"nin üstünde görünür. Kartlar o an 36 pt alçalır; kalan cümleler yaprakta.
+  - Karışık kartta ipucu sitedeki gibi bütünüyle gizlenmez; yalnız akımı ele veren cümleler çıkar (`CevapYazilari.cumleler`, `akimiGizle`, `ilkIpucu`, testli).
+  - Tam ekran çalarda yazının son 15 sn'sinde "Sıradaki · Burada dur". `buradaDur` yalnız o dinlemeyi etkiler; `hikayeOtomatik` değişmez.
+- **B3 · Harita madalyonu, süzgeçler ve açılış konumu sitedeki gibi** · Claude (B oturumu), 2026-12-12 · [PR #107](https://github.com/emrymn/nora-sanat/pull/107) · dal `claude/B-site-farklari`. Site @ 3e1224e Playwright'la ölçüldü.
+  - Halka = sembol + 54 (sitenin `padding-inline: 10px`'i).
+  - Süzgeçler: açık 1.2, şimdiki 1.1, kilitli sıcak sepya.
+  - Haritanın alt kenar boşluğu kalktı: dipte siyah şerit yok, dipteki durakta açılış doğru.
+  - Konum işareti `scale: 1.14` payıyla.
+  - Değiştirilmedi: Galeri akım sayfasındaki palet şeridi ve italik eser adı zaten iki tarafta var (CI `galeri-yan-yana-akim`). Tanış'taki ad başlığı sitede de var; yerli ekran vitrini öne alıyor (Emre bunu seçti).
+- **Denetim:** Claude (ana oturum), 2026-12-12. Beşi de onaylandı (sıra A1 → B1 → A2 → B2 → B3); üçü, birleştirme sırası A1 → B1 → A2. A1 ve A2 aynı dosyalara dokunuyor, çakışmasız.
+- **Kalan:**
+  - Tanış sırası: Emre 2026-12-12'de uygulamadakini seçti (büyük eser üstte, ad altında); siteye çevrilmez. Metnin alttaki karta girmesi Z4s'de (PR #108).
+  - Grup 3 (çevrimdışı paketler, karşılaştırma, yıl girişi …) sonraya.
+
+### S · Soru ekranı: Çalış'ta yeni tasarım, uzun adlar, grup sonu hatırası (Claude)
+**Devir notu:** Claude, 2026-12-12 · dal `claude/soru-sayfasi`. Kaynak: Nora-Inceleme (12 Aralık) öneri 12 ve ek bulgu 04; Emre: "çalış kısmı da eski".
+- **Çalış:** `PekistirmeEkrani` ters olmayan kartta `BolumSoruKarti`'nı kullanır (Z3y'nin Geniş Tuval + El Yelpazesi). Ters kart `KartGorunumu`'nda kalır. CI adımları (`-pekistirAdim`) modelle yürüdüğü için değişmedi.
+- **Uzun adlar:** `BolumSoruKarti.izgara`: `dynamicTypeSize >= .xLarge` ya da `SoruYelpazesi.olcu(...).satir > 2` ise şıklar 2×2 ızgarada (aynı `MuzeKarti`, eğiksiz, 15 pt, en çok 3 satır). Cevap kartında ad o düzende 3 satıra iner.
+- **Grup sonu:** `GrupHatirasi.sec` (çekirdek, `GrupHatirasiTests`): en çok yanlış yapılan sanatçının ilk yanlış eseri; hatasız turda son eser. `bakis`: "Nasıl tanırım?" ipucunun ilk cümlesi. `GrupOzeti`'nde düğmelerin altında kart; × ile kapanır, "Büyüt" tam ekran. Puan, sergi, kilit değişmez.
+- **Görülmedi:** ızgara büyük yazıda, hatıra kartı; CI'da görüntü adımı yok.
+
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması

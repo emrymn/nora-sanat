@@ -180,7 +180,7 @@ struct YakinOkuma: View {
     // MARK: Kapak
 
     /// `.bsy-kapak`: kenardan kenara (en çok ekranın %74'ü, `object-position: 50% 28%`); üstte gölge, altta zemine
-    /// eriyen geçiş (dik tablolarda %42 yükseklikte), sol üstte geri, sağ üstte kalp
+    /// eriyen geçiş (dik tablolarda %42 yükseklikte), sol üstte geri, sağ üstte koleksiyon yer imi (B1; sitede kalp)
     private var kapak: some View {
         let r = tema.renkler
         let ekran = UIScreen.main.bounds
@@ -223,11 +223,10 @@ struct YakinOkuma: View {
                 Spacer()
                 if let e = eser, gorsel != nil {
                     Button { Task { await kalp(e) } } label: {
-                        GaleriIkon(simge: .kalp, boyut: 21, kalinlik: 1.7, dolu: koleksiyonda)
+                        KoleksiyonSimgesi(dolu: koleksiyonda, boyut: 19)
                     }
                     .buttonStyle(CamDugme())
-                    .accessibilityLabel("Koleksiyona ekle")
-                    .accessibilityAddTraits(koleksiyonda ? .isSelected : [])
+                    .accessibilityLabel(KoleksiyonSimgesi.dugmeAdi(koleksiyonda))
                 }
             }
             .padding(.horizontal, 12)

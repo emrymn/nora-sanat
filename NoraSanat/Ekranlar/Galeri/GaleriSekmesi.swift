@@ -175,7 +175,14 @@ struct GaleriSekmesi: View {
         GaleriEylemleri(
             git: { yol.append($0) },
             geri: { if !yol.isEmpty { yol.removeLast() } },
-            ac: { l, i in if !l.isEmpty { acilan = AcilanEserler(eserler: l, sira: min(i, l.count - 1)) } },
+            ac: { l, i in
+                guard !l.isEmpty else { return }
+                // Animasyonlar (Atlas-Galeri 4): küçük görselden açılırken tam ekranın kendi kayması yerine tablo
+                // görselin yerinden büyür (görüntüleyici oynatır)
+                var t = Transaction()
+                t.disablesAnimations = GoruntuleyiciKaynagi.taze
+                withTransaction(t) { acilan = AcilanEserler(eserler: l, sira: min(i, l.count - 1)) }
+            },
             pekistir: { ad in
                 durum.sec(.calis)
                 Gezgin.shared.git("#/pekistir/donem/" + SiteYazisi.uriBileseni(ad))

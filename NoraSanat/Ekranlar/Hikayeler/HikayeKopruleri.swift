@@ -114,7 +114,8 @@ struct SanatciHikayeKarti: View {
             .accessibilityHint("Hikâyeler'de açılır")
             HStack(spacing: 10) {
                 hap("Oku", simge: "book", dolu: !dinlenir) { HikayeKoprusu.oku(h.id) }
-                if dinlenir { hap("Dinle", simge: "headphones", dolu: true) { HikayeKoprusu.dinle(h) } }
+                // B1: adı okuyan "Adı dinle"den ayrılsın
+                if dinlenir { hap("Hikâyeyi dinle · \(s.dinlemeDk) dk", simge: "headphones", dolu: true) { HikayeKoprusu.dinle(h) } }
             }
         }
         .padding(14)
@@ -127,7 +128,7 @@ struct SanatciHikayeKarti: View {
         Button(action: eylem) {
             HStack(spacing: 7) {
                 Image(systemName: simge).font(.system(size: 14, weight: .medium))
-                Text(ad).font(Yazi.sans(15, agirlik: 600))
+                Text(ad).font(Yazi.sans(15, agirlik: 600)).lineLimit(1).minimumScaleFactor(0.75)
             }
             .foregroundStyle(dolu ? renk.doluYazi : renk.yazi)
             .frame(maxWidth: .infinity, minHeight: 44)
