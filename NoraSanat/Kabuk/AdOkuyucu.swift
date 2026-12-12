@@ -26,6 +26,8 @@ final class AdOkuyucu {
         let caliyor = calan == id && (sentez.isSpeaking || oynatici?.isPlaying == true || indiriliyor)
         durdur()
         if caliyor { return }
+        // Hikâye çalarken ya da duraklatılmışken ad okunacaksa önce hikâye duraklar (iki ses üst üste binmesin)
+        HikayeCalari.shared.duraklat()
         oturumuAc()
         calan = id
         guard let uzanti = GaleriKatalogu.sesUzantisi(k) else {
