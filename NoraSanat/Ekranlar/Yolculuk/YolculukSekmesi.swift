@@ -226,9 +226,9 @@ private struct YolculukHaritaEkrani: View {
                 .coordinateSpace(name: "harita")
                 .scrollIndicators(.hidden)
                 // Z3n (telefon: "haritada aşağıda boşluk var"): harita sitedeki gibi yüzen sekme çubuğunun arkasına
-                // kadar iner. Kabuğun alt payı (çubuk yüksekliği) kaydırma alanını kısaltıyor, altta zemin rengi bir
-                // şerit kalıyordu. Pay içerik kenar boşluğu olarak kalır: haritanın sonu yine çubuğun üstüne kayar.
-                .contentMargins(.bottom, g.safeAreaInsets.bottom, for: .scrollContent)
+                // kadar iner. B3: alt kenar boşluğu da kalktı. Sitede sayfa haritanın dibinde biter (sonda harita
+                // alt kenarı = ekranın altı, çubuğun arkası); boşluk varken sonda ~110 pt zemin şeridi kalıyor ve
+                // dipteki durağa açılışta harita bu şeride kadar kayıyordu (konumaKaydir sayfa sonunda durur).
                 .ignoresSafeArea(.container, edges: .bottom)
                 .onPreferenceChange(DonemYerleri.self) { yerler in
                     // js/ekranlar/harita.js konumaKaydir, .harita-durak.simdiki (@ a866b86).
@@ -428,7 +428,8 @@ private struct YolculukHaritaEkrani: View {
         .frame(width: en, height: en * 3, alignment: .topLeading).clipped()
         .overlay(alignment: .topLeading) {
             if let d = depo.simdiki, d.bolge == bolge {
-                let ust = CGFloat(d.y) * en * 3 - CGFloat(d.ay * d.boy) * en / 390
+                // B3: sitede getBoundingClientRect `.harita-durak { scale: 1.14 }` ile ölçülür: üst kenar 0.07·boy yukarıda
+                let ust = CGFloat(d.y) * en * 3 - CGFloat((d.ay + 0.07) * d.boy) * en / 390
                 VStack(spacing: 0) {
                     Color.clear.frame(height: max(0, ust))
                     Color.clear.frame(width: 1, height: 1).id("konum")
@@ -464,7 +465,7 @@ private struct YolculukHaritaEkrani: View {
         }
     }
 
-    /// `durakHtml` + `madalyonHtml`: sembol (`scale: 1.14`), çevresinde halka (genişlik + 34; yıldız / 3 kadar pirinç),
+    /// `durakHtml` + `madalyonHtml`: sembol (`scale: 1.14`), çevresinde halka (genişlik + 20 dolgu + 34; yıldız / 3 kadar pirinç),
     /// altında üç yıldız ya da sağ altta kilit; "buradasın" durağının altında ad ve sıradaki iş
     private func durakDugmesi(_ d: YolculukDuragi, en: CGFloat) -> some View {
         let olcek = en / 390
@@ -472,7 +473,9 @@ private struct YolculukHaritaEkrani: View {
         let x = CGFloat(d.x) * en + CGFloat(0.5 - d.ax) * w
         let y = CGFloat(d.y) * en * 3 + CGFloat(0.5 - d.ay) * h
         let simdiki = d.id == depo.simdiki?.id
-        let halka = w + 34
+        // B3: sitede `.harita-durak { padding-inline: 10px }` (dar semboller için dokunma payı) sonradan geldi;
+        // `.durak-halka { width: calc(100% + 34px) }` dolgu kutusuna göre: halka = en + 20 + 34 (ölçüldü: 38 → 92)
+        let halka = w + 54
         let gunduz = tur == "gunduz"
         return Button { sec(d) } label: {
             ZStack {
@@ -507,7 +510,11 @@ private struct YolculukHaritaEkrani: View {
                 }
                 UzakGorselSaydam(url: haritaGorseli("sembol_\(d.bolge)_\(d.sembol)_\(tur)"))
                     .frame(width: w, height: h)
-                    .saturation(d.acik ? (simdiki ? 1.2 : 1) : 0.3)
+                    // B3: sitenin hesaplanmış süzgeçleri: açık `saturate(1.2) contrast(1.06)`, şimdiki `saturate(1.1)
+                    // contrast(1.06)`, kilitli `grayscale(0.6) sepia(0.3) brightness(1.02)` (soluk gri değil, sıcak)
+                    .saturation(d.acik ? (simdiki ? 1.1 : 1.2) : 0.4)
+                    .contrast(d.acik ? 1.06 : 1)
+                    .colorMultiply(d.acik ? .white : Color(red: 1, green: 0.95, blue: 0.85))
                     .shadow(color: Color(red: 1, green: 0.94, blue: 0.8).opacity(0.95), radius: 0.8)
                     .shadow(color: Color(red: 0.08, green: 0.05, blue: 0.02).opacity(0.45), radius: 3, y: 4)
             }
@@ -520,7 +527,7 @@ private struct YolculukHaritaEkrani: View {
             // `.durak-etiket`: halkanın 18 altında (haritanın dibindeyse 30 üstünde); x > 0.6 sağa, x < 0.4 sola yaslı (17 taşar)
             if simdiki {
                 let ustte = d.bolge == "ortacag" && d.y * 1170 > 1170 - 190
-                let mesafe = h / 2 + halka * 1.14 / 2
+                let mesafe = h / 2 + (w + 34) * 1.14 / 2  // B3: etiket yeri değişmesin (halka büyüdü)
                 durakEtiketi(d)
                     .offset(x: d.x > 0.6 ? 17 : d.x < 0.4 ? -17 : 0,
                             y: ustte ? -(mesafe + 30) : mesafe + 18)
