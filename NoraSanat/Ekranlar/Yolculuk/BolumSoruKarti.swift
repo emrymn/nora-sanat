@@ -191,7 +191,7 @@ struct BolumSoruKarti: View {
 
             ZStack {
                 if cevaplandi {
-                    donukKartlar(o).transition(.opacity)
+                    donukKartlar(o, kisa: !ipucuParcalari.ilk.isEmpty).transition(.opacity)
                 } else {
                     yelpaze(o).transition(hareketAz ? .opacity : .opacity.combined(with: .offset(y: 28)))
                 }
@@ -199,6 +199,10 @@ struct BolumSoruKarti: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             if cevaplandi {
+                let ilk = ipucuParcalari.ilk
+                if !ilk.isEmpty {
+                    ilkIpucuSatiri(ilk).transition(.opacity)
+                }
                 gecisSatiri.transition(hareketAz ? .opacity : .opacity.combined(with: .offset(y: 10)))
             }
         }
@@ -242,13 +246,29 @@ struct BolumSoruKarti: View {
         .accessibilityIdentifier(k.ikinci ? "akim-secenekleri" : "sanatci-secenekleri")
     }
 
-    /// Cevaptan sonra: elenen iki kart çekilir; doğru ve seçilen düzleşip ters döner (D3)
-    private func donukKartlar(_ o: SoruYelpazesi.Olcu) -> some View {
+    /// B2: yanlış cevapta ipucunun ilk cümlesi (en çok iki satır); sabit alana sığsın diye kartlar o an kısalır
+    private func ilkIpucuSatiri(_ metin: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "lightbulb").font(.system(size: 12, weight: .medium)).foregroundStyle(Color(r.pirinc))
+                .accessibilityHidden(true)
+            Text(metin).font(Yazi.sans(13.5)).foregroundStyle(Color(r.murekkep))
+                .lineSpacing(2).lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 4).padding(.bottom, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("İpucu: \(metin)")
+        .accessibilityIdentifier("ilk-ipucu")
+    }
+
+    /// Cevaptan sonra: elenen iki kart çekilir; doğru ve seçilen düzleşip ters döner (D3).
+    /// `kisa`: üstte ilk ipucu varken kartlar alçalır; işaret "Doğrusu/Seçtiğin" yazısının yanına iner (B2).
+    private func donukKartlar(_ o: SoruYelpazesi.Olcu, kisa: Bool = false) -> some View {
         HStack(spacing: CGFloat(o.cevapAraligi)) {
             ForEach(SoruYelpazesi.kalanlar(liste, dogru: dogruDeger, secilen: secilen), id: \.self) { deger in
                 let dogruMu = deger == dogruDeger
-                KartArkasi(ad: ad(deger), dogru: dogruMu, olcu: o)
-                    .frame(width: CGFloat(o.cevapGenisligi), height: CGFloat(o.cevapYuksekligi))
+                KartArkasi(ad: ad(deger), dogru: dogruMu, olcu: o, kisa: kisa)
+                    .frame(width: CGFloat(o.cevapGenisligi), height: CGFloat(o.cevapYuksekligi - (kisa ? 36 : 0)))
                     .transition(hareketAz ? .identity : .asymmetric(
                         insertion: .modifier(active: KartDonusu(aci: 90, olcek: 0.94, opaklik: 0.5),
                                              identity: KartDonusu(aci: 0, olcek: 1, opaklik: 1)),
@@ -334,15 +354,24 @@ struct BolumSoruKarti: View {
         }
         let sonuc = CevapYazilari.sonuc(dogru: dogru, bilmiyorum: k.bilmiyorum)
         let ipucu = model.ipucu(k.resim.id)
-        // karışıkta akım henüz söylenmez
-        let not = karisik && CevapYazilari.akimiAciklarMi(ipucu, s?.akim ?? "") ? "" : ipucu
+        // karışıkta akım henüz söylenmez. B2: sitede ipucu bütünüyle gizlenir; burada yalnız akımı ele veren cümleler çıkar.
+        let not = karisik ? CevapYazilari.akimiGizle(ipucu, akim: s?.akim ?? "") : ipucu
         return (sonuc, dogru, (s?.ad ?? "", CevapYazilari.eserAdi(k.resim.eser)), not)
+    }
+
+    /// B2: yanlış (ya da "bilmiyorum") cevapta ipucunun ilk cümlesi "Sonraki"nin üstünde, kaydırmadan görünür;
+    /// kalanı yaprakta. Doğru cevapta ipucu eskisi gibi bütünüyle yaprakta.
+    private var ipucuParcalari: (ilk: String, kalan: String) {
+        let not = yaprakBilgisi().not
+        guard k.sonuc == false, !not.isEmpty else { return ("", not) }
+        return CevapYazilari.ilkIpucu(not)
     }
 
     /// Cevap yaprağı: içerik Z3y'den önceki gibi. Sonuç satırı ve "Sonraki" düğmesi yaprağın üstündeki geçiş
     /// satırına çıktı (sik-5.html `.gecis-satir`); yaprakta "Sanatçı" düğmesi kaldı.
     private var yaprak: some View {
-        let (_, _, bilgi, not) = yaprakBilgisi()
+        let (_, _, bilgi, _) = yaprakBilgisi()
+        let not = ipucuParcalari.kalan
         return VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(bilgi.0).font(Yazi.serif(22)).foregroundStyle(Color(r.murekkep))
@@ -646,6 +675,7 @@ private struct KartArkasi: View {
     let ad: String
     let dogru: Bool
     let olcu: SoruYelpazesi.Olcu
+    var kisa = false
     @Environment(TemaDeposu.self) private var tema
 
     var body: some View {
@@ -658,19 +688,27 @@ private struct KartArkasi: View {
             sekil.fill(Color(dogru ? r.dogruZemin : r.yanlisZemin))
             ic.inset(by: 5).strokeBorder(renk.opacity(0.48), lineWidth: 1)
             ic.inset(by: 7.5).strokeBorder(renk.opacity(0.48), lineWidth: 1)
-            VStack(spacing: olcu.kucuk ? 4 : 7) {
-                Image(systemName: dogru ? "checkmark" : "xmark").font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(r.zemin))
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(renk))
+            VStack(spacing: olcu.kucuk || kisa ? 4 : 7) {
+                if !kisa { isaret(renk, r) }
                 Text(ad).font(Yazi.sans(14, agirlik: 500, stil: .footnote)).foregroundStyle(Color(r.murekkep))
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.75)
                     .padding(.horizontal, 12)
-                Text(dogru ? "Doğrusu" : "Seçtiğin").font(Yazi.sans(11.5, agirlik: 600, stil: .caption2))
-                    .foregroundStyle(Color(r.murekkep2))
+                // B2: kısa kartta işaret yazının yanına iner (bir satır kazanılır, "Doğrusu/Seçtiğin" kalır)
+                HStack(spacing: 5) {
+                    if kisa { isaret(renk, r, boyut: 18) }
+                    Text(dogru ? "Doğrusu" : "Seçtiğin").font(Yazi.sans(11.5, agirlik: 600, stil: .caption2))
+                        .foregroundStyle(Color(r.murekkep2))
+                }
             }
         }
         .overlay(sekil.strokeBorder(renk, lineWidth: 1))
+    }
+
+    private func isaret(_ renk: Color, _ r: TemaRenkleri, boyut: CGFloat = 24) -> some View {
+        Image(systemName: dogru ? "checkmark" : "xmark").font(.system(size: boyut * 11 / 24, weight: .bold))
+            .foregroundStyle(Color(r.zemin))
+            .frame(width: boyut, height: boyut)
+            .background(Circle().fill(renk))
     }
 }
 

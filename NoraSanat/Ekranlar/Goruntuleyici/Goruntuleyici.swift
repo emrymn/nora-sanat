@@ -297,8 +297,7 @@ public struct Goruntuleyici: View {
                 Button {
                     Task { await koleksiyonDegistir(eser: eser) }
                 } label: {
-                    Image(systemName: koleksiyonda ? "bookmark.fill" : "bookmark")
-                        .font(.system(size: 18, weight: .medium))
+                    KoleksiyonSimgesi(dolu: koleksiyonda, boyut: 18)
                         .foregroundStyle(koleksiyonda ? GoruntuleyiciTema.zemin : GoruntuleyiciTema.murekkep)
                         .frame(width: 44, height: 44)
                         .background(
@@ -311,7 +310,7 @@ public struct Goruntuleyici: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(koleksiyonda ? "Koleksiyonumdan çıkar" : "Koleksiyonuma ekle")
+                .accessibilityLabel(KoleksiyonSimgesi.dugmeAdi(koleksiyonda))
             }
 
             Spacer()

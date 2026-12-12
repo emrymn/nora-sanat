@@ -73,6 +73,10 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
+- [ ] (A1) Çalış'ta yarım kalan turun ×'i "Turu sil?" sorar; Vazgeç turu korur. Ben › Kurs konuları › "1–N arası hepsi işlendi" önce yalnız işlenmemiş konuları sayar. Ayarlar › Yedek › "Dosyalar'a kaydet": kaydedince "Son yedek: bugün"; vazgeçince ya da panoya kopyalayınca tarih değişmez.
+- [ ] (A2) Ben panosunda Tekrar ve Yeni, Çalış'taki "… tekrar · … yeni" ile aynı; Kalıcı'ya dokununca açıklama. "Kursta bu konuyu bitirdim" önce gelecek sanatçıları gösterir (Ben ve Yolculuk › kurs penceresi). Geliştirici modu açıkken Ben ve Çalış'ta "DENEME", Ayarlar'ın üstünde "Modu kapat".
+- [ ] (B1) Koleksiyon her yerde yer imi: Galeri sağ üst, büyük görüntüleyici sol üst, Yakın okuma sağ üst. Sanatçı sayfasında "Adı dinle" ve hikâye kartında "Hikâyeyi dinle · N dk"; Bugün'ün sonunda "Adı dinle".
+- [ ] (Z4 mini-kapat) Bir hikâyeyi dinlemeye başla, başka sekmeye geç: alttaki küçük çalarda ✕ çaları kapatır (hikâyeye dönünce kaldığın yerden sürer). Bugün'ün sonunda adın yanındaki "Dinle": hikâye duraklar, ad okunur.
 - [ ] (Z4 ad-dinle) Bir sanatçı sayfasında ve Bugün'ün sonunda adın yanındaki "Dinle": ad duyulmalı. Kayıt artık önce bütün indirilip çalınıyor (sunucu parça isteklerini desteklemediği için AVPlayer açamıyordu); yine açılmazsa telefonun sesiyle okunur. Caravaggio ile dene. Hâlâ ses yoksa Mac'te Xcode'la çalıştırırken konsolda "nora.adokuyucu" satırını bana gönder.
 - [ ] Ana ekrandaki simgenin altında **Nora Sanat** yazıyor.
 - [ ] Açılınca Tuval geliyor. Üstte saat/pil çubuğu okunuyor, altta sekme çubuğu tam görünüyor (çentik ve alt çizgi üstüne binmiyor).
