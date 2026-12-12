@@ -12,6 +12,9 @@ enum ElleOdaklar {
     /// Sitedekiler alındı mı (alınmadıysa site bir kez daha yüklenir; bkz. `WebKabugu.gerekli`)
     static var alindiMi: Bool { UserDefaults.standard.bool(forKey: alindi) }
 
+    /// Z4q: yeni kurulumda sitede alınacak elle odak yoktur; site bir daha bunun için açılmasın
+    static func yeniKurulum() { UserDefaults.standard.set(true, forKey: alindi) }
+
     static var hepsi: [String: [Double]] {
         (UserDefaults.standard.dictionary(forKey: anahtar) as? [String: [Double]]) ?? [:]
     }

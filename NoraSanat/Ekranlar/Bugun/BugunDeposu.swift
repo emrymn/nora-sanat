@@ -14,11 +14,20 @@ final class BugunDeposu {
   var yakin = 1.0
   var kirp: [Double]?
   var hata: String?
+  /// Z4q: hatanın nedeni ("sunucu: dosya · neden"); ekranda hatanın altında ve Ayarlar → Hata günlüğü'nde
+  var neden: String?
   var egimAcik = true
   var kucukler: [URL?] = []
   var kunye: JSONDeger?
 
   func yukle(tarih: String) async {
+    // Z4q: "Yeniden dene" basılınca eski hata kalkar, yükleniyor göstergesi görünür (tablo zaten açıksa dokunulmaz)
+    if sayfa == nil {
+      hata = nil
+      neden = nil
+    }
+    await site.sonHatayiSil()
+    var gorselNedeni: String?
     do {
       let kopru = IlerlemeKoprusu.shared
       async let dosyalar = site.veriler(
@@ -55,6 +64,15 @@ final class BugunDeposu {
       var ilk: UIImage?
       if hdHazir { ilk = await GorselCozucu.shared.resim(s.buyuk, piksel: 4096) }
       if ilk == nil { ilk = await GorselCozucu.shared.resim(s.tablo.gorsel, piksel: 1920) }
+      if ilk == nil, let u = s.tablo.gorsel {
+        // Z4q: neden inmediğini öğrenmek için bir kez daha (indiyse de çözülemedi demektir)
+        do {
+          _ = try await GorselDeposu.shared.veri(u)
+          gorselNedeni = "\(u.host ?? "görsel"): görsel indi ama açılamadı (resim değil)"
+        } catch {
+          gorselNedeni = AgHatasi.neden(error, adres: u)
+        }
+      }
       let imza = await imzaResmi
       try Task.checkCancellation()
       guard let ilk else { throw URLError(.cannotDecodeContentData) }
@@ -73,6 +91,7 @@ final class BugunDeposu {
       baglam = b
       sayfa = s
       hata = nil
+      neden = nil
       Self.yarinkiniHazirla(degisim: degisim, veriler: veriler, katalog: katalog)
       if !hdHazir, s.buyuk != s.tablo.gorsel, let hd = await GorselCozucu.shared.resim(s.buyuk, piksel: 4096),
         !Task.isCancelled
@@ -80,7 +99,13 @@ final class BugunDeposu {
         resim = hd
       }
     } catch {
-      if !Task.isCancelled { hata = "Günün tablosu yüklenemedi." }
+      guard !Task.isCancelled else { return }
+      hata = "Günün tablosu yüklenemedi."
+      var n = gorselNedeni
+      if n == nil { n = await site.sonHata }
+      if n == nil, !(error is URLError) { n = "Veri dosyası eksik ya da bozuk" }
+      neden = n
+      HataGunluguDeposu.shared.ekle("bugun", "Günün tablosu yüklenemedi" + (n.map { ": " + $0 } ?? ""))
     }
   }
 }

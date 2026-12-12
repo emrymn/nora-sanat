@@ -206,6 +206,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4n | Yazı karması varsayılan ve tek takım: Ayarlar\'daki "Yazı takımı" denemesi kalktı, Archivo ve Syne dosyaları silindi, CI\'daki yazı çekimleri kalktı | K | Z4m | 1 | sürüyor (Claude, 2026-11-28) |
 | Z4o | Tam ekran dinlemede eserin yavaş yakınlaşması kalktı (Emre: "yaklaştırıp uzaklaştırıyor") | K | Z4n | 1 | geri alındı (Emre istedi; asıl istenen Z4p, 2026-11-29) |
 | Z4p | Hikâyeler'in öne çıkan kapağında Çalış'tan gelen kapak yürüyüşü (kendi kendine yakınlaşıp uzaklaşma) kalktı; Çalış'ta duruyor | K | Z4o | 1 | bitti (#97, 2026-11-29) |
+| Z4q | Yeni kurulum boş ilerlemeyle başlar: gizli siteden ilerleme taşıma kalktı, site betiklerine 15 sn sınır (simülatörde sekmeler sonsuza kadar "hazırlanıyor…" diyordu) | K | — | 1 | PR açık (#99, 2026-12-11) |
+| Z4r | Uygulama siteyi kendi alan adından (`atlas.noracloud.ai`) okur: `sanat-atlasi.pages.dev` Türkiye'de kapalı | K | Z4q | 1 | PR açık (#100, 2026-12-11) |
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
 
 **Sekmeler ne zaman yerli olur:**
@@ -1389,6 +1391,34 @@ Taşımadan ayrıdır; sitede karşılığı olmadığı için kâhin yerine dav
   - `HikayeOkuma.swift`, `HikayeDeposu.swift`, `HikayeCalari.swift`, `HikayeCalarGorunumu.swift`, `HikayeTamCalar.swift`: yeni okuyucu/çalar yazılmadan mevcut yapılar dizi bölümlerini, çoğul sanatçı adlarını, `qid` + `commons` eserlerini (kurs eserinden künye + R2/Commons küçük resim) ve dizi içi sıradaki bölümleri destekleyecek biçimde genişletildi. Ses kaydı olmayan bölümlerde `Dinle` düğmesi (başlık ve üst çubuk) gizlenir.
 - **Doğrulama:** `swift test` (271/271 yeşil), iPhone 17 simülatöründe `CODE_SIGNING_ALLOWED=NO` ile derlendi, Gece ve Gündüz'de 4×2 = 8 ekran görüntüsü (ana ekranda raf, dizi sayfası, bölüm okuma ve kaydırılmış hâli) alındı. `project.pbxproj`'a dokunulmadı.
 - **Not:** `data/diziler.json` canlı sitede henüz yayınlanmadığı için (sanat-atlasi PR #280 birleşmeyi bekliyor) simülatörde `SiteVerisi` önbellek yoluna (`Library/Caches/SiteVerisi/diziler.json`) konularak sınandı.
+
+### Z4q · Yeni kurulum siteyi beklemesin (Claude)
+**Devir notu:** Claude, 2026-12-11 · [PR #99](https://github.com/emrymn/nora-sanat/pull/99) · dal `claude/Z4q-yeni-kurulum`. Emre simülatörde yeni kurulumu denedi: Bugün "Günün tablosu yüklenemedi" dedi, Hikâyeler, Yolculuk, Çalış ve Galeri sonsuza kadar "… hazırlanıyor…" dedi; telefonda sorun yok.
+- **Neden:** dosya yoksa `IlerlemeKoprusu.yuklu` ilerlemeyi gizli siteden taşımayı (`tasi`, `okumaBetigi`) bekliyordu; `callAsyncJavaScript`'in süre sınırı yok, sekmelerin ilk yüklemesi buna bağlıydı. Telefonda dosya olduğu için bu yol hiç çalışmıyordu. Ayrıca `SiteVerisi.veri` inemeyen dosyada eski kopyaya döndüğü için telefon indirme sorunlarını gizler (değişmedi).
+- **Ne değişti:**
+  - `IlerlemeDosyasi.okuYaDaBaslat`: kayıt yoksa `IlerlemeKurallari.varsayilan` yazılır; okunamayan kaydın üstüne yazılmaz (+2 test, `IlerlemeKurallariTests`).
+  - `IlerlemeKoprusu.yuklu` taşıma yerine bunu kullanır; yeni kurulumda `ElleOdaklar.yeniKurulum()` alındı işaretini koyar. `tasi()` silindi; `okumaBetigi` kullanılmıyor ama duruyor.
+  - `WebKabugu.gerekli` = dosya var ve elle odaklar alınmadı (ya da DEBUG `-yalnizSite`). Yeni kurulumda site hiç açılmaz.
+  - `calistir`: ayna betiği en çok `betikSuresi` (15 sn) bekler, sonra `.siteYok`. `benBetigi` (Ben'in betikleri) ayrı çağrı ve süresiz kaldı; yalnız site açıkken çalışır, önce süreli aynayı bekler.
+  - Yeni kurulumun boş ilerlemesi sitenin başlangıç konularıyla başlar (`data/baslangic_ilerleme.json`: 1-6, 9, 10, 11; sitenin `ilerlemeYukle`'si gibi). `IlerlemeKurallari.baslangicKonulari` dosyayı okur, `okuYaDaBaslat(…, islenen:)` yazar; köprü dosyayı en çok `baslangicSuresi` (8 sn) bekler, inmezse boş başlar (+1 test). İlk sürümde liste boştu: yeni kurulumda Çalış "Henüz açık sanatçı yok" diyordu (PR #100'ün `ekran (calis)` işi bunu yakaladı).
+- **Değişmeyen:** dosyası olan kurulum (Emre'nin telefonu) aynı yoldan açılır; ilerlemeye dokunulmaz.
+- **Bugün hatası (Emre'nin isteğiyle, G klasörüne dokunuldu; açık PR'larla çakışma yok):** kodda simülatöre özgü bir neden bulunamadı: bütün adresler https, ATS ayarı yok, süreler makul (veri 20 sn, görsel 30 sn). Telefon eski kopyayla indirme sorunlarını gizlediği için asıl neden görünmüyordu. Şimdi:
+  - `AgHatasi` (NoraCekirdek): URLError, HTTP durumu ve indirme hatalarının kısa Türkçe nedeni (+test).
+  - `SiteVerisi.sonHata`: son inemeyen dosyanın "sunucu: dosya · neden"i; `sonHatayiSil` (+test).
+  - `BugunDeposu`: "Yeniden dene"de eski hata kalkar, gösterge çıkar; hata olunca nedeni (veri dosyası ya da görsel; görsel için bir kez daha denenip nedeni alınır) hatanın altında görünür ve Ayarlar → Gelişmiş → Hata günlüğü'ne ("bugun") yazılır.
+- **Kalan:** asıl ağ nedeni Emre'nin Mac'inde görülecek (simülatörde hatanın altındaki satır). Öbür sekmelerin hata ekranları nedeni henüz göstermiyor.
+- **Bilinen sınır:** Z2b öncesi bir sürümden doğrudan güncellenen, ilerleme dosyası olmayan bir kurulum artık boş başlar; sitedeki eski veri silinmez ama taşınmaz. Bilinen tek kurulum (telefon) çoktan taşındı: sekmeleri dosyadan okuyor.
+- **CI:** `derle` 563bd0a'da yeşil (iki yeni test geçti). Bu oturumda Swift yoktu.
+
+### Z4r · Site kendi alan adından (Claude)
+**Devir notu:** Claude, 2026-12-11 · [PR #100](https://github.com/emrymn/nora-sanat/pull/100) · dal `claude/Z4r-alan-adi` (Z4q'nun üstünde; #99'dan sonra birleşir).
+- **Neden:** Z4q'nun hata satırı Emre'nin simülatöründe "sanat-atlasi.pages.dev: data/ikonografi.json · Sunucu zamanında cevap vermedi" dedi. Emre'nin Mac'inde `curl` 30 sn'de zaman aşımına uğradı; telefonun Safari'sinde adres ne Wi-Fi'de ne mobil veride açıldı. Haberlere göre Cloudflare Pages (`*.pages.dev`) Türkiye'de 25 Kasım 2025'ten beri erişime kapalı (kaçak maç yayınları kararı). Telefon eski kopyalarla çalıştığı için fark edilmemişti; aynı kod GitHub'ın (ABD) simülatöründe sorunsuz.
+- **Ne değişti:** `SiteVerisi.site` = `https://atlas.noracloud.ai/`. Veri dosyaları, sitenin kendi görselleri (`GorselAdresleri` kökü), imzalar ve widget (`TabloYukleyici`) buradan türer.
+  - Bugün → Paylaş kartının imzası (`BugunPaylas.swift`) da `atlas.noracloud.ai` yazar (Emre'nin isteğiyle, 2026-12-12): kartı alan kişi eski adresi Türkiye'de açamıyordu. CI'daki OCR denetimi yalnız "Sanat Atlas"ı arar.
+- **Testler:** kâhin cevapları site eski adresteyken alındığı için `SiteKatalogu(dosyalar:kok:)` eklendi; `SiteVerisiTests` ve `CevrimdisiTests` katalogu `SiteVerisiTests.kahinKoku` (eski adres) ile kurar, karşılaştırma aynı sıkılıkta. `testKaynakYoksaSitedenKucukKopya` öneki `SiteVerisi.site`'tan alır.
+- **Bilerek değişmeyen:** `WebKabugu.adres` (gizli site) eski adreste: sitenin localStorage kaydı adrese bağlı, taşınırsa telefondaki eski kayıt (elle odaklar) okunamaz. `WKAppBoundDomains` bu yüzden değişmedi.
+- **Ön şart (Emre):** Cloudflare → Workers & Pages → sanat-atlasi → Custom domains → `atlas.noracloud.ai`. Bu yapılmadan birleştirilirse uygulama hiçbir yerde veri indiremez; CI `ekran` işleri de kırmızı olur.
+- **Denenmedi:** koddaki öbür `pages.dev` yazımları aranamadı (bu oturumda kod araması kapalıydı); `SiteVerisi.site`'tan türemeyen sabit bir adres varsa eski adreste kalır. Sitenin kendi kodunda (`emrymn/sanat-atlasi`) `pages.dev` yazıyorsa ayrıca bakılmalı. `-yalnizSite` karşılaştırmalarında site eski adresten, yerli ekran yeni adresten okur; görsel adresleri farklı çıkabilir.
 
 ### GPT incelemesi düzeltmeleri: A ve B oturumları (Claude)
 Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar main 5ff1c6a'da doğrulandı. İş iki hesaba bölündü: A (Çalış · Ben · Kurs) ve B (Galeri · Hikâyeler · Yolculuk). Ana oturum denetleyip birleştirir; ISLER ve README'yi o yazar.

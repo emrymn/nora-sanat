@@ -179,6 +179,52 @@ final class IlerlemeDosyasiTests: XCTestCase {
         XCTAssertEqual(try d2.yaz(o, beklenen: 1)["kayitNo"], .sayi(2))
     }
 
+    /// Z4q: yeni kurulumda boş ilerlemeyle başlanır; dosyası olan kurulumda kayda dokunulmaz
+    func testOkuYaDaBaslat() throws {
+        let d = IlerlemeDosyasi(klasor: klasor)
+        let bos = try d.okuYaDaBaslat(bugun: bugun, simdi: simdi)
+        XCTAssertTrue(d.varMi)
+        XCTAssertEqual(bos["kayitNo"], .sayi(1))
+        XCTAssertEqual(bos["islenen"], .dizi([]))
+        XCTAssertEqual(bos["ayarlar"]?["tema"], .metin(IlerlemeKurallari.varsayilanTema))
+        // Yazılan boş ilerleme sitenin doğrulamasından geçer, yeniden açılışta aynısı okunur
+        let o = try XCTUnwrap(try IlerlemeDosyasi(klasor: klasor).oku(bugun: bugun, simdi: simdi))
+        XCTAssertEqual(o["kayitNo"], .sayi(1))
+        XCTAssertEqual(o["islenen"], .dizi([]))
+
+        // Gerçek kayıt varsa olduğu gibi döner, yeni yazım olmaz
+        try d.yaz(try ornek([4, 5]), beklenen: 1)
+        let d2 = IlerlemeDosyasi(klasor: klasor)
+        let k = try d2.okuYaDaBaslat(bugun: bugun, simdi: simdi)
+        XCTAssertEqual(k["islenen"], .dizi([.sayi(4), .sayi(5)]))
+        XCTAssertEqual(k["kayitNo"], .sayi(2))
+        XCTAssertEqual(try IlerlemeDosyasi(klasor: klasor).oku(bugun: bugun, simdi: simdi)?["kayitNo"], .sayi(2))
+    }
+
+    /// Z4q: yeni kurulum sitenin başlangıç konularıyla başlar (data/baslangic_ilerleme.json, sitedeki gibi)
+    func testBaslangicKonulari() throws {
+        let veri = Data(#"{"islenen":[1,2,3,4,5,6,9,10,11],"tarih":"2026-10-19","not":"x"}"#.utf8)
+        let l = IlerlemeKurallari.baslangicKonulari(veri)
+        XCTAssertEqual(l, [1, 2, 3, 4, 5, 6, 9, 10, 11].map { JSONDeger.sayi(Double($0)) })
+        XCTAssertEqual(IlerlemeKurallari.baslangicKonulari(nil), [])
+        XCTAssertEqual(IlerlemeKurallari.baslangicKonulari(Data("<html>".utf8)), [])
+        XCTAssertEqual(IlerlemeKurallari.baslangicKonulari(Data(#"{"islenen":[1,"x",2.5,3]}"#.utf8)), [.sayi(1), .sayi(3)])
+
+        let d = IlerlemeDosyasi(klasor: klasor)
+        let k = try d.okuYaDaBaslat(bugun: bugun, simdi: simdi, islenen: l)
+        XCTAssertEqual(k["islenen"], .dizi(l))
+        XCTAssertEqual(try IlerlemeDosyasi(klasor: klasor).oku(bugun: bugun, simdi: simdi)?["islenen"], .dizi(l))
+    }
+
+    /// Z4q: okunamayan kaydın üstüne boş ilerleme yazılmaz
+    func testOkuYaDaBaslatBozukKayit() throws {
+        let d = IlerlemeDosyasi(klasor: klasor)
+        try FileManager.default.createDirectory(at: klasor, withIntermediateDirectories: true)
+        try Data("[]".utf8).write(to: d.ana)
+        XCTAssertThrowsError(try d.okuYaDaBaslat(bugun: bugun, simdi: simdi))
+        XCTAssertEqual(try Data(contentsOf: d.ana), Data("[]".utf8))
+    }
+
     /// Hiçbir kopya okunamazsa kilitlenir: boş ilerleme gerçek kaydın üstüne yazılmaz
     func testOkunamazsaKilit() throws {
         let d = IlerlemeDosyasi(klasor: klasor)
