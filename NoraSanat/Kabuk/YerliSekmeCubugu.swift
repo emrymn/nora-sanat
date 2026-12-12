@@ -189,7 +189,7 @@ struct YerliSekmeCubugu: View {
                 basla = nil
                 kaydi = false
                 basili = nil
-                withAnimation(hapHareketi) { surukle = nil }
+                withAnimation(hapHareketi(0.315)) { surukle = nil }
                 if !kaydiMi && !y.yakin(d.location.x, d.location.y) { return }
                 let s = SekmeCubugu.sekmeler[y.enYakin(d.location.x)]
                 if s == durum.secili && kaydiMi { return }
