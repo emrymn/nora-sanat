@@ -301,8 +301,9 @@ struct IkiSutunDuvar: View {
 
 // MARK: Sanatçı karşılaştırma
 
-/// `karsilastirSayfasi(a, b)`: "Yan yana / Karşılaştır"; iki sütun: ad (30 px Bodoni, tam ad italik), yıllar ve akım,
-/// "Nasıl tanırım?" (15 px), en bilinen dört eser
+/// `karsilastirSayfasi(a, b)`: "Yan yana / Karşılaştır". Nora-Inceleme 08 (sitede yok): önce iki ad, hemen altında iki
+/// eser yan yana; sonra iki kısa "Nasıl tanırım?" cümlesi (ilk cümle, "Tam metni oku" ile tamamı), sonra kalan eserler.
+/// Büyük yazıda iki sanatçı alt alta, her blokta ad tekrarlanır.
 struct SanatciKarsilastir: View {
     let a: String
     let b: String
@@ -310,17 +311,50 @@ struct SanatciKarsilastir: View {
     let il: Ilerleme
     let eylem: GaleriEylemleri
     @Environment(TemaDeposu.self) private var tema
+    @Environment(\.dynamicTypeSize) private var yaziBoyu
+    @State private var tamMetin = false
 
     var body: some View {
         let k = galeri.katalog
+        let ikisi = [k.harita[a], k.harita[b]].compactMap { $0 }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 GaleriSayfaUst(etiket: "Yan yana", baslik: "Karşılaştır", geri: eylem.geri)
-                HStack(alignment: .top, spacing: 16) {
-                    if let sa = k.harita[a] { sutun(sa) }
-                    if let sb = k.harita[b] { sutun(sb) }
+                if yaziBoyu >= .xLarge || ikisi.count < 2 {
+                    VStack(alignment: .leading, spacing: 32) {
+                        ForEach(ikisi, id: \.id) { s in
+                            VStack(alignment: .leading, spacing: 12) {
+                                baslik(s)
+                                tanima(s, tam: true)
+                                eserListesi(s, Array(eserler(s)))
+                            }
+                        }
+                    }
+                    .padding(.top, 18)
+                } else {
+                    let sa = ikisi[0]
+                    let sb = ikisi[1]
+                    VStack(alignment: .leading, spacing: 14) {
+                        satir { baslik(sa) } _: { baslik(sb) }
+                        satir { eserListesi(sa, Array(eserler(sa).prefix(1))) } _: { eserListesi(sb, Array(eserler(sb).prefix(1))) }
+                        satir { tanima(sa, tam: tamMetin) } _: { tanima(sb, tam: tamMetin) }
+                        if tamMetinVar(sa) || tamMetinVar(sb) {
+                            Button {
+                                withAnimation(tema.ayar.hareketAzaltilmis ? nil : .easeOut(duration: 0.25)) { tamMetin.toggle() }
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text(tamMetin ? "Kısalt" : "Tam metni oku")
+                                    Image(systemName: tamMetin ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
+                                }
+                                .font(Yazi.sans(14, agirlik: 500)).foregroundStyle(Color(tema.renkler.vurgu))
+                                .frame(minHeight: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        satir { eserListesi(sa, Array(eserler(sa).dropFirst())) } _: { eserListesi(sb, Array(eserler(sb).dropFirst())) }
+                    }
+                    .padding(.top, 18)
                 }
-                .padding(.top, 18)
             }
             .padding(.horizontal, BenOlcu.yan).padding(.top, 12).padding(.bottom, 32)
         }
@@ -329,14 +363,32 @@ struct SanatciKarsilastir: View {
         .sekmeCubuguGizli(true, sekme: .galeri)   // sitede karşılaştırma sekmesiz sayfa
     }
 
-    private func sutun(_ s: Sanatci) -> some View {
+    private func satir<A: View, B: View>(@ViewBuilder _ sol: () -> A, @ViewBuilder _ sag: () -> B) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            sol().frame(maxWidth: .infinity, alignment: .topLeading)
+            sag().frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+    }
+
+    private func eserler(_ s: Sanatci) -> ArraySlice<Eser> {
+        Temsil.bilinirlikSirasi(galeri.eserler[s.id] ?? []).filter { !$0.gorseller.isEmpty }.prefix(4)
+    }
+
+    private func tanimaMetni(_ s: Sanatci) -> String {
+        GoruntuleyiciKurallari.taninmaMetni(s, tanimaNotlari: galeri.tanimaNotlari)
+    }
+
+    private func tamMetinVar(_ s: Sanatci) -> Bool {
+        let m = tanimaMetni(s)
+        return !m.isEmpty && !CevapYazilari.ilkIpucu(m).kalan.isEmpty
+    }
+
+    /// Ad (30 px Bodoni, tam ad italik), yıllar, akım, kilitliyse rozet
+    private func baslik(_ s: Sanatci) -> some View {
         let r = tema.renkler
         let k = galeri.katalog
         let p = k.adParcalari(s)
-        let resim = GaleriResim(galeri: galeri, il: il)
-        let eserler = Array(Temsil.bilinirlikSirasi(galeri.eserler[s.id] ?? []).filter { !$0.gorseller.isEmpty }.prefix(4))
         let kilitli = !il.acikSanatcilar(k.sanatcilar).contains { $0.id == s.id }
-        let tanima = GoruntuleyiciKurallari.taninmaMetni(s, tanimaNotlari: galeri.tanimaNotlari)
         return VStack(alignment: .leading, spacing: 10) {
             Button { eylem.git(.sanatci(s.id)) } label: {
                 VStack(alignment: .leading, spacing: 0) {
@@ -359,29 +411,41 @@ struct SanatciKarsilastir: View {
             .font(Yazi.sans(12.5, stil: .footnote)).cssSatir(.sans, 12.5, 18.125)
             .foregroundStyle(Color(r.murekkep2))
             if kilitli { Rozet(metin: "Henüz kursta yok") }
-            if tanima.isEmpty {
-                Text("Bu sanatçı için “Nasıl tanırım?” notu henüz yok.").font(Yazi.sans(13, stil: .footnote))
-                    .foregroundStyle(Color(r.murekkep2))
-            } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    Etiket("Nasıl tanırım?")
-                    Text(tanima).font(Yazi.okuma(15, stil: .subheadline)).cssSatir(.okuma, 15, 21.75)
-                        .foregroundStyle(Color(r.murekkep)).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array(eserler.enumerated()), id: \.offset) { i, e in
-                    GeometryReader { g in
-                        EserKarti(eser: e, url: resim.url(e, 400), yedek: resim.yedek(e), oran: resim.oran(e),
-                                  yukseklik: g.size.width / CGFloat(resim.oran(e) ?? 0.75), genislik: g.size.width) {
-                            eylem.ac(eserler, i)
-                        }
-                    }
-                    .frame(height: 164.5 / CGFloat(resim.oran(e) ?? 0.75) + 12 + 41.5 + 21.5)
-                }
-            }
-            .padding(.top, 4)
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    /// "Nasıl tanırım?": kısa hâlde ilk cümle
+    @ViewBuilder private func tanima(_ s: Sanatci, tam: Bool) -> some View {
+        let r = tema.renkler
+        let m = tanimaMetni(s)
+        if m.isEmpty {
+            Text("Bu sanatçı için “Nasıl tanırım?” notu henüz yok.").font(Yazi.sans(13, stil: .footnote))
+                .foregroundStyle(Color(r.murekkep2))
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                Etiket("Nasıl tanırım?")
+                Text(tam ? m : CevapYazilari.ilkIpucu(m).ilk).font(Yazi.okuma(15, stil: .subheadline)).cssSatir(.okuma, 15, 21.75)
+                    .foregroundStyle(Color(r.murekkep)).fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(s.ad), nasıl tanırım: \(tam ? m : CevapYazilari.ilkIpucu(m).ilk)")
+        }
+    }
+
+    private func eserListesi(_ s: Sanatci, _ liste: [Eser]) -> some View {
+        let resim = GaleriResim(galeri: galeri, il: il)
+        let hepsi = Array(eserler(s))
+        let bas = hepsi.count - liste.count
+        return VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(liste.enumerated()), id: \.offset) { j, e in
+                GeometryReader { g in
+                    EserKarti(eser: e, url: resim.url(e, 400), yedek: resim.yedek(e), oran: resim.oran(e),
+                              yukseklik: g.size.width / CGFloat(resim.oran(e) ?? 0.75), genislik: g.size.width) {
+                        eylem.ac(hepsi, max(0, bas) + j)
+                    }
+                }
+                .frame(height: 164.5 / CGFloat(resim.oran(e) ?? 0.75) + 12 + 41.5 + 21.5)
+            }
+        }
     }
 }

@@ -3,6 +3,14 @@ import Foundation
 
 public enum ZamanKadrani {
     public static func sinirla(_ yil: Double) -> Int { Int(max(1250,min(2000,yil.rounded()))) }
+    /// Cetvelin kapsadığı yıllar (`sinirla` ile aynı)
+    public static let aralik = 1250...2000
+    /// Yıl girişi (yeni, sitede yok; Nora-Inceleme 10): rakam dışını atar; aralık dışı ya da boşsa nil
+    public static func yilCoz(_ metin: String) -> Int? {
+        let rakam = metin.filter(\.isASCII).filter(\.isNumber)
+        guard !rakam.isEmpty, rakam.count <= 4, let y = Int(rakam), aralik.contains(y) else { return nil }
+        return y
+    }
     public static func baslangic(_ sanatcilar: [Sanatci], islenen: Set<Int>) -> Int {
         let yillar = sanatcilar.filter { islenen.contains($0.konu ?? -1) }.compactMap(\.dogum)
         return yillar.isEmpty ? 1500 : sinirla(Double(yillar.reduce(0,+))/Double(yillar.count) + 35)

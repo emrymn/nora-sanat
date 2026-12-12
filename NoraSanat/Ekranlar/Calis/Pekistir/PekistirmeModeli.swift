@@ -92,6 +92,20 @@ final class PekistirmeModeli {
         kapakEserAnahtari = uygun.randomElement()?.anahtar
     }
 
+    /// İlk kullanım (Nora-Inceleme ek 03): "Kursta nerede kaldın?" ile seçilen konulara kadar hepsi işlenir
+    /// (önceden işlenmişlere dokunulmaz; `BenPanosu.topluIsleme` onayından sonra çağrılır)
+    func konulariIsle(_ nolar: [Int]) async {
+        guard !nolar.isEmpty else { return }
+        do {
+            ilerleme = try await IlerlemeKoprusu.shared.degistir { il in
+                BenPanosu.isaretle(nolar, islendi: true, il: &il)
+            }
+            hata = nil
+        } catch {
+            hata = "İlerleme kaydedilemedi."
+        }
+    }
+
     /// Yarım kalan turu siler (`yarimSil`)
     func yarimBitir() async {
         guard !mesgul else { return }

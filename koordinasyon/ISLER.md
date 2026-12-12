@@ -1431,6 +1431,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Grup sonu:** `GrupHatirasi.sec` (çekirdek, `GrupHatirasiTests`): en çok yanlış yapılan sanatçının ilk yanlış eseri; hatasız turda son eser. `bakis`: "Nasıl tanırım?" ipucunun ilk cümlesi. `GrupOzeti`'nde düğmelerin altında kart; × ile kapanır, "Büyüt" tam ekran. Puan, sergi, kilit değişmez.
 - **Görülmedi:** ızgara büyük yazıda, hatıra kartı; CI'da görüntü adımı yok.
 
+
+### G3 · İnceleme grup 3: yıl girişi, karşılaştırma, ilk kullanım (Claude)
+**Devir notu:** Claude, 2026-12-12 · dal `claude/grup3-kesif`. Kaynak: Nora-Inceleme 10, 08, ek 03 (sitede yoklar).
+- **10 · Yıl girişi:** `ZamanEkrani` yıla dokununca uyarı penceresinde sayı klavyesi; `ZamanKadrani.yilCoz`/`aralik` (testli). Aralık dışında "Bu yıl cetvelde yok". Okların altında adım yazılı.
+- **08 · Karşılaştırma:** `SanatciKarsilastir` satır satır: adlar → ilk eserler yan yana → ilk "Nasıl tanırım?" cümleleri (`CevapYazilari.ilkIpucu`), "Tam metni oku" → kalan eserler. `.xLarge` ve üstünde sanatçılar alt alta. Fark adımları ("01/03 · Kumaş") içerik gerektirdiği için yapılmadı.
+- **ek 03 · İlk kullanım:** açık sanatçı yoksa Çalış'ta "Kursta nerede kaldın?" menüsü (`BenPanosu.topluIsleme` onayı, `PekistirmeModeli.konulariIsle`); "Önce eserlere göz at" dönemlere gider.
+- **Görülmedi:** üçü de simülatörde/telefonda; CI'da görüntü adımı yok.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması
