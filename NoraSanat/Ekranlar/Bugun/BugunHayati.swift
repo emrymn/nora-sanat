@@ -187,7 +187,7 @@ struct BugunHayati: View {
     }
   }
 
-  /// `.isim-ek`: "Dinle" hapı (44 yüksek) ve yanında IPA okunuşu; ses yoksa ve dil bilinmiyorsa yalnız IPA
+  /// `.isim-ek`: "Adı dinle" hapı (B1; sitede "Dinle") (44 yüksek) ve yanında IPA okunuşu; ses yoksa ve dil bilinmiyorsa yalnız IPA
   @ViewBuilder private var dinle: some View {
     if let k = kunye {
       let dil = k["dil"]?.metin
@@ -199,7 +199,7 @@ struct BugunHayati: View {
             Button { oku(k) } label: {
               HStack(spacing: 7) {
                 GaleriIkon(simge: .ses, boyut: 18, kalinlik: 1.7)
-                Text("Dinle").font(Yazi.sans(13, agirlik: 600))
+                Text("Adı dinle").font(Yazi.sans(13, agirlik: 600))
               }
               .foregroundStyle(Color(GaleriRenk.karis(tema.renkler.vurgu, RGBA(235 / 255, 229 / 255, 218 / 255), 0.5)))
               .padding(.leading, 11).padding(.trailing, 14).frame(height: 44)

@@ -51,6 +51,24 @@ struct GaleriIkon: View {
     }
 }
 
+/// B1: eser koleksiyonunun tek simgesi (yer imi) ve VoiceOver adları. Görüntüleyici, Yakın okuma ve Galeri girişi bunu kullanır.
+/// Kalp yalnız hikâye beğenileri içindir.
+struct KoleksiyonSimgesi: View {
+    var dolu = false
+    var boyut: CGFloat = 18
+
+    /// Ekleme/çıkarma düğmelerinin adı
+    static func dugmeAdi(_ koleksiyonda: Bool) -> String { koleksiyonda ? "Koleksiyonumdan çıkar" : "Koleksiyonuma ekle" }
+    /// Koleksiyon sayfasına giden düğmenin adı
+    static let sayfaAdi = "Koleksiyonum"
+
+    var body: some View {
+        Image(systemName: dolu ? "bookmark.fill" : "bookmark")
+            .font(.system(size: boyut, weight: .medium))
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: Renkler
 
 enum GaleriRenk {
@@ -173,7 +191,8 @@ struct SayfaZemini: View {
 
 // MARK: Galeri üstü
 
-/// `gozAtUst(etkin)`: "Galeri" başlığı, cam arama hapı ve kalp (Koleksiyon); altında yazılı dört bölüm sekmesi
+/// `gozAtUst(etkin)`: "Galeri" başlığı, cam arama hapı ve Koleksiyonum düğmesi; altında yazılı dört bölüm sekmesi.
+/// B1: sitede kalp; uygulamada eser koleksiyonu her yerde görüntüleyicideki yer imi (`KoleksiyonSimgesi`).
 struct GaleriUst: View {
     enum Bolum: Int, CaseIterable { case akimlar, basyapitlar, konular, zaman
         var ad: String { ["Akımlar", "Başyapıtlar", "Konular", "Zaman"][rawValue] }
@@ -214,7 +233,7 @@ struct GaleriUst: View {
                 .modifier(BuyuyerekAcilanKaynak(id: aramaKaynagi ?? "ara", alan: aramaKaynagi == nil ? nil : aramaAlani))
                 .accessibilityLabel("Sanatçı, eser, konu ara")
                 Button(action: koleksiyon) {
-                    GaleriIkon(simge: .kalp, boyut: 20, kalinlik: 1.6, dolu: koleksiyonDolu)
+                    KoleksiyonSimgesi(dolu: koleksiyonDolu, boyut: 19)
                         .foregroundStyle(Color(koleksiyonDolu ? r.pirinc : r.murekkep2))
                         .frame(width: 48, height: 48)
                         .background(Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Color(r.ustDugme))))
@@ -222,7 +241,8 @@ struct GaleriUst: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(koleksiyonDolu ? "Beğendiklerin" : "Beğendiklerin (boş)")
+                .accessibilityLabel(KoleksiyonSimgesi.sayfaAdi)
+                .accessibilityValue(koleksiyonDolu ? "" : "Boş")
             }
             .frame(height: 52)
             BolumHaplari(etkin: etkin, sec: sec)
