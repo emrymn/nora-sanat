@@ -168,30 +168,121 @@ private struct IcKirpim: Shape {
     }
 }
 
-/// Saklı motif penceresi (Atlas-Motif): `circle(0 at nokta)` → pencerenin en uzak köşesine (+2), saydamlık .35 → 1
-struct DaireAcilisi: ViewModifier, Animatable {
+/// Saklı motif kart dönüşü (Atlas-Motif-Kart): haritadaki motifin kesiti kartın ön yüzü, penceredeki tablo arka yüzü.
+/// Harita yerinde kalır. Kesit 360 ms'de tabloya doğru kayıp yan döner (%42'de 12°, sonda 90°); tablo aynı yerden
+/// -90°'den 430 ms'de yerine döner; pencere 230 ms sonra 340 ms'de belirir. Sade kipte pencere yalnız 140 ms'de
+/// belirir; tablo 320 ms içinde hazır değilse 190 ms solma. Kapalı ya da iOS'ta hareket azaltılmışsa yok.
+@MainActor @Observable
+final class MotifKarti {
+    /// Motifin ve dönem resminin ekrandaki yeri
+    let kaynak: CGRect
+    let harita: CGRect
+    let resim: URL?
+    /// `tam` değilse (sade) yalnız pencere belirir
+    let tam: Bool
+    /// Penceredeki tablonun ekrandaki yeri ve yüklendiği
+    var hedef: CGRect = .zero
+    var resimHazir = false
+    var on = 0.0
+    var arka = 0.0
+    var panel = 0.0
+    var kesitGorunur = false
+
+    init(kaynak: CGRect, harita: CGRect, resim: URL?, tam: Bool) {
+        self.kaynak = kaynak; self.harita = harita; self.resim = resim; self.tam = tam
+    }
+
+    var dx: CGFloat { hedef.midX - kaynak.midX }
+    var dy: CGFloat { hedef.midY - kaynak.midY }
+    var yon: CGFloat { dx < 0 ? -1 : 1 }
+
+    func oynat() async {
+        guard tam else {
+            arka = 1
+            withAnimation(.timingCurve(0.22, 0.72, 0.23, 1, duration: 0.14)) { panel = 1 }
+            return
+        }
+        let bas = Date()
+        while !(resimHazir && hedef.width > 0) && Date().timeIntervalSince(bas) < 0.32 {
+            try? await Task.sleep(for: .milliseconds(16))
+            if Task.isCancelled { return }
+        }
+        guard resimHazir, hedef.width > 0 else {
+            arka = 1
+            withAnimation(.timingCurve(0.22, 0.72, 0.23, 1, duration: 0.19)) { panel = 1 }
+            return
+        }
+        kesitGorunur = true
+        withAnimation(.timingCurve(0.42, 0, 0.65, 1, duration: 0.36)) { on = 1 }
+        withAnimation(.timingCurve(0.22, 0.72, 0.23, 1, duration: 0.34).delay(0.23)) { panel = 1 }
+        withAnimation(.timingCurve(0.22, 0.72, 0.23, 1, duration: 0.43).delay(0.36)) { arka = 1 }
+        try? await Task.sleep(for: .milliseconds(380))
+        kesitGorunur = false
+    }
+}
+
+/// `translate(x, y) perspective(850px) rotateY(d)`
+private extension View {
+    func kartDonusu(x: CGFloat, y: CGFloat, derece: CGFloat, boy: CGFloat) -> some View {
+        rotation3DEffect(.degrees(derece), axis: (x: 0, y: 1, z: 0), perspective: max(1, boy) / 850)
+            .offset(x: x, y: y)
+    }
+}
+
+/// Ön yüz: (0, 0, 0°) → %42'de (dx·.15, dy·.15 − 12, 12°) → (dx·.56, dy·.56 − 19, 90°)
+private struct KartOnYuzu: ViewModifier, Animatable {
     var t: Double
-    let merkez: CGPoint?
-    let boyut: CGSize
+    let dx, dy, yon, boy: CGFloat
     var animatableData: Double {
         get { t }
         set { t = newValue }
     }
 
     func body(content: Content) -> some View {
-        let m = merkez ?? CGPoint(x: boyut.width / 2, y: boyut.height / 2)
-        let uzak = hypot(max(m.x, boyut.width - m.x), max(m.y, boyut.height - m.y)) + 2
-        let yaricap = t >= 1 || merkez == nil ? max(uzak, 4000) : uzak * t
-        content
-            .clipShape(DaireKirpim(merkez: m, yaricap: yaricap))
-            .opacity(t >= 1 || merkez == nil ? 1 : 0.35 + 0.65 * t)
+        let k = CGFloat(t)
+        let a = min(1, k / 0.42), u = max(0, (k - 0.42) / 0.58)
+        let m = 0.15 * a + 0.41 * u
+        content.kartDonusu(x: dx * m, y: dy * m - 12 * a - 7 * u, derece: yon * (12 * a + 78 * u), boy: boy)
     }
 }
 
-private struct DaireKirpim: Shape {
-    let merkez: CGPoint
-    let yaricap: CGFloat
-    func path(in r: CGRect) -> Path {
-        Path(ellipseIn: CGRect(x: merkez.x - yaricap, y: merkez.y - yaricap, width: 2 * yaricap, height: 2 * yaricap))
+/// Arka yüz (penceredeki tablo): (−dx·.44, −dy·.44 − 19, −90°) → yerinde
+struct KartArkaYuzu: ViewModifier, Animatable {
+    var t: Double
+    let kart: MotifKarti?
+    var animatableData: Double {
+        get { t }
+        set { t = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        // Tek görünüm yapısı (tablo yeniden yüklenmesin); kart yoksa ya da bitince etkisiz
+        let k = kart.flatMap { $0.hedef.width > 0 ? $0 : nil }
+        let u = k == nil ? 0 : 1 - CGFloat(t)
+        content.kartDonusu(x: -(k?.dx ?? 0) * 0.44 * u, y: (-(k?.dy ?? 0) * 0.44 - 19) * u, derece: -90 * (k?.yon ?? 1) * u,
+                           boy: k.map { max($0.hedef.width, $0.hedef.height) } ?? 1)
+    }
+}
+
+/// `.atlas-kesit`: dönem resminden motifin kesiti; yaldız çizgi, gölge. Ekran koordinatıyla yerleşir.
+struct MotifKesiti: View {
+    let kart: MotifKarti
+
+    var body: some View {
+        GeometryReader { g in
+            let o = g.frame(in: .global).origin
+            let k = kart
+            UzakGorsel(url: k.resim)
+                .frame(width: k.harita.width, height: k.harita.height)
+                .offset(x: k.harita.minX - k.kaynak.minX, y: k.harita.minY - k.kaynak.minY)
+                .frame(width: k.kaynak.width, height: k.kaynak.height, alignment: .topLeading)
+                .clipShape(RoundedRectangle(cornerRadius: 3))
+                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color(red: 237 / 255, green: 207 / 255, blue: 136 / 255), lineWidth: 1))
+                .shadow(color: Color(red: 23 / 255, green: 15 / 255, blue: 7 / 255).opacity(0.4), radius: 9, y: 7)
+                .modifier(KartOnYuzu(t: k.on, dx: k.dx, dy: k.dy, yon: k.yon, boy: max(k.kaynak.width, k.kaynak.height)))
+                .position(x: k.kaynak.midX - o.x, y: k.kaynak.midY - o.y)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
