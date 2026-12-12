@@ -262,13 +262,14 @@ struct PaylasKartiGorunumu: View {
     .shadow(color: Color(koyu, r.koyu ? 0.44 : 0.12), radius: r.koyu ? 32 : 26, y: r.koyu ? 28 : 24)
   }
 
-  /// `.imza`: "Sanat Atlası · sanat-atlasi.pages.dev"
+  /// `.imza`: "Sanat Atlası · atlas.noracloud.ai" (Z4r: tasarımda `sanat-atlasi.pages.dev`; o adres Türkiye'de kapalı,
+  /// kartı alan kişi açabilsin diye sitenin kendi alan adı yazılır)
   private var imza: some View {
     HStack(alignment: .firstTextBaseline) {
       Text("Sanat Atlası").font(f(.serif, hikaye ? 30 : 27, 500)).tracking(hikaye ? -0.3 : -0.27)
         .foregroundStyle(Color(r.murekkep2))
       Spacer(minLength: 16)
-      Text("sanat-atlasi.pages.dev").font(f(.sans, hikaye ? 26 : 24, 500)).foregroundStyle(Color(r.murekkep3))
+      Text("atlas.noracloud.ai").font(f(.sans, hikaye ? 26 : 24, 500)).foregroundStyle(Color(r.murekkep3))
     }
   }
 }
