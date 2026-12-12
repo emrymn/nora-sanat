@@ -206,6 +206,8 @@ private struct YolculukHaritaEkrani: View {
     @State private var gecisOpakligi = 0.0
     @State private var gecis: Task<Void, Never>?
     @State private var ekranda = false
+    /// Saklı motife dokunulan yer (ekran koordinatı)
+    @State private var motifNoktasi: CGPoint?
     @State private var yuruyus: Task<Void, Never>?
     /// DEBUG `-yolculukProva gecis`: Rönesans köprüsü ortaya kaydırılır (CI karşılaştırması)
     @State private var provaKaydir: String?
@@ -275,7 +277,13 @@ private struct YolculukHaritaEkrani: View {
             .overlay {
                 if let p = pencere {
                     // Bölüm penceresi kendi çerçeveli açılışını oynar (`CerceveAcilisi`); kapanışı eskisi gibi
-                    let cerceveli: Bool = { if case .durak = p { return !hareketYok } else { return false } }()
+                    let cerceveli: Bool = {
+                        switch p {
+                        case .durak: return !hareketYok
+                        case .motif: return !hareketYok && motifNoktasi != nil
+                        case .kurs: return false
+                        }
+                    }()
                     pencereGorunumu(p).transition(.asymmetric(insertion: cerceveli ? .identity : .move(edge: .bottom).combined(with: .opacity),
                                                               removal: .move(edge: .bottom).combined(with: .opacity)))
                 }
@@ -440,7 +448,9 @@ private struct YolculukHaritaEkrani: View {
         case .motif(let id):
             MotifPenceresi(anahtar: id, harita: depo.dosyalar["harita.json"], motifler: depo.dosyalar["harita_motifler.json"],
                            katalog: katalog, il: il, kapat: { pencere = nil }, eserAc: { motifEser = $0 },
-                           sanatciAc: { pencere = nil; adreseGit("#/sanatci/" + SiteYazisi.uriBileseni($0), .galeri) })
+                           sanatciAc: { pencere = nil; adreseGit("#/sanatci/" + SiteYazisi.uriBileseni($0), .galeri) },
+                           nokta: hareketYok ? nil : motifNoktasi)
+                .id(id)
         }
     }
 
@@ -547,9 +557,22 @@ private struct YolculukHaritaEkrani: View {
         if let p = m["kutu"]?.dizi?.compactMap(\.sayi), p.count == 4, let id = m["eser"]?.metin {
             let w = CGFloat(p[2] - p[0]) * en
             let h = CGFloat(p[3] - p[1]) * en * 3
-            Button { pencere = .motif(id) } label: { Color.clear.contentShape(Rectangle()) }
-                .frame(width: w, height: h).offset(x: CGFloat(p[0]) * en, y: CGFloat(p[1]) * en * 3)
-                .accessibilityLabel("Saklı motif \(no + 1)")
+            // Animasyonlar 2 (Atlas-Motif): pencere dokunulan noktadan daire olarak açılır; erişilebilirlikte motifin ortası
+            Color.clear.contentShape(Rectangle())
+                .frame(width: w, height: h)
+                .background(GeometryReader { g in
+                    Color.clear.contentShape(Rectangle())
+                        .onTapGesture(coordinateSpace: .global) { k in motifNoktasi = k; pencere = .motif(id) }
+                        .accessibilityElement()
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityLabel("Saklı motif \(no + 1)")
+                        .accessibilityAction {
+                            let c = g.frame(in: .global)
+                            motifNoktasi = CGPoint(x: c.midX, y: c.midY)
+                            pencere = .motif(id)
+                        }
+                })
+                .offset(x: CGFloat(p[0]) * en, y: CGFloat(p[1]) * en * 3)
         }
     }
 

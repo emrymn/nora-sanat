@@ -28,6 +28,8 @@ struct YerliSekmeCubugu: View {
     /// Parmağın altındaki sekme (simge küçülür: `a:active .ikon { scale(.86) }`)
     @State private var basili: Int?
     @State private var yaprakYuksekligi: CGFloat = 0
+    /// Animasyonlar 2 (Atlas-Sekmeler): hapın durduğu son yer (hapın yol uzunluğu ve süresi için)
+    @State private var oncekiSira = 0
 
     var body: some View {
         GeometryReader { g in
@@ -66,6 +68,8 @@ struct YerliSekmeCubugu: View {
             .offset(x: -ic.leading, y: -ic.top)
         }
         .ignoresSafeArea(.keyboard)
+        .onAppear { oncekiSira = durum.cubukSirasi }
+        .onChange(of: durum.cubukSirasi) { _, yeni in oncekiSira = yeni }   // değişim karesinde hâlâ eski yer
         .onChange(of: durum.cubukGorunur) { _, gorunur in
             if !gorunur { durum.hizliAcik = false }
             else { durum.rozetiYenile() }
@@ -75,23 +79,25 @@ struct YerliSekmeCubugu: View {
     // MARK: Çubuk
 
     private func cubuk(_ y: SekmeCubugu.Yerlesim) -> some View {
-        let r = tema.renkler
         let sira = durum.cubukSirasi
         let sg = y.sekmeler[0].genislik
         let ic = SekmeCubugu.Olcu.kenar + SekmeCubugu.Olcu.ic
+        let sure = hapSuresi(sg)
         return ZStack(alignment: .topLeading) {
-            // Hap: hafif açık, düz (İş 190)
+            // Hap (Atlas-Sekmeler): yaldızlı cam; yeni yere kayarken önce uzayıp basılır, sonra yerine oturur
             Capsule()
-                .fill(Color(r.murekkep).opacity(0.12))
+                .fill(hapDolgusu)
+                .overlay(Capsule().strokeBorder(hapKenari, lineWidth: 1))
                 .frame(width: sg, height: y.sekmeler[0].yukseklik)
+                .modifier(HapGerilmesi(sira: sira, kip: tam ? .tam : sade ? .sade : .yok, sure: sure))
                 .scaleEffect(surukle == nil ? 1 : 1.04)
                 .offset(x: ic + (surukle ?? Double(sira)) * sg, y: ic)
-                .animation(surukle == nil ? hapHareketi : nil, value: sira)
-                .animation(surukle == nil ? hapHareketi : nil, value: surukle)
+                .animation(surukle == nil ? hapHareketi(sure) : nil, value: sira)
+                .animation(surukle == nil ? hapHareketi(sure) : nil, value: surukle)
 
             HStack(spacing: 0) {
                 ForEach(Array(SekmeCubugu.sekmeler.enumerated()), id: \.offset) { i, s in
-                    sekme(s, sira: i, secili: i == sira, genislik: sg)
+                    sekme(s, sira: i, secili: i == sira, genislik: sg, gecikme: sure * 0.39)
                         .frame(width: sg, height: y.sekmeler[0].yukseklik)
                 }
             }
@@ -106,19 +112,31 @@ struct YerliSekmeCubugu: View {
         .accessibilityLabel("Ana gezinme")
     }
 
-    private func sekme(_ s: Sekme, sira i: Int, secili: Bool, genislik: Double) -> some View {
+    private func sekme(_ s: Sekme, sira i: Int, secili: Bool, genislik: Double, gecikme: Double) -> some View {
         let r = tema.renkler
-        let renk = Color(secili ? r.murekkep : r.murekkep2)
-        return VStack(spacing: SekmeCubugu.Olcu.simgeAra) {
-            SimgeGorunumu(simge: SekmeCubugu.Simge(s), boyut: SekmeCubugu.Olcu.simge,
-                          kalinlik: secili ? SekmeCubugu.Olcu.seciliCizgi : SekmeCubugu.Olcu.simgeCizgi)
-                .scaleEffect(basili == i ? 0.86 : 1)
-                .animation(.easeOut(duration: 0.2), value: basili)
-                .modifier(Zipla(tetik: secili && zipla, acik: secili))
-            Text(s.baslik)
-                .font(Font(Yazi.uiFont(.sans, SekmeCubugu.Olcu.yazi, agirlik: 600)))
-                .lineLimit(1)
-                .frame(height: SekmeCubugu.Olcu.yazi * 1.2)
+        // Seçili: gecede #ffdfa6, gündüzde #603c12 (Atlas-Sekmeler)
+        let renk = secili ? (tema.koyu ? Color(red: 1, green: 223 / 255, blue: 166 / 255) : Color(red: 96 / 255, green: 60 / 255, blue: 18 / 255))
+            : Color(r.murekkep2)
+        let tetik = secili && tam
+        return KeyframeAnimator(initialValue: SimgeHareketi(), trigger: secili) { d in
+            VStack(spacing: SekmeCubugu.Olcu.simgeAra) {
+                SimgeGorunumu(simge: SekmeCubugu.Simge(s), boyut: SekmeCubugu.Olcu.simge,
+                              kalinlik: secili ? SekmeCubugu.Olcu.seciliCizgi : SekmeCubugu.Olcu.simgeCizgi, iz: d.iz)
+                    .scaleEffect(x: d.sx, y: d.sy)
+                    .rotationEffect(.degrees(d.aci))
+                    .offset(x: d.x, y: d.y)
+                    .opacity(d.opak)
+                    .scaleEffect(basili == i ? 0.86 : 1)
+                    .animation(.easeOut(duration: 0.2), value: basili)
+                Text(s.baslik)
+                    .font(Font(Yazi.uiFont(.sans, SekmeCubugu.Olcu.yazi, agirlik: 600)))
+                    .lineLimit(1)
+                    .frame(height: SekmeCubugu.Olcu.yazi * 1.2)
+                    .opacity(d.yaziOpak)
+                    .offset(y: d.yaziY)
+            }
+        } keyframes: { _ in
+            SimgeHareketi.kareler(s, tetik: tetik, gecikme: gecikme)
         }
         .foregroundStyle(renk)
         .animation(.easeOut(duration: 0.3), value: secili)
@@ -180,14 +198,34 @@ struct YerliSekmeCubugu: View {
             }
     }
 
-    /// `transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1)`; hareket kapalıysa ya da iOS'ta azaltılmışsa kısa
-    private var hapHareketi: Animation? {
-        if tema.ayar.hareket == "kapali" { return nil }
-        if azHareket { return .easeOut(duration: 0.15) }
-        return .timingCurve(0.3, 1.35, 0.5, 1, duration: 0.45)
+    /// Atlas-Sekmeler: `315 + min(110, |dx|·0,43)` ms, `cubic-bezier(.35,0,.18,1)`. Sade kipte hap yerine atlar ve
+    /// parlar; kapalı ya da iOS'ta hareket azaltılmışsa anında.
+    private func hapHareketi(_ sure: Double) -> Animation? {
+        tam ? .timingCurve(0.35, 0, 0.18, 1, duration: sure) : nil
     }
 
-    private var zipla: Bool { tema.ayar.hareket == "tam" && !azHareket }
+    private func hapSuresi(_ sg: Double) -> Double {
+        0.315 + min(0.11, abs(Double(durum.cubukSirasi - oncekiSira)) * sg * 0.43 / 1000)
+    }
+
+    private var tam: Bool { tema.ayar.hareket == "tam" && !azHareket }
+    private var sade: Bool { tema.ayar.hareket == "sade" && !azHareket }
+    private var zipla: Bool { tam }
+
+    /// Gece: `linear-gradient(145deg, #f5d49940, #e5b5691a)`; gündüz: `#a16b2626`
+    private var hapDolgusu: AnyShapeStyle {
+        tema.koyu
+            ? AnyShapeStyle(LinearGradient(colors: [Color(red: 245 / 255, green: 212 / 255, blue: 153 / 255).opacity(0.25),
+                                                    Color(red: 229 / 255, green: 181 / 255, blue: 105 / 255).opacity(0.1)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing))
+            : AnyShapeStyle(Color(red: 161 / 255, green: 107 / 255, blue: 38 / 255).opacity(0.15))
+    }
+
+    /// `inset 0 0 0 1px`: gece #f9d3924d, gündüz #8e5f274d
+    private var hapKenari: Color {
+        tema.koyu ? Color(red: 249 / 255, green: 211 / 255, blue: 146 / 255).opacity(0.3)
+            : Color(red: 142 / 255, green: 95 / 255, blue: 39 / 255).opacity(0.3)
+    }
 
     private var golge: Color {
         tema.koyu ? .black.opacity(0.45) : Color(tema.renkler.murekkep).opacity(0.14)
@@ -260,31 +298,113 @@ private struct DilBicimi: ButtonStyle {
     }
 }
 
-/// `sekme-zipla`: seçilen sekmenin simgesi %40'ta 3 px yukarı ve 1.12 büyük (0.45 s)
-private struct Zipla: ViewModifier {
-    let tetik: Bool
-    let acik: Bool
+/// Hapın yolculuğu (Atlas-Sekmeler): %39'da 1.19 × 0.945, %76'da 1.065 × 0.985, sonra düz. Sade kipte yalnız parlar
+/// (saydamlık .32 → 1, 135 ms).
+private struct HapGerilmesi: ViewModifier {
+    enum Kip { case tam, sade, yok }
+    let sira: Int
+    let kip: Kip
+    let sure: Double
 
     func body(content: Content) -> some View {
-        content.keyframeAnimator(initialValue: ZiplaDegeri(), trigger: acik) { c, d in
-            c.scaleEffect(d.olcek).offset(y: d.y)
+        content.keyframeAnimator(initialValue: HapDegeri(), trigger: sira) { c, d in
+            c.scaleEffect(x: d.x, y: d.y).opacity(d.opak)
         } keyframes: { _ in
-            // Seçimi kaybeden sekme yerinde kalır (iki kare de 1 ve 0)
-            KeyframeTrack(\.olcek) {
-                CubicKeyframe(tetik ? 1.12 : 1, duration: 0.18)
-                CubicKeyframe(1, duration: 0.27)
+            KeyframeTrack(\.x) {
+                LinearKeyframe(kip == .tam ? 1.19 : 1, duration: sure * 0.39)
+                LinearKeyframe(kip == .tam ? 1.065 : 1, duration: sure * 0.37)
+                LinearKeyframe(1, duration: sure * 0.24)
             }
             KeyframeTrack(\.y) {
-                CubicKeyframe(tetik ? -3 : 0, duration: 0.18)
-                CubicKeyframe(0, duration: 0.27)
+                LinearKeyframe(kip == .tam ? 0.945 : 1, duration: sure * 0.39)
+                LinearKeyframe(kip == .tam ? 0.985 : 1, duration: sure * 0.37)
+                LinearKeyframe(1, duration: sure * 0.24)
+            }
+            KeyframeTrack(\.opak) {
+                MoveKeyframe(kip == .sade ? 0.32 : 1)
+                LinearKeyframe(1, duration: 0.135)
             }
         }
     }
 }
 
-private struct ZiplaDegeri {
-    var olcek: CGFloat = 1
+private struct HapDegeri {
+    var x: CGFloat = 1
+    var y: CGFloat = 1
+    var opak: Double = 1
+}
+
+/// Seçilen sekmenin simgeye özgü küçük hareketi (hap yolunun %39'unda başlar, 360 ms): Bugün küçükten büyür,
+/// Hikâyeler sayfa gibi açılır, Yolculuk'un yolu çizilir, Çalış'ın fırçası sallanır, Galeri'nin kareleri belirir;
+/// yazı hafifçe yerine oturur. Seçimi kaybeden sekme yerinde kalır.
+private struct SimgeHareketi {
+    var sx: CGFloat = 1
+    var sy: CGFloat = 1
+    var x: CGFloat = 0
     var y: CGFloat = 0
+    var aci: Double = 0
+    var opak: Double = 1
+    var iz: CGFloat = 1
+    var yaziOpak: Double = 1
+    var yaziY: CGFloat = 0
+
+    /// Başlangıç (gecikme boyunca), ara ve son değerler
+    private static func uc(_ s: Sekme, _ tetik: Bool) -> (SimgeHareketi, SimgeHareketi) {
+        var a = SimgeHareketi(), b = SimgeHareketi()
+        guard tetik else { return (a, b) }
+        a.yaziOpak = 0.72; a.yaziY = 1
+        switch s {
+        case .bugun: a.sx = 0.64; a.sy = 0.64; a.y = 2; b.sx = 1.05; b.sy = 1.05; b.y = -0.5
+        case .hikayeler: a.sx = 0.64; a.aci = -5; b.sx = 1.07; b.aci = 1
+        case .yolculuk: a.iz = 0
+        case .calis: a.aci = -28; a.x = -2; b.aci = 8; b.x = 1
+        case .galeri: a.opak = 0.35; a.y = 2; a.sx = 0.55; a.sy = 0.55
+        case .ben: break
+        }
+        return (a, b)
+    }
+
+    @KeyframesBuilder<SimgeHareketi>
+    static func kareler(_ s: Sekme, tetik: Bool, gecikme: Double) -> some Keyframes<SimgeHareketi> {
+        let (a, b) = uc(s, tetik)
+        // Ölçek/konum/açı 180 + 180 ms; Galeri'nin saydamlığı 235 ms, Yolculuk'un yolu 430 ms
+        KeyframeTrack(\.sx) {
+            MoveKeyframe(a.sx); LinearKeyframe(a.sx, duration: gecikme)
+            CubicKeyframe(b.sx, duration: 0.18); CubicKeyframe(1, duration: 0.18)
+        }
+        KeyframeTrack(\.sy) {
+            MoveKeyframe(a.sy); LinearKeyframe(a.sy, duration: gecikme)
+            CubicKeyframe(b.sy, duration: 0.18); CubicKeyframe(1, duration: 0.18)
+        }
+        KeyframeTrack(\.x) {
+            MoveKeyframe(a.x); LinearKeyframe(a.x, duration: gecikme)
+            CubicKeyframe(b.x, duration: 0.18); CubicKeyframe(0, duration: 0.18)
+        }
+        KeyframeTrack(\.y) {
+            MoveKeyframe(a.y); LinearKeyframe(a.y, duration: gecikme)
+            CubicKeyframe(b.y, duration: 0.18); CubicKeyframe(0, duration: 0.18)
+        }
+        KeyframeTrack(\.aci) {
+            MoveKeyframe(a.aci); LinearKeyframe(a.aci, duration: gecikme)
+            CubicKeyframe(b.aci, duration: 0.18); CubicKeyframe(0, duration: 0.18)
+        }
+        KeyframeTrack(\.opak) {
+            MoveKeyframe(a.opak); LinearKeyframe(a.opak, duration: gecikme)
+            CubicKeyframe(1, duration: 0.235)
+        }
+        KeyframeTrack(\.iz) {
+            MoveKeyframe(a.iz); LinearKeyframe(a.iz, duration: gecikme)
+            CubicKeyframe(1, duration: 0.43)
+        }
+        KeyframeTrack(\.yaziOpak) {
+            MoveKeyframe(a.yaziOpak); LinearKeyframe(a.yaziOpak, duration: gecikme)
+            CubicKeyframe(1, duration: 0.205)
+        }
+        KeyframeTrack(\.yaziY) {
+            MoveKeyframe(a.yaziY); LinearKeyframe(a.yaziY, duration: gecikme)
+            CubicKeyframe(0, duration: 0.205)
+        }
+    }
 }
 
 // MARK: Simge
@@ -294,9 +414,12 @@ struct SimgeGorunumu: View {
     let simge: SekmeCubugu.Simge
     var boyut: CGFloat = 20
     var kalinlik: CGFloat = 1.6
+    /// Çizginin çizilmiş kısmı (Yolculuk sekmesinin yolu çizilerek belirir)
+    var iz: CGFloat = 1
 
     var body: some View {
         SimgeSekli(komutlar: simge.komutlar)
+            .trim(from: 0, to: iz)
             .stroke(style: StrokeStyle(lineWidth: kalinlik, lineCap: .round, lineJoin: .round))
             .frame(width: boyut, height: boyut)
             .accessibilityHidden(true)

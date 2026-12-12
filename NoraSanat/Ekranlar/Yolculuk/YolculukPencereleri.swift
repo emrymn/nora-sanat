@@ -76,6 +76,8 @@ struct YuzenPencere<Icerik: View>: View {
     var zemin: URL? = nil
     /// Bölüm penceresi: çerçeveli açılış (`CerceveAcilisi`, 890 ms; kapak yoksa 180 ms solma)
     var acilis = false
+    /// Saklı motif: dokunulan yerden (ekran koordinatı) 540 ms'de daire olarak açılır
+    var daire: CGPoint? = nil
     let kapat: () -> Void
     @ViewBuilder var icerik: Icerik
     @Environment(TemaDeposu.self) private var tema
@@ -87,13 +89,17 @@ struct YuzenPencere<Icerik: View>: View {
     @State private var kapakYeri: CGRect = .zero
     @State private var panelBoyu: CGSize = .zero
 
-    init(stil: Stil, zemin: URL? = nil, acilis: Bool = false, kapat: @escaping () -> Void, @ViewBuilder icerik: () -> Icerik) {
+    @State private var panelYeri: CGRect = .zero
+
+    init(stil: Stil, zemin: URL? = nil, acilis: Bool = false, daire: CGPoint? = nil, kapat: @escaping () -> Void,
+         @ViewBuilder icerik: () -> Icerik) {
         self.stil = stil
         self.zemin = zemin
         self.acilis = acilis
+        self.daire = daire
         self.kapat = kapat
         self.icerik = icerik()
-        _acilisT = State(initialValue: acilis ? 0 : 1)
+        _acilisT = State(initialValue: acilis || daire != nil ? 0 : 1)
     }
 
     var body: some View {
@@ -117,14 +123,18 @@ struct YuzenPencere<Icerik: View>: View {
                 .coordinateSpace(name: "hp2Pencere")
                 .onPreferenceChange(KapakYeri.self) { kapakYeri = $0 }
                 .background(GeometryReader { p in
-                    Color.clear.onAppear { panelBoyu = p.size }.onChange(of: p.size) { _, b in panelBoyu = b }
+                    Color.clear.onAppear { panelBoyu = p.size; panelYeri = p.frame(in: .global) }
+                        .onChange(of: p.size) { _, b in panelBoyu = b; panelYeri = p.frame(in: .global) }
                 })
                 .background { arka }
                 .clipShape(RoundedRectangle(cornerRadius: stil == .hp2 ? 30 : 20, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: stil == .hp2 ? 30 : 20, style: .continuous)
                     .strokeBorder(.white.opacity(stil == .hp2 ? 0.14 : 0.09), lineWidth: stil == .hp2 ? 0.5 : 1))
                 .overlay(alignment: .topTrailing) { kapatDugmesi.acilistaBelir(.kapat) }
-                .modifier(CerceveAcilisCizimi(t: acilisT, solma: solma, panel: panelBoyu, kapak: kapakYeri))
+                .modifier(CerceveAcilisCizimi(t: daire == nil ? acilisT : 1, solma: solma, panel: panelBoyu, kapak: kapakYeri))
+                .modifier(DaireAcilisi(t: daire == nil ? 1 : acilisT,
+                                       merkez: daire.map { CGPoint(x: $0.x - panelYeri.minX, y: $0.y - panelYeri.minY) },
+                                       boyut: panelBoyu))
                 .shadow(color: .black.opacity(stil == .hp2 ? 0.55 : 0.9), radius: stil == .hp2 ? 20 : 30, y: stil == .hp2 ? -6 : 30)
                 .frame(maxWidth: 520)
                 .offset(y: max(0, cekme))
@@ -138,7 +148,18 @@ struct YuzenPencere<Icerik: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
         .environment(acilis ? acilisDurumu : nil)
-        .task { if acilis { await acilisiOynat() } }
+        .task {
+            if acilis { await acilisiOynat() } else if daire != nil { await daireyiOynat() }
+        }
+    }
+
+    /// Saklı motif: pencerenin yeri ölçülünce dokunulan yerden daire (`cubic-bezier(.28,.58,.25,1)`)
+    private func daireyiOynat() async {
+        for _ in 0..<12 {
+            if panelBoyu.height > 2 && panelYeri != .zero { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        withAnimation(.timingCurve(0.28, 0.58, 0.25, 1, duration: 0.54)) { acilisT = 1 }
     }
 
     /// Kapak hazırsa (en çok 120 ms beklenir) çerçeveli açılış, değilse kısa solma. Site: görsel yüklenmemişse solma.
@@ -532,7 +553,11 @@ struct MotifPenceresi: View {
     let kapat: () -> Void
     let eserAc: (Eser) -> Void
     let sanatciAc: (String) -> Void
+    /// Dokunulan yer (ekran koordinatı): pencere oradan daire olarak açılır (Atlas-Motif)
+    var nokta: CGPoint? = nil
     @Environment(TemaDeposu.self) private var tema
+    @State private var resimHazir = false
+    @State private var renk = 0.0
 
     private var m: JSONDeger? { harita?["eserler"]?[anahtar] }
     private var uzun: JSONDeger? { motifler?["motifler"]?[anahtar] }
@@ -556,22 +581,29 @@ struct MotifPenceresi: View {
         let uzunHikaye = uzun?["hikaye"]?.dizi?.compactMap(\.doluMetin) ?? []
         let hikaye = uzunHikaye.isEmpty ? [m?["hikaye"]?.doluMetin].compactMap { $0 } : uzunHikaye
         let haritada = uzun?["haritada"]?.doluMetin ?? m?["haritada"]?.doluMetin
-        YuzenPencere(stil: .eski, kapat: kapat) {
+        // Yazılar 240 ve 310 ms gecikmeyle (eser yoksa beklemez)
+        let yazi = nokta != nil && eser != nil
+        YuzenPencere(stil: .eski, daire: nokta, kapat: kapat) {
             VStack(alignment: .leading, spacing: 0) {
                 if let e = eser { kapak(e) }
                 VStack(alignment: .leading, spacing: 0) {
                     YaldizEtiket("Saklı motif").padding(.top, eser == nil ? 20 : 0)
+                        .birKezBelir(0.24, dy: 6, sure: 0.31, etkin: yazi)
                     Text(m?["eser_tr"]?.doluMetin ?? anahtar).font(Yazi.serif(30)).cssSatir(.serif, 30, 30.6)
                         .foregroundStyle(Color(r.murekkep)).shadow(color: .black.opacity(0.6), radius: 9, y: 2)
                         .padding(.top, 6).accessibilityAddTraits(.isHeader)
+                        .birKezBelir(0.24, dy: 6, sure: 0.31, etkin: yazi)
                     if !kunye.isEmpty {
                         Text(kunye).font(Yazi.okuma(13.5, italik: true)).foregroundStyle(Color(r.murekkep3)).padding(.top, 6)
+                            .birKezBelir(0.24, dy: 6, sure: 0.31, etkin: yazi)
                     }
                     ForEach(hikaye, id: \.self) { p in
                         Text(p).font(Yazi.okuma(15)).lineSpacing(15 * 0.55 - 15 * 0.2).foregroundStyle(Color(r.murekkep2)).padding(.top, 10)
+                            .birKezBelir(0.31, dy: 6, sure: 0.35, etkin: yazi)
                     }
                     if let haritada {
                         Text(haritada).font(Yazi.sans(12.5, italik: true)).foregroundStyle(Color(r.murekkep3)).padding(.top, 8)
+                            .birKezBelir(0.31, dy: 6, sure: 0.35, etkin: yazi)
                     }
                 }
                 .padding(.horizontal, 18)
@@ -583,10 +615,17 @@ struct MotifPenceresi: View {
                     .buttonStyle(.plain)
                     .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.1)).frame(height: 1) }
                     .padding(.top, 16)
+                    .birKezBelir(0.31, dy: 6, sure: 0.35, etkin: yazi)
                 }
             }
             .padding(.bottom, 16)
         }
+    }
+
+    private func renklen() {
+        guard !resimHazir, nokta != nil else { return }
+        resimHazir = true
+        withAnimation(.easeInOut(duration: 0.65).delay(0.085)) { renk = 1 }
     }
 
     /// `button.motif-kapak` (232): çizgili duvar, spot ışığı, yaldız çerçeveli eser ve fildişi künye levhası; dokununca tam ekran
@@ -607,8 +646,13 @@ struct MotifPenceresi: View {
                                center: .top, startRadius: 0, endRadius: 200)
                     .scaleEffect(x: 0.6, y: 1.2, anchor: .top)
                 VStack(spacing: 10) {
-                    UzakGorsel(url: url, icerik: .fit)
+                    UzakGorsel(url: url, icerik: .fit, yuklendi: { renklen() })
                         .aspectRatio(oran, contentMode: .fit)
+                        // `motifRenk`: sepyadan (soluk, koyu) asıl renge 650 ms, 85 ms gecikmeyle; %30'da tam görünür
+                        .saturation(nokta == nil ? 1 : 0.55 + 0.45 * renk)
+                        .colorMultiply(nokta == nil ? .white : Color(red: Hareket.ara(0.86, 1, renk), green: Hareket.ara(0.72, 1, renk),
+                                                                     blue: Hareket.ara(0.52, 1, renk)))
+                        .opacity(nokta == nil || !resimHazir ? 1 : min(1, renk / 0.3))
                         .overlay(Rectangle().strokeBorder(HaritaRenk.yaldiz, lineWidth: 4))
                         .overlay(Rectangle().strokeBorder(.black.opacity(0.6), lineWidth: 1))
                         .shadow(color: .black.opacity(0.9), radius: 11, y: 18)

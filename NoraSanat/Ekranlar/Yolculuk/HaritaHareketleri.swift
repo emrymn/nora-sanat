@@ -167,3 +167,31 @@ private struct IcKirpim: Shape {
         return Path(roundedRect: kutu, cornerRadius: min(kose, kutu.width / 2, kutu.height / 2), style: .continuous)
     }
 }
+
+/// Saklı motif penceresi (Atlas-Motif): `circle(0 at nokta)` → pencerenin en uzak köşesine (+2), saydamlık .35 → 1
+struct DaireAcilisi: ViewModifier, Animatable {
+    var t: Double
+    let merkez: CGPoint?
+    let boyut: CGSize
+    var animatableData: Double {
+        get { t }
+        set { t = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let m = merkez ?? CGPoint(x: boyut.width / 2, y: boyut.height / 2)
+        let uzak = hypot(max(m.x, boyut.width - m.x), max(m.y, boyut.height - m.y)) + 2
+        let yaricap = t >= 1 || merkez == nil ? max(uzak, 4000) : uzak * t
+        content
+            .clipShape(DaireKirpim(merkez: m, yaricap: yaricap))
+            .opacity(t >= 1 || merkez == nil ? 1 : 0.35 + 0.65 * t)
+    }
+}
+
+private struct DaireKirpim: Shape {
+    let merkez: CGPoint
+    let yaricap: CGFloat
+    func path(in r: CGRect) -> Path {
+        Path(ellipseIn: CGRect(x: merkez.x - yaricap, y: merkez.y - yaricap, width: 2 * yaricap, height: 2 * yaricap))
+    }
+}
