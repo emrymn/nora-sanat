@@ -5,22 +5,23 @@ import os
 
 /// "Dinle" düğmeleri (Bugün'ün sonu, sanatçı künyesi) için tek ses: adın kaydı varsa o, yoksa telefonun o dildeki sesi.
 /// Site gibi ses oturumu "oynatma" türündedir: sessiz moddayken de duyulur. Aynı sanatçıya ikinci dokunuş durdurur.
-/// Z4 (Emre: "sanatçıların ismini dinle kısmı çalışmıyor"): kayıt açılamaz ya da 4 sn içinde çalmaya başlamazsa düğme
-/// sessiz kalıyordu. Artık telefonun sesiyle okunur (sitede dosya yoksa okunan yol) ve nedeni günlüğe yazılır
-/// (Xcode konsolu, alt sistem "nora.adokuyucu").
+/// Z4 (Emre: "sanatçıların ismini dinle kısmı çalışmıyor"): AVPlayer kaydı açamıyordu (sunucu Range desteklemiyor);
+/// kayıt artık bütün indirilip AVAudioPlayer ile çalınır. Yine de açılamazsa telefonun sesiyle okunur ve nedeni
+/// günlüğe yazılır (Xcode konsolu, alt sistem "nora.adokuyucu").
 @MainActor
 final class AdOkuyucu {
     static let shared = AdOkuyucu()
     private let sentez = AVSpeechSynthesizer()
-    private var oynatici: AVPlayer?
+    private var oynatici: AVAudioPlayer?
+    private var indirme: Task<Void, Never>?
+    /// İndirilen kayıtlar (oturum boyunca; küçük)
+    private static var onbellek: [URL: Data] = [:]
     private var calan: String?
-    private var gozcu: NSKeyValueObservation?
-    private var bekci: Task<Void, Never>?
     private let gunluk = Logger(subsystem: "nora.adokuyucu", category: "dinle")
 
     func oku(id: String, ad: String, kunye k: JSONDeger?) {
         // Aynı ad hâlâ çalıyorsa ikinci dokunuş durdurur; bitmişse yeniden okur
-        let caliyor = calan == id && (sentez.isSpeaking || (oynatici?.rate ?? 0) > 0)
+        let caliyor = calan == id && (sentez.isSpeaking || oynatici?.isPlaying == true || indirme != nil && oynatici == nil)
         durdur()
         if caliyor { return }
         oturumuAc()
@@ -30,30 +31,36 @@ final class AdOkuyucu {
             return
         }
         let url = SiteVerisi.site.appendingPathComponent("gorseller/ses/\(id).\(uzanti)")
-        let oge = AVPlayerItem(url: url)
-        let p = AVPlayer(playerItem: oge)
-        p.automaticallyWaitsToMinimizeStalling = false
-        oynatici = p
         let dil = k?["dil"]?.metin
-        gozcu = oge.observe(\.status) { [weak self] o, _ in
-            guard o.status == .failed else { return }
-            let neden = o.error?.localizedDescription ?? "bilinmiyor"
-            Task { @MainActor in self?.yedege(id: id, ad: ad, dil: dil, neden: "açılamadı: \(neden)") }
-        }
-        p.play()
-        // Kayıt kısa (1–3 sn): 4 sn içinde hiç ilerlemediyse çalmıyor demektir
-        bekci = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(4))
-            guard !Task.isCancelled, let self, self.oynatici === p, p.currentTime().seconds < 0.05 else { return }
-            self.yedege(id: id, ad: ad, dil: dil, neden: "çalmadı (durum \(p.timeControlStatus.rawValue), \(url.lastPathComponent))")
+        // Sitenin sunucusu parça (Range) isteklerine 206 değil bütün dosyayla (200) cevap veriyor; AVPlayer akışta
+        // bunu şart koştuğu için kaydı açamıyor ve sessiz kalıyordu. Site de bu yüzden dosyayı önce bütün indirip
+        // Web Audio ile çalar (js/kunye.js dosyayiCal). Kayıtlar küçük (10–40 KB): bütün indirilir, bellekten çalınır.
+        indirme = Task { [weak self] in
+            do {
+                let veri: Data
+                if let v = Self.onbellek[url] { veri = v } else {
+                    let (v, yanit) = try await URLSession.shared.data(from: url)
+                    guard (yanit as? HTTPURLResponse)?.statusCode == 200, !v.isEmpty else {
+                        throw URLError(.badServerResponse)
+                    }
+                    Self.onbellek[url] = v
+                    veri = v
+                }
+                guard !Task.isCancelled, let self, self.calan == id else { return }
+                let p = try AVAudioPlayer(data: veri)
+                self.oynatici = p
+                if !p.play() { throw URLError(.cannotDecodeContentData) }
+            } catch {
+                guard !Task.isCancelled else { return }
+                self?.yedege(id: id, ad: ad, dil: dil, neden: "\(url.lastPathComponent): \(error.localizedDescription)")
+            }
         }
     }
 
     func durdur() {
-        bekci?.cancel()
-        bekci = nil
-        gozcu = nil
-        oynatici?.pause()
+        indirme?.cancel()
+        indirme = nil
+        oynatici?.stop()
         oynatici = nil
         if sentez.isSpeaking { sentez.stopSpeaking(at: .immediate) }
         calan = nil
@@ -63,9 +70,7 @@ final class AdOkuyucu {
     private func yedege(id: String, ad: String, dil: String?, neden: String) {
         guard calan == id else { return }
         gunluk.error("\(id, privacy: .public): kayıt \(neden, privacy: .public); telefonun sesiyle okunuyor")
-        bekci?.cancel()
-        gozcu = nil
-        oynatici?.pause()
+        oynatici?.stop()
         oynatici = nil
         konus(ad, dil: dil)
     }

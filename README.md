@@ -73,7 +73,7 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
-- [ ] (Z4 ad-dinle) Bir sanatçı sayfasında ve Bugün'ün sonunda adın yanındaki "Dinle": ad duyulmalı. Kayıt açılmazsa artık sessiz kalmaz, telefonun sesiyle okunur. Hâlâ ses yoksa Mac'te Xcode'la çalıştırırken konsolda "nora.adokuyucu" satırını bana gönder.
+- [ ] (Z4 ad-dinle) Bir sanatçı sayfasında ve Bugün'ün sonunda adın yanındaki "Dinle": ad duyulmalı. Kayıt artık önce bütün indirilip çalınıyor (sunucu parça isteklerini desteklemediği için AVPlayer açamıyordu); yine açılmazsa telefonun sesiyle okunur. Caravaggio ile dene. Hâlâ ses yoksa Mac'te Xcode'la çalıştırırken konsolda "nora.adokuyucu" satırını bana gönder.
 - [ ] Ana ekrandaki simgenin altında **Nora Sanat** yazıyor.
 - [ ] Açılınca Tuval geliyor. Üstte saat/pil çubuğu okunuyor, altta sekme çubuğu tam görünüyor (çentik ve alt çizgi üstüne binmiyor).
 - [ ] Sekmeler, kaydırma ve tam ekran görüntüleyici çalışıyor.
