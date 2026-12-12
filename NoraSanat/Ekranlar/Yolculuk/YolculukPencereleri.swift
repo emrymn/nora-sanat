@@ -74,11 +74,27 @@ struct YuzenPencere<Icerik: View>: View {
     enum Stil { case hp2, eski }
     let stil: Stil
     var zemin: URL? = nil
+    /// Bölüm penceresi: çerçeveli açılış (`CerceveAcilisi`, 890 ms; kapak yoksa 180 ms solma)
+    var acilis = false
     let kapat: () -> Void
     @ViewBuilder var icerik: Icerik
     @Environment(TemaDeposu.self) private var tema
     @State private var cekme: CGFloat = 0
     @State private var icerikBoyu: CGFloat = 0
+    @State private var acilisDurumu = PencereAcilisi()
+    @State private var acilisT: Double
+    @State private var solma = false
+    @State private var kapakYeri: CGRect = .zero
+    @State private var panelBoyu: CGSize = .zero
+
+    init(stil: Stil, zemin: URL? = nil, acilis: Bool = false, kapat: @escaping () -> Void, @ViewBuilder icerik: () -> Icerik) {
+        self.stil = stil
+        self.zemin = zemin
+        self.acilis = acilis
+        self.kapat = kapat
+        self.icerik = icerik()
+        _acilisT = State(initialValue: acilis ? 0 : 1)
+    }
 
     var body: some View {
         GeometryReader { g in
@@ -98,11 +114,17 @@ struct YuzenPencere<Icerik: View>: View {
                 .scrollIndicators(.hidden)
                 .defaultScrollAnchor(Self.altta ? .bottom : nil)
                 .frame(height: min(max(1, icerikBoyu), enCok))
+                .coordinateSpace(name: "hp2Pencere")
+                .onPreferenceChange(KapakYeri.self) { kapakYeri = $0 }
+                .background(GeometryReader { p in
+                    Color.clear.onAppear { panelBoyu = p.size }.onChange(of: p.size) { _, b in panelBoyu = b }
+                })
                 .background { arka }
                 .clipShape(RoundedRectangle(cornerRadius: stil == .hp2 ? 30 : 20, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: stil == .hp2 ? 30 : 20, style: .continuous)
                     .strokeBorder(.white.opacity(stil == .hp2 ? 0.14 : 0.09), lineWidth: stil == .hp2 ? 0.5 : 1))
-                .overlay(alignment: .topTrailing) { kapatDugmesi }
+                .overlay(alignment: .topTrailing) { kapatDugmesi.acilistaBelir(.kapat) }
+                .modifier(CerceveAcilisCizimi(t: acilisT, solma: solma, panel: panelBoyu, kapak: kapakYeri))
                 .shadow(color: .black.opacity(stil == .hp2 ? 0.55 : 0.9), radius: stil == .hp2 ? 20 : 30, y: stil == .hp2 ? -6 : 30)
                 .frame(maxWidth: 520)
                 .offset(y: max(0, cekme))
@@ -115,6 +137,22 @@ struct YuzenPencere<Icerik: View>: View {
             .padding(.horizontal, 12).padding(.bottom, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
+        .environment(acilis ? acilisDurumu : nil)
+        .task { if acilis { await acilisiOynat() } }
+    }
+
+    /// Kapak hazırsa (en çok 120 ms beklenir) çerçeveli açılış, değilse kısa solma. Site: görsel yüklenmemişse solma.
+    private func acilisiOynat() async {
+        for _ in 0..<12 {
+            if acilisDurumu.kapakHazir && kapakYeri != .zero && panelBoyu.height > 2 { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let cerceve = acilisDurumu.kapakHazir && kapakYeri != .zero && kapakYeri.minY >= 0 && kapakYeri.maxY <= panelBoyu.height
+        solma = !cerceve
+        acilisDurumu.asama = cerceve ? .cerceve : .solma
+        withAnimation(.linear(duration: cerceve ? CerceveAcilisi.sure : CerceveAcilisi.solmaSuresi)) { acilisT = 1 }
+        try? await Task.sleep(for: .seconds(CerceveAcilisi.sure + 0.1))
+        acilisDurumu.asama = .bitti
     }
 
     /// CI (`-pencereAlta`): pencere en altı görünerek açılır (Z4i'nin hikâye şeridi)
@@ -187,6 +225,8 @@ struct DurakPenceresi: View {
     let kapat: () -> Void
     let basla: (BolumSeviyesi) -> Void
     let adreseGit: (String, Sekme) -> Void
+    /// Çerçeveli açılış (hareket azaltılmışsa yok)
+    var acilis = false
     @State private var hikayeDeposu = HikayeDeposu.shared
 
     private var kayit: SiraliNesne { BolumKurallari.kayit(il, durak.id) }
@@ -222,25 +262,26 @@ struct DurakPenceresi: View {
 
     var body: some View {
         let kapakAdresi = self.kapak
-        YuzenPencere(stil: .hp2, zemin: kapakAdresi, kapat: kapat) {
+        YuzenPencere(stil: .hp2, zemin: kapakAdresi, acilis: acilis, kapat: kapat) {
             VStack(alignment: .leading, spacing: 0) {
                 Capsule().fill(HaritaRenk.yazi(0.35)).frame(width: 36, height: 5).padding(.top, 8)
                     .frame(maxWidth: .infinity)
+                    .acilistaBelir(.tutamak)
                 if !durak.sanatcilar.isEmpty {
-                    UzakGorsel(url: kapakAdresi, icerik: .fill)
-                        .frame(height: 208).frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .shadow(color: .black.opacity(0.5), radius: 23, y: 22)
+                    PencereKapagi(url: kapakAdresi)
                         .padding(.top, 22)
                         .accessibilityHidden(true)
                 }
                 Text("\(YolculukHaritasi.adlar[YolculukHaritasi.bolgeler.firstIndex(of: durak.bolge) ?? 0]) · \(durak.sanatcilar.count) sanatçı")
                     .font(Yazi.sans(13, agirlik: 500)).foregroundStyle(HaritaRenk.yazi(0.62)).padding(.top, 18)
+                    .acilistaBelir(.ust)
                 Text(durak.ad).font(Yazi.serif(28, agirlik: 500)).tracking(-0.28).foregroundStyle(HaritaRenk.yazi)
                     .padding(.top, 4).accessibilityAddTraits(.isHeader)
-                if durak.acik { UcYildiz(n: durak.yildiz, boyut: 17).padding(.top, 8) }
-                baslaKismi
+                    .acilistaBelir(.ad)
+                if durak.acik { UcYildiz(n: durak.yildiz, boyut: 17).padding(.top, 8).acilistaBelir(.yildiz) }
+                baslaKismi.acilistaBelir(.basla)
                 VStack(spacing: 0) { ForEach(gruplar.indices, id: \.self) { tanisSatiri($0) } }.padding(.top, 14)
+                    .acilistaBelir(.liste(0))
                 VStack(spacing: 0) {
                     if durak.acik {
                         ForEach(BolumKurallari.seviyeler, id: \.self) { seviyeSatiri($0) }
@@ -250,7 +291,8 @@ struct DurakPenceresi: View {
                     }
                     akimSatiri
                 }
-                hikayeKismi
+                .acilistaBelir(.liste(1))
+                hikayeKismi.acilistaBelir(.liste(2))
             }
             .padding(.horizontal, 20).padding(.bottom, 18)
         }
@@ -365,6 +407,20 @@ struct DurakPenceresi: View {
         satir(bas: simge(Image(systemName: "building.columns").font(.system(size: 16, weight: .light))),
               ad: Text("Akım sayfası"), son: AnyView(GaleriIkon(simge: .ileri, boyut: 14, kalinlik: 1.8)),
               eylem: { adreseGit("#/akim/" + SiteYazisi.uriBileseni(durak.akim), .galeri) })
+    }
+}
+
+/// Bölüm penceresinin kapağı: yüklendiğini açılışa bildirir (görsel yoksa açılış solmaya döner)
+private struct PencereKapagi: View {
+    let url: URL?
+    @Environment(PencereAcilisi.self) private var acilis: PencereAcilisi?
+
+    var body: some View {
+        UzakGorsel(url: url, icerik: .fill, yuklendi: { acilis?.kapakHazir = true })
+            .frame(height: 208).frame(maxWidth: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .acilisKapagi()
+            .shadow(color: .black.opacity(0.5), radius: 23, y: 22)
     }
 }
 
