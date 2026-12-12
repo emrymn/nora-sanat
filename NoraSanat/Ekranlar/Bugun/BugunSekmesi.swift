@@ -448,7 +448,7 @@ struct BugunSekmesi: View {
               .lineLimit(1).minimumScaleFactor(34.0 / 64)
           }
           // `inset(0 0 100% 0)` → tam, 15 pt aşağıdan
-          .clipShape(AcilanKirpim(alt: adAcik || durgun ? 0 : 1, tasma: 12))
+          .clipShape(AcilanKirpim(alt: adAcik || durgun ? 0 : 1, tasma: 40))
           .offset(y: adAcik || durgun ? 0 : 15)
         }
         if let imza = depo.imza {
