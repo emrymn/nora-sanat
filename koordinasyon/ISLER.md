@@ -211,6 +211,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
 | Z5a | Sanatçı sayfası yeni tasarım 1/3 (Atlas-Sanatci paketi): tam ekran portre, ad · telaffuz · imza, "Hayatı ve eserleri", biyografi özeti ve tam metin, kitap kapaklı hikâye kartı, sayfaya özel ışık | K | — | 1 | sürüyor (Claude, 2026-12-12) |
 | Z5b | Sanatçı sayfası yeni tasarım 2/3: eser seçkisi (yaldızlı çerçeve, kırpmasız, eşzamanlı küçük resimler, arka ışık, "Galeride gez") ve Tümü ekranı (büyük ve ikili sıralar, arama, yıla göre) | K | Z5a | 1 | sürüyor (Claude, 2026-12-12) |
+| Z5c | Sanatçı sayfası yeni tasarım 3/3: galeri odası (duvar, tablonun renklerinden haleler, ışık 1,25 sn, eser geçişleri) ve tam ekran (630/480 ms, "Ayrıntılı incele") | K | Z5b | 1 | sürüyor (Claude, 2026-12-12) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1487,6 +1488,14 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Sayfada:** eski "Eserleri · n" şeridinin yerine seçki; eseri olmayan sanatçıda bölüm hiç çıkmaz (madde 7, boş bölüm yok). `EserSeridi` artık kullanılmıyor (Z5c'de silinecek).
 - **Kalan (Z5c):** galeri odası (ışık 1,25 sn, renk haleleri, çerçeveden tam ekrana 630/480 ms, "Ayrıntılı incele"); şimdilik "Galeride gez" ve çerçeve mevcut görüntüleyiciyi açar.
 - **Görülmedi:** simülatör görüntüsü `ekran` etiketiyle; telefonda deneme listesi Z5b-1…3.
+### Z5c · Sanatçı sayfası: galeri odası ve tam ekran (Claude)
+**Devir notu:** Claude, 2026-12-12 · dal `claude/Z5c-galeri-odasi` (Z5b'nin üstünde). Kaynak: Claude-Atlas-Sanatci.txt madde 6 (`.oda`, `.vgduvar`, `hale(j)`, `.cer`, `gez(j)`, `degis()`, `buyut()`, `.vgyakin`), Atlas-Hale.mp4, Referans s. 5.
+- **Yeni `Galeri/GaleriOdasi.swift`:** `GaleriOdasi` sayfanın üstünde açılır (altındaki kaydırma yeri korunur, sekme çubuğu kalır). Duvar Gece #293831, Gündüz #e7d5b7 (ince dikey çizgiler, tepe ışığı, Gündüz parıltısı); ışık düğmesi sayfanın ışığını 1,25 sn'de (.42,0,.25,1) değiştirir, simge 610 ms'de döner. Gündüz'de duvara tablonun renklerinden dört hale düşer (0,72 sn'de değişir). `AltinCerceve` kalın pervaz; tablo kırpılmaz, filtre yok. Açılışta dokunulan çerçeveden %42 ölçekle 690 ms'de yerine gelir; künye 230 ms, alt sıra 240 ms sonra belirir. Önceki/sonraki, küçük resimler ya da askıda 45 pt kaydırma: eski çerçeve 535 ms'de −110% ve 13° ile çıkar, yenisi 45 ms sonra 650 ms'de girer.
+- **`TamEkranEser`:** çerçeveden 630 ms'de (.32,0,.16,1) büyür, kapanışta 480 ms'de aynı yere döner; zemin 510/440 ms, yazı ve kapat düğmesi 310 ms sonra 335 ms (dönüşte 175 ms). "Ayrıntılı incele" mevcut görüntüleyiciyi açar. Odadaki çerçeve ve Tümü'ndeki eserler bunu kullanır.
+- **Bağlantılar:** seçkide çerçeve → oda o eserden (uçarak), "Galeride gez" → oda seçili eserden.
+- **Çekirdek:** `TabloRenkleri.hale` (en ağır üç ton dilimi, canlı aralığa getirilir; testli). Uygulamada `TabloRengi.hale` (adres başına bir kez; piksel çıkarımı `cift` ile ortak).
+- **Silindi:** kullanılmayan `SanatciKunyesi.swift` ve `EserSeridi` (`SanatciUst` konu sayfalarında kullanıldığı için duruyor).
+- **Görülmedi:** simülatör görüntüsü odayı açmaz (dokunma gerekir); telefonda deneme listesi Z5c-1…3.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması
