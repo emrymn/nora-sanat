@@ -209,6 +209,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4q | Yeni kurulum boş ilerlemeyle başlar: gizli siteden ilerleme taşıma kalktı, site betiklerine 15 sn sınır (simülatörde sekmeler sonsuza kadar "hazırlanıyor…" diyordu) | K | — | 1 | PR açık (#99, 2026-12-11) |
 | Z4r | Uygulama siteyi kendi alan adından (`atlas.noracloud.ai`) okur: `sanat-atlasi.pages.dev` Türkiye'de kapalı | K | Z4q | 1 | PR açık (#100, 2026-12-11) |
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
+| Z5a | Sanatçı sayfası yeni tasarım 1/3 (Atlas-Sanatci paketi): tam ekran portre, ad · telaffuz · imza, "Hayatı ve eserleri", biyografi özeti ve tam metin, kitap kapaklı hikâye kartı, sayfaya özel ışık | K | — | 1 | sürüyor (Claude, 2026-12-12) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1469,6 +1470,14 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **ek 03 · İlk kullanım:** açık sanatçı yoksa Çalış'ta "Kursta nerede kaldın?" menüsü (`BenPanosu.topluIsleme` onayı, `PekistirmeModeli.konulariIsle`); "Önce eserlere göz at" dönemlere gider.
 - **06 · Çevrimdışı paketler:** `CevrimdisiPaket` (tüm arşiv / dönem / koleksiyon, çekirdek, `CevrimdisiPaketTests`). Liste paketlerin birleşimi; paket silinince `CevrimdisiDepo.yalnizBunlariTut` kalan birleşimin dışındakileri siler (ortaklar kalır). Kayıt yoksa eski kurulum `[.hepsi]` sayılır, telefondaki eski indirme silinmez. Ek alan `ekBayt`, boş yer `volumeAvailableCapacityForImportantUsage`, Wi-Fi istek başına `allowsCellularAccess`. İndirme sürerken paket silinmez (önce Durdur). Kâhin (`cevrimdisi.mjs`) tüm arşiv listesini denetlemeye devam eder.
 - **Görülmedi:** dördü de simülatörde/telefonda; CI'da görüntü adımı yok.
+### Z5a · Sanatçı sayfası: portre, biyografi, hikâye (Claude)
+**Devir notu:** Claude, 2026-12-12 · dal `claude/Z5a-sanatci-profili`. Kaynak: Emre'nin yüklediği `Atlas-Sanatci-Paket.zip` (Claude-Atlas-Sanatci.txt madde 1–4 ve 6, Atlas-Sanatci-Referans.pdf s. 1–2, Atlas-Akis.mp4, Atlas-Oyku.mp4, web prototipi Atlas-Oyku.js). Sitede yok; uygulamaya özel.
+- **Yeni `Galeri/SanatciProfili.swift`:** `SanatciKapagi` (tam ekran portre 1,6 sn'de aydınlanır; ad 350 ms, yıllar 500 ms, imza 620 ms, düğme 800 ms gecikmeyle belirir; adın yanında 44 pt altın hoparlör, IPA yalnız ses çalarken), `SanatciBiyografisi` (akım etiketi → salon, iki satırlık altın baş harf `BasHarfliMetin`, "Biyografiyi oku" → `BiyografiSayfasi` tam metin ve kaynak), `HikayeKitapKarti` (kitap kapağı, başlık, Oku/Dinle süreleri; ses yoksa Dinle, hikâye yoksa kart yok), `SanatciIsigi` (yalnız bu sayfada Gece/Gündüz, 1,25 sn; genel tema ayarı değişmez).
+- **`SanatciSayfasi`:** `SanatciAkisi` tek akış: kapak → biyografi (`id("biyografi")`) → hikâye → Temalarda → eserler ve eski bölümler (notlar, Nasıl tanırım, yakın okuma, dönem, karşılaştır, önemli eserler). "Hayatı ve eserleri": 85 ms sonra 1,13 sn'de biyografiye kayar; hareket azaltılmışsa hemen. Ders bilgisi (yıllar · Kursta Konu, seviye satırı) biyografinin altında. Eski `SanatciKunyesi` kullanılmıyor (Z5c'de silinecek).
+- **Çekirdek:** `Biyografi` (`biyografiler.json`; özet ilk paragrafın baş cümleleri, 220–380 karakter; testli `BiyografiTests`). `GaleriKatalogu.ekDosyalar`: biyografi dosyası gelmezse Galeri yine açılır.
+- **Daha önce yapılmış, tekrarlanmadı:** okuyucunun kitap açılışı (HikayeOkuma `KapakAcilisi`, -51°, 750 ms; Animasyonlar 2).
+- **Kalan (Z5b, Z5c):** eser seçkisi (yaldızlı çerçeve, küçük resimler, renk haleleri, "Galeride gez"), Tümü ekranı (büyük ve ikili sıralar, arama, yıla göre), galeri odası (ışık 1,25 sn, haleler, tam ekran 630/480 ms, "Ayrıntılı incele").
+- **Görülmedi:** simülatör görüntüsü `ekran` etiketiyle; telefonda deneme listesi Z5a-1…4.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması

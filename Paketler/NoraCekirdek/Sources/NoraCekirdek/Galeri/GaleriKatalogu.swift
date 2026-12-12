@@ -12,6 +12,8 @@ public struct GaleriKatalogu: Sendable {
     public static let turler = ["eski_ahit", "yeni_ahit", "aziz", "mitoloji", "tarih_edebiyat", "diger"]
     public static let turAdlari = ["Eski Ahit", "Yeni Ahit", "Azizler", "Mitoloji", "Tarih ve edebiyat", "Diğer"]
     public static let dosyalar = ["ikonografi.json", "basyapitlar.json", "akim_bilgi.json", "akim_ozellikleri.json", "imzalar.json", "kunye.json", "tanima_notlari.json", "tanima_kirpimlari.json"]
+    /// Z5a: gelmezse Galeri yine açılır (biyografi bölümü gizlenir)
+    public static let ekDosyalar = ["biyografiler.json"]
     public let katalog: SiteKatalogu
     public let eserler: [String: [Eser]]
     public let konular: [GaleriKonusu]
@@ -21,6 +23,8 @@ public struct GaleriKatalogu: Sendable {
     public let kunye: JSONDeger?
     public let imzalar: JSONDeger?
     public let tanimaNotlari: [String: String]
+    /// Z5a: sanatçı biyografileri (`biyografiler.json`); dosya yoksa boş
+    public let biyografiler: [String: Biyografi]
     public let bilgi: [String: [String: String]]
     public let ozellikler: [String: [String]]
 
@@ -33,6 +37,7 @@ public struct GaleriKatalogu: Sendable {
         self.kunye = ham["kunye.json"]?["kunye"]
         self.imzalar = ham["imzalar.json"]?["imzalar"]
         self.tanimaNotlari = GoruntuleyiciKurallari.notlariAl(ham["tanima_notlari.json"])
+        self.biyografiler = Biyografi.oku(ham["biyografiler.json"])
         func dolu(_ j: JSONDeger?) -> String? {
             guard let s = j?.metin, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
             return s

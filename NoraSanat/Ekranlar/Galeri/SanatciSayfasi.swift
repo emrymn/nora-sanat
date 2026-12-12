@@ -16,28 +16,82 @@ struct SanatciSayfasi: View {
     /// Tanıma kırpımları (GaleriSekmesi.kirpim): kırpım ve eser listesi → görünüm
     let kirpim: (TanimaKirpimi, [Eser]) -> AnyView
     @Environment(TemaDeposu.self) private var tema
+    @Environment(\.accessibilityReduceMotion) private var sistemHareketi
+    /// Z5a: sayfaya özel ışık (nil: uygulamanın teması)
+    @State private var isik: TemaAdi?
+
+    var body: some View {
+        SanatciAkisi(s: s, galeri: galeri, il: il, eylem: eylem, kirpim: kirpim) {
+            let simdiki = isik ?? tema.ayar.tema
+            let yeni: TemaAdi = simdiki == .gece ? .gunduz : .gece
+            Titresim.secim()
+            if HareketAzaltildi.mi(sistemHareketi, tema) { isik = yeni } else {
+                withAnimation(.easeInOut(duration: SanatciIsigi.sure)) { isik = yeni }
+            }
+        }
+        .modifier(SanatciIsigi(isik: isik))
+    }
+}
+
+/// Sayfanın akışı (Z5a): tam ekran portre → biyografi → hikâye → eserler → notlar ve öbür bölümler. Üst sekme yok.
+private struct SanatciAkisi: View {
+    let s: Sanatci
+    let galeri: GaleriKatalogu
+    let il: Ilerleme
+    let eylem: GaleriEylemleri
+    let kirpim: (TanimaKirpimi, [Eser]) -> AnyView
+    let isikDegistir: () -> Void
+    @Environment(TemaDeposu.self) private var tema
+    @Environment(\.accessibilityReduceMotion) private var sistemHareketi
     @State private var karsilastirAcik = false
     @State private var hikayeDeposu = HikayeDeposu.shared
 
     private var resim: GaleriResim { GaleriResim(galeri: galeri, il: il) }
 
+    /// "1853–1890 · Kursta Konu 36" ve seviye satırı (eski künyeden; ders bilgisi korunur)
+    private var dersSatirlari: [String] {
+        let k = galeri.katalog
+        let acik = s.konu.map(il.islenenKume.contains) == true || il.acikSanatcilar(k.sanatcilar).contains { $0.id == s.id }
+        let ilk = "\(s.yillar) · " + (s.kaynak == "ek" ? "Kurs dışı" : "Kursta Konu \(s.konu ?? 0)")
+        let ikinci = acik ? "\(s.akim) dönemi: \(Seviye.durum(Seviye.kayit(il.seviyeler, s.akim)))"
+                          : "Bu sanatçı Konu \(s.konu ?? 0) işlenince pekiştirmeye girer."
+        return [ilk, ikinci]
+    }
+
+    /// Madde 2: dokununca 85 ms sonra 1,13 sn'de biyografinin başına; elle kaydırma animasyonu keser (SwiftUI kaydırma
+    /// animasyonu parmak değince durur)
+    private func hayataIn(_ p: ScrollViewProxy) {
+        Titresim.secim()
+        if HareketAzaltildi.mi(sistemHareketi, tema) { p.scrollTo("biyografi", anchor: .top); return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(85))
+            withAnimation(.timingCurve(0.23, 0.7, 0.22, 1, duration: 1.13)) { p.scrollTo("biyografi", anchor: .top) }
+        }
+    }
+
     var body: some View {
         let r = tema.renkler
         let eserler = galeri.eserler[s.id] ?? []
         let k = galeri.katalog
+        let enBilinen = Temsil.bilinirlikSirasi(eserler).first { !$0.gorseller.isEmpty }
+        GeometryReader { geo in
+        ScrollViewReader { kaydir in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SanatciUst(etiket: s.akim, geri: eylem.geri) { eylem.git(.akim(s.akim)) }
-                // Animasyonlar (Atlas-Galeri 2): ad bloğu soldan açılır (590 ms), kartlar 86 ms arayla yükselir
-                SanatciKunyesi(s: s, g: galeri, il: il)
-                    .birKezAcil(AcilanKirpim(sag: 0.99, tasma: 24), opaklik: 0.3, sure: 0.59)
-                // Z4i: hikâyesi ve geçtiği dizi bölümleri (Hikâyeler'e geçiş)
-                if hikayeDeposu.hikaye(s.id) != nil || !hikayeDeposu.sanatcininBolumleri(s.id).isEmpty {
-                    VStack(alignment: .leading, spacing: 18) {
-                        SanatciHikayeKarti(sanatci: s.id, renk: .tema(r)).birKezBelir(0.195, dy: 19, sure: 0.44)
-                        SanatciDiziBolumleri(sanatci: s.id, renk: .tema(r)).birKezBelir(0.281, dy: 19, sure: 0.44)
-                    }
-                    .padding(.top, 22)
+                SanatciKapagi(s: s, galeri: galeri, yukseklik: geo.size.height + geo.safeAreaInsets.top,
+                              ustBosluk: geo.safeAreaInsets.top,
+                              yedekGorsel: enBilinen.flatMap { resim.url($0, 1280) },
+                              geri: eylem.geri, isikDegistir: isikDegistir, hayati: { hayataIn(kaydir) })
+                    .padding(.horizontal, -BenOlcu.yan)
+                SanatciBiyografisi(s: s, biyografi: galeri.biyografiler[s.id], dersSatirlari: dersSatirlari) {
+                    eylem.git(.akim(s.akim))
+                }
+                .padding(.top, 18)
+                .id("biyografi")
+                // Madde 3–4: biyografiden hemen sonra hikâye; geçtiği tema bölümleri ("Temalarda") altında
+                HikayeKitapKarti(sanatci: s.id).padding(.top, 22)
+                if !hikayeDeposu.sanatcininBolumleri(s.id).isEmpty {
+                    SanatciDiziBolumleri(sanatci: s.id, renk: .tema(r)).padding(.top, 22)
                 }
                 if eserler.isEmpty {
                     Text("Bu sanatçı için doğrulanmış görsel bulunamadı.").font(Yazi.sans(13, stil: .footnote))
@@ -130,14 +184,14 @@ struct SanatciSayfasi: View {
                 }
             }
             .padding(.horizontal, BenOlcu.yan)
-            .padding(.top, 12)
             .padding(.bottom, 32)
         }
         .scrollIndicators(.hidden)
+        .ignoresSafeArea(edges: .top)
+        }
+        }
         .task { await hikayeDeposu.yukle() }
-        .background(SayfaZemini(donem: nil, ustHale: true,
-                                tablo: Temsil.bilinirlikSirasi(galeri.eserler[s.id] ?? []).first { !$0.gorseller.isEmpty }
-                                    .flatMap { resim.url($0, 400) }))
+        .background(SayfaZemini(donem: nil, ustHale: true, tablo: enBilinen.flatMap { resim.url($0, 400) }))
     }
 
     /// `karsilastirSecici(s)`: "Karşılaştır" düğmesi (`details`); açılınca aynı / komşu akımdan en çok 8 sanatçı
