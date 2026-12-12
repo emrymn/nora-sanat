@@ -14,6 +14,8 @@ final class AdOkuyucu {
     private let sentez = AVSpeechSynthesizer()
     private var oynatici: AVAudioPlayer?
     private var indirme: Task<Void, Never>?
+    /// Kayıt iniyor (ikinci dokunuş bunu da durdurur)
+    private var indiriliyor = false
     /// İndirilen kayıtlar (oturum boyunca; küçük)
     private static var onbellek: [URL: Data] = [:]
     private var calan: String?
@@ -21,7 +23,7 @@ final class AdOkuyucu {
 
     func oku(id: String, ad: String, kunye k: JSONDeger?) {
         // Aynı ad hâlâ çalıyorsa ikinci dokunuş durdurur; bitmişse yeniden okur
-        let caliyor = calan == id && (sentez.isSpeaking || oynatici?.isPlaying == true || indirme != nil && oynatici == nil)
+        let caliyor = calan == id && (sentez.isSpeaking || oynatici?.isPlaying == true || indiriliyor)
         durdur()
         if caliyor { return }
         oturumuAc()
@@ -35,7 +37,9 @@ final class AdOkuyucu {
         // Sitenin sunucusu parça (Range) isteklerine 206 değil bütün dosyayla (200) cevap veriyor; AVPlayer akışta
         // bunu şart koştuğu için kaydı açamıyor ve sessiz kalıyordu. Site de bu yüzden dosyayı önce bütün indirip
         // Web Audio ile çalar (js/kunye.js dosyayiCal). Kayıtlar küçük (10–40 KB): bütün indirilir, bellekten çalınır.
+        indiriliyor = true
         indirme = Task { [weak self] in
+            defer { if self?.calan == id { self?.indiriliyor = false } }
             do {
                 let veri: Data
                 if let v = Self.onbellek[url] { veri = v } else {
@@ -60,6 +64,7 @@ final class AdOkuyucu {
     func durdur() {
         indirme?.cancel()
         indirme = nil
+        indiriliyor = false
         oynatici?.stop()
         oynatici = nil
         if sentez.isSpeaking { sentez.stopSpeaking(at: .immediate) }
