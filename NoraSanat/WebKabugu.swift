@@ -14,6 +14,9 @@ import WebKit
 /// - Sitenin adresi (`Gecis.adresBetigi`) kabuğa bildirilir (T3). Renkler Z2c-2'den beri `TemaHesabi`'nda.
 /// Uygulamada tek örneği vardır; `KokGorunum` onu hep yüklü tutar.
 struct WebKabugu: UIViewRepresentable {
+    /// Z4r: veri `SiteVerisi.site`'tan (kendi alan adı) gelir; gizli site bilerek eski adreste kaldı. Sitenin
+    /// kaydettikleri (localStorage: eski ilerleme, elle odaklar) adrese bağlıdır; adres değişirse yeni adreste boş
+    /// bir site açılır ve telefondaki eski kayıt okunamaz. Site yalnız elle odaklar alınmamış eski kurulumda açılır.
     static let adres = URL(string: "https://sanat-atlasi.pages.dev/")!
 
     /// Z2c-3b: site artık yalnız gerektiğinde kurulur. Bütün ekranlar, ilerleme, renkler ve sayaçlar Swift'te; site

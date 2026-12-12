@@ -190,6 +190,7 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
   - Hayatı'na in: resim bulanıklaşıp koyulaşıyor, üstte tarih ve Ben'in arkasında koyu şerit. Sonda pirinç künye, "Resmi gezdin.", desteli tur kartı, iki karo, Dinle, Başa dön halkası.
   - Telefonu eğ: resim hafifçe kayıyor (Ayarlar'da hareket açıkken, düğmeye basmadan).
 - [ ] (Z4q) Simülatörde yeni kurulum: Xcode'da simülatörü seç, önce simülatördeki Nora Sanat'ı sil, sonra ▶. Sekmeler ilerlemesiz (boş) açılıyor, hiçbiri sonsuza kadar "hazırlanıyor…" demiyor. İnternet sorunu varsa hata ve "Yeniden dene" çıkıyor; Bugün'de hatanın altında neyin neden inmediği yazıyor, "Yeniden dene"ye basınca hata kalkıp gösterge dönüyor. Telefondaki uygulamayı silme: ilerlemen onunla gider.
+- [ ] (Z4r) Önce Cloudflare'de `atlas.noracloud.ai` bağlanmış olmalı; telefonun Safari'sinde https://atlas.noracloud.ai/data/sanatcilar.json yazılarla açılmalı. Sonra simülatörde Nora Sanat'ı sil, ▶: Bugün günün tablosunu gösteriyor, hata yok.
 
 ## Geliştirme
 

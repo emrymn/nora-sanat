@@ -36,6 +36,10 @@ final class SiteVerisiTests: XCTestCase {
         let uzaklar: [UzakC]
     }
 
+    /// Z4r: kâhin cevapları site `sanat-atlasi.pages.dev`'deyken alındı; görsel adresleri o köke göre. Uygulama artık
+    /// siteyi kendi alan adından okur (`SiteVerisi.site`); adres kuralları aynı, yalnız kök farklı.
+    static let kahinKoku = URL(string: "https://sanat-atlasi.pages.dev/")!
+
     static func dosya(_ ad: String) throws -> Data {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "Ornekler/site_verisi/\(ad)", withExtension: nil))
         return try Data(contentsOf: url)
@@ -45,7 +49,7 @@ final class SiteVerisiTests: XCTestCase {
         guard let c = try? JSONDecoder().decode(Cevaplar.self, from: dosya("cevaplar.json")) else { return nil }
         var d: [String: Data] = [:]
         for f in SiteVerisi.katalogDosyalari { d[f] = try? dosya(f) }
-        guard let k = try? SiteKatalogu(dosyalar: d) else { return nil }
+        guard let k = try? SiteKatalogu(dosyalar: d, kok: kahinKoku) else { return nil }
         return (c, k)
     }()
 

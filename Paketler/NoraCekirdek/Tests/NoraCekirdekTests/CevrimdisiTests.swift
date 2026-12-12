@@ -60,7 +60,7 @@ final class CevrimdisiTests: XCTestCase {
               let c = try? JSONDecoder().decode(Cevaplar.self, from: Data(contentsOf: url)) else { return nil }
         var d: [String: Data] = [:]
         for f in SiteVerisi.katalogDosyalari { d[f] = try? SiteVerisiTests.dosya(f) }
-        guard let k = try? SiteKatalogu(dosyalar: d) else { return nil }
+        guard let k = try? SiteKatalogu(dosyalar: d, kok: SiteVerisiTests.kahinKoku) else { return nil }
         return (c, CevrimdisiListe(katalog: k))
     }()
 

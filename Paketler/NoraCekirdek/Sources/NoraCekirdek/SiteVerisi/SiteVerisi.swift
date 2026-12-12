@@ -8,7 +8,11 @@ import FoundationNetworking
 /// Dosya `omur`'dan eskiyse yeniden indirilir; indirilemezse (internet yok) son inen kullanılır.
 /// Widget da aynı katmanı kendi klasörüyle kullanır (App Group yok, veri paylaşılmaz).
 public actor SiteVerisi {
-    public static let site = URL(string: "https://sanat-atlasi.pages.dev/")!
+    /// Z4r: site Cloudflare Pages'te aynı; uygulama onu Emre'nin alan adından okur. `sanat-atlasi.pages.dev`
+    /// Türkiye'de 25 Kasım 2025'ten beri erişime kapalı (Emre'nin Mac'inde ve telefonunda, Wi-Fi'de de mobil veride de
+    /// açılmadı); telefon bunu eski kopyalarla saklıyordu, yeni kurulumda Bugün "yüklenemedi" diyordu.
+    /// Görsellerin sitedeki adresleri ve widget da buradan türer. Gizli site (`WebKabugu.adres`) bilerek eski adreste.
+    public static let site = URL(string: "https://atlas.noracloud.ai/")!
 
     /// `SiteKatalogu`'nun kurulduğu dosyalar (js/app.js basla() sırasıyla; ilk üçü zorunlu)
     public static let katalogDosyalari = [

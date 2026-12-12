@@ -73,7 +73,7 @@ final class GununTablosuTests: XCTestCase {
     func testKaynakYoksaSitedenKucukKopya() throws {
         let t = try GununTablosuCozucu.coz(tarih: "2026-11-20", yuruyus: ornek("yuruyus.json"),
                                            sanatcilar: ornek("sanatcilar.json"), adlar: nil, kaynak: nil)
-        XCTAssertEqual(t.gorsel?.absoluteString.hasPrefix("https://sanat-atlasi.pages.dev/gorseller/k/"), true)
+        XCTAssertEqual(t.gorsel?.absoluteString.hasPrefix(SiteVerisi.site.absoluteString + "gorseller/k/"), true)
         XCTAssertFalse(t.eser.isEmpty)
     }
 
