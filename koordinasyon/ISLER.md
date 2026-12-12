@@ -210,6 +210,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z4r | Uygulama siteyi kendi alan adından (`atlas.noracloud.ai`) okur: `sanat-atlasi.pages.dev` Türkiye'de kapalı | K | Z4q | 1 | PR açık (#100, 2026-12-11) |
 | Z4d | Xcode Run telefona Release derlesin, hata ayıklayıcı bağlanmasın (Akımlar kasması bundanmış) | K | — | 1 | bitti (#79) |
 | Z5a | Sanatçı sayfası yeni tasarım 1/3 (Atlas-Sanatci paketi): tam ekran portre, ad · telaffuz · imza, "Hayatı ve eserleri", biyografi özeti ve tam metin, kitap kapaklı hikâye kartı, sayfaya özel ışık | K | — | 1 | sürüyor (Claude, 2026-12-12) |
+| Z5b | Sanatçı sayfası yeni tasarım 2/3: eser seçkisi (yaldızlı çerçeve, kırpmasız, eşzamanlı küçük resimler, arka ışık, "Galeride gez") ve Tümü ekranı (büyük ve ikili sıralar, arama, yıla göre) | K | Z5a | 1 | sürüyor (Claude, 2026-12-12) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1478,6 +1479,14 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Daha önce yapılmış, tekrarlanmadı:** okuyucunun kitap açılışı (HikayeOkuma `KapakAcilisi`, -51°, 750 ms; Animasyonlar 2).
 - **Kalan (Z5b, Z5c):** eser seçkisi (yaldızlı çerçeve, küçük resimler, renk haleleri, "Galeride gez"), Tümü ekranı (büyük ve ikili sıralar, arama, yıla göre), galeri odası (ışık 1,25 sn, haleler, tam ekran 630/480 ms, "Ayrıntılı incele").
 - **Görülmedi:** simülatör görüntüsü `ekran` etiketiyle; telefonda deneme listesi Z5a-1…4.
+### Z5b · Sanatçı sayfası: eser seçkisi ve Tümü (Claude)
+**Devir notu:** Claude, 2026-12-12 · dal `claude/Z5b-eser-seckisi` (Z5a'nın üstünde). Kaynak: Claude-Atlas-Sanatci.txt madde 5 (`.vgakis`, `.vgamb`, `.vgasma`, `.vgiz`, `.vgarsiv`, `diz()`), Atlas-Sanatci-Referans.pdf s. 3–4.
+- **Yeni `Galeri/EserSeckisi.swift`:** `EserSeckisi` en bilinen beş eser yatay sayfalarda (`.paging`); askı clamp(242, %37, 340) pt, tablo en çok %83 × clamp(214, %33, 308), kırpmasız, `YaldizCercevesi` (altı halka + gölge, yerleşimde yer kaplamaz). Kaydırırken askı −11° × uzaklık döner (hareket azaltılmışsa dönmez). "01 / 05" sayaç, ad (Bodoni 24–34), "tarih · müze" (müze yoksa yalnız tarih). Küçük resimler 46 × 55, kaydırmayla eşzamanlı; dokununca o esere kayar. Arkada seçili eserin bulanık ışığı 0,65 sn'de değişir (eserin piksellerine filtre yok). Çerçeveye dokununca görüntüleyici o eserden; "Galeride gez" seçili eserden başlar.
+- **`TumEserler` yeniden:** yapışkan üst çubuk (geri · SANATÇI · ara), "Eserler" Bodoni 41, "n eser"/"Eser bulunamadı", "Yıla göre sırala"/"Önerilen sıraya dön"; her beşinci eser yaldızlı çerçevede tam genişlik (en çok ekranın %52'si), aradakiler ikişer; ilk altı kart 55 ms arayla 480 ms'de belirir. Görüntüleyici süzülmüş/sıralanmış listeyle açılır. Eski iki sütunlu duvar (`IkiSutunDuvar`) konu sayfalarında duruyor.
+- **Çekirdek:** `SeckiKurallari` (seçki, sayaç, alt satır, Türkçe küçük harfle arama, yıla göre kararlı sıra, büyük/ikili sıralar; testli `SeckiKurallariTests`).
+- **Sayfada:** eski "Eserleri · n" şeridinin yerine seçki; eseri olmayan sanatçıda bölüm hiç çıkmaz (madde 7, boş bölüm yok). `EserSeridi` artık kullanılmıyor (Z5c'de silinecek).
+- **Kalan (Z5c):** galeri odası (ışık 1,25 sn, renk haleleri, çerçeveden tam ekrana 630/480 ms, "Ayrıntılı incele"); şimdilik "Galeride gez" ve çerçeve mevcut görüntüleyiciyi açar.
+- **Görülmedi:** simülatör görüntüsü `ekran` etiketiyle; telefonda deneme listesi Z5b-1…3.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması
