@@ -73,6 +73,8 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
+- [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
+- [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.
 - [ ] (A1) Çalış'ta yarım kalan turun ×'i "Turu sil?" sorar; Vazgeç turu korur. Ben › Kurs konuları › "1–N arası hepsi işlendi" önce yalnız işlenmemiş konuları sayar. Ayarlar › Yedek › "Dosyalar'a kaydet": kaydedince "Son yedek: bugün"; vazgeçince ya da panoya kopyalayınca tarih değişmez.
 - [ ] (A2) Ben panosunda Tekrar ve Yeni, Çalış'taki "… tekrar · … yeni" ile aynı; Kalıcı'ya dokununca açıklama. "Kursta bu konuyu bitirdim" önce gelecek sanatçıları gösterir (Ben ve Yolculuk › kurs penceresi). Geliştirici modu açıkken Ben ve Çalış'ta "DENEME", Ayarlar'ın üstünde "Modu kapat".
 - [ ] (B1) Koleksiyon her yerde yer imi: Galeri sağ üst, büyük görüntüleyici sol üst, Yakın okuma sağ üst. Sanatçı sayfasında "Adı dinle" ve hikâye kartında "Hikâyeyi dinle · N dk"; Bugün'ün sonunda "Adı dinle".
