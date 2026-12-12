@@ -108,10 +108,10 @@ struct GaleriSekmesi: View {
             do {
                 hata = nil
                 async let kayit = IlerlemeKoprusu.shared.oku()
-                async let ek = Self.depo.veriler(GaleriKatalogu.dosyalar)
+                async let ek = Self.depo.veriler(GaleriKatalogu.dosyalar + GaleriKatalogu.ekDosyalar)
                 let k = try await Self.depo.katalog()
                 let dosyalar = await ek
-                guard dosyalar.count == GaleriKatalogu.dosyalar.count else { throw SiteVerisi.Hata.yok("Galeri") }
+                guard GaleriKatalogu.dosyalar.allSatisfy({ dosyalar[$0] != nil }) else { throw SiteVerisi.Hata.yok("Galeri") }
                 let il = try await kayit
                 let (g, d) = try await Task.detached {
                     let g = try GaleriKatalogu(katalog: k, dosyalar: dosyalar)
