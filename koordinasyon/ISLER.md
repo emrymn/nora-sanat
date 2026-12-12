@@ -1424,6 +1424,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
   - Tanış sırası: Emre 2026-12-12'de uygulamadakini seçti (büyük eser üstte, ad altında); siteye çevrilmez. Metnin alttaki karta girmesi Z4s'de (PR #108).
   - Grup 3 (çevrimdışı paketler, karşılaştırma, yıl girişi …) sonraya.
 
+### S · Soru ekranı: Çalış'ta yeni tasarım, uzun adlar, grup sonu hatırası (Claude)
+**Devir notu:** Claude, 2026-12-12 · dal `claude/soru-sayfasi`. Kaynak: Nora-Inceleme (12 Aralık) öneri 12 ve ek bulgu 04; Emre: "çalış kısmı da eski".
+- **Çalış:** `PekistirmeEkrani` ters olmayan kartta `BolumSoruKarti`'nı kullanır (Z3y'nin Geniş Tuval + El Yelpazesi). Ters kart `KartGorunumu`'nda kalır. CI adımları (`-pekistirAdim`) modelle yürüdüğü için değişmedi.
+- **Uzun adlar:** `BolumSoruKarti.izgara`: `dynamicTypeSize >= .xLarge` ya da `SoruYelpazesi.olcu(...).satir > 2` ise şıklar 2×2 ızgarada (aynı `MuzeKarti`, eğiksiz, 15 pt, en çok 3 satır). Cevap kartında ad o düzende 3 satıra iner.
+- **Grup sonu:** `GrupHatirasi.sec` (çekirdek, `GrupHatirasiTests`): en çok yanlış yapılan sanatçının ilk yanlış eseri; hatasız turda son eser. `bakis`: "Nasıl tanırım?" ipucunun ilk cümlesi. `GrupOzeti`'nde düğmelerin altında kart; × ile kapanır, "Büyüt" tam ekran. Puan, sergi, kilit değişmez.
+- **Görülmedi:** ızgara büyük yazıda, hatıra kartı; CI'da görüntü adımı yok.
+
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması

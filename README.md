@@ -73,6 +73,9 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
+- [ ] (S1) Çalış › Pekiştir'de bir tur başlat: soru ekranı Yolculuk'taki gibi (geniş eser, altta yelpaze kartlar, "Bilmiyorum"); cevapla, yaprak ve "Sonraki" eskisi gibi çalışır. Ters soru ("Bu sanatçının hangisi?") eski düzende kalır.
+- [ ] (S2) iPhone'da yazı boyunu büyüt (Ayarlar › Ekran › Metin Boyutu, ortanın iki adım üstü): soru şıkları iki sütunlu ızgaraya geçer, "Piero della Francesca" gibi adlar kısalmaz; cevaptan sonra adlar üç satıra kadar iner.
+- [ ] (S3) Yolculuk'ta bir grubun tanışmasını bitir: 8/8 ekranında düğmeler yerinde, altında "Gruptan bir eser" kartı (yanlış yaptıysan en çok karıştırdığın sanatçının eseri), bakış cümlesi ve "Büyüt"; × ile kapanır, puan değişmez.
 - [ ] (Animasyon 1) Yolculuk'ta bir durağa dokun: eser ince yaldız çerçevede hafif eğik belirir, yukarı yerleşirken pencere açılır; ad, yıldızlar, başla düğmesi ve satırlar sırayla gelir. Durağın altındaki etiket söner. Pencereyi aşağı çekerek ve ✕ ile kapat: eskisi gibi. İnternetsizken kapak yoksa pencere yalnız solarak açılır.
 - [ ] (Animasyon 2) Haritada yakındaki bir durağa dokun: yolcu yürürken hafifçe salınır, harita büyümez, iz kalmaz. Haritada güneşli yerlerde, suda ve Orta Çağ göğündeki yıldızlarda yavaş ışık (gece güneş ışığı yok). Sağ üstteki dönem adına dokun, başka dönem seç: harita kayar, ortada dönemin adı kısa süre görünür.
 - [ ] (Animasyon 3) Bugün: yakınlaşma bitince sanatçının adı aşağıdan açılır, imza soldan sağa yazılır gibi gelir (imzası olmayan sanatçıda eser satırı solarak gelir).

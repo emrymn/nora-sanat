@@ -250,6 +250,8 @@ private struct GrupOzeti: View {
     let haritaya: () -> Void
     let yeniTur: (BolumSeviyesi) -> Void
     @Environment(TemaDeposu.self) private var tema
+    @State private var hatiraKapali = false
+    @State private var gosterim: GosterimIstegi?
 
     var body: some View {
         let r = tema.renkler
@@ -280,11 +282,81 @@ private struct GrupOzeti: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 40)
+                // Düğmelerin altında: grup düğmesi yerinden oynamaz
+                if !hatiraKapali, let h = hatira {
+                    hatiraKarti(h).padding(.top, 34)
+                        .transition(.opacity)
+                }
             }
             .padding(.horizontal, BenOlcu.yan).padding(.bottom, 32)
         }
         .scrollIndicators(.hidden)
+        .fullScreenCover(item: $gosterim) { g in
+            Goruntuleyici(eserler: g.eserler, baslangic: g.baslangic).environment(tema)
+        }
         .accessibilityIdentifier("grup-ozet")
+    }
+
+    /// İnceleme öneri 12: gruptan tek eser ve bir bakış sorusu (`GrupHatirasi`). Yalnız gösterilir; puanı, sergiyi
+    /// ve kilitleri değiştirmez.
+    private var hatira: (eser: Eser, sanatci: Sanatci?, bakis: String)? {
+        let sergi = oyun.bolum.sergi
+        guard let i = GrupHatirasi.sec(sergi.map { (id: $0.resim.id, dogru: $0.dogru) }) else { return nil }
+        let resim = sergi[i].resim
+        let s = oyun.katalog.harita[resim.id]
+        return (resim.eser, s, s.map { GrupHatirasi.bakis(oyun.veri.ipucu($0)) } ?? "")
+    }
+
+    private func hatiraKarti(_ h: (eser: Eser, sanatci: Sanatci?, bakis: String)) -> some View {
+        let r = tema.renkler
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("GRUPTAN BİR ESER").font(Yazi.sans(11.5, agirlik: 600, stil: .caption2)).tracking(1.4)
+                    .foregroundStyle(Color(r.pirinc))
+                Spacer()
+                Button { withAnimation(.easeOut(duration: 0.2)) { hatiraKapali = true } } label: {
+                    Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(r.murekkep2))
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.vertical, -12).padding(.trailing, -12)
+                .accessibilityLabel("Eseri kapat")
+            }
+            Button { gosterim = GosterimIstegi(eserler: [h.eser]) } label: {
+                UzakGorsel(url: oyun.model.gorsel(h.eser, 640), icerik: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: 220)
+                    .padding(.top, 12)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(CevapYazilari.eserAdi(h.eser)): büyüt")
+            Text(CevapYazilari.eserAdi(h.eser)).font(Yazi.serif(21)).foregroundStyle(Color(r.murekkep))
+                .padding(.top, 14)
+            if let s = h.sanatci {
+                Text(s.ad).font(Yazi.sans(14)).foregroundStyle(Color(r.murekkep2)).padding(.top, 2)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                if !h.bakis.isEmpty {
+                    Text(h.bakis).font(Yazi.okuma(16, italik: true)).foregroundStyle(Color(r.murekkep))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Spacer(minLength: 0)
+                }
+                Button { gosterim = GosterimIstegi(eserler: [h.eser]) } label: {
+                    HStack(spacing: 4) {
+                        Text("Büyüt").font(Yazi.sans(14, agirlik: 600))
+                        Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .semibold))
+                    }
+                    .foregroundStyle(Color(r.pirinc)).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 8)
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(r.yuzey)))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color(r.murekkep).opacity(0.1), lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("grup-hatira")
     }
 }
 
