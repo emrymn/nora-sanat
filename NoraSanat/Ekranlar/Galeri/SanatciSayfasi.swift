@@ -26,7 +26,7 @@ struct SanatciSayfasi: View {
             let yeni: TemaAdi = simdiki == .gece ? .gunduz : .gece
             Titresim.secim()
             if HareketAzaltildi.mi(sistemHareketi, tema) { isik = yeni } else {
-                withAnimation(.easeInOut(duration: SanatciIsigi.sure)) { isik = yeni }
+                withAnimation(OdaEgrisi.isik) { isik = yeni }
             }
         }
         .modifier(SanatciIsigi(isik: isik))
@@ -44,6 +44,8 @@ private struct SanatciAkisi: View {
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketi
     @State private var karsilastirAcik = false
+    /// Z5c: açık galeri odası (sayfanın üstünde; altındaki kaydırma yeri korunur)
+    @State private var oda: OdaAcilisi?
     @State private var hikayeDeposu = HikayeDeposu.shared
 
     private var resim: GaleriResim { GaleriResim(galeri: galeri, il: il) }
@@ -74,6 +76,7 @@ private struct SanatciAkisi: View {
         let eserler = galeri.eserler[s.id] ?? []
         let k = galeri.katalog
         let enBilinen = Temsil.bilinirlikSirasi(eserler).first { !$0.gorseller.isEmpty }
+        ZStack {
         GeometryReader { geo in
         ScrollViewReader { kaydir in
         ScrollView {
@@ -96,7 +99,11 @@ private struct SanatciAkisi: View {
                 // Z5b: eser seçkisi (yaldızlı çerçeve, kırpmasız, eşzamanlı küçük resimler); eser yoksa bölüm hiç çıkmaz
                 if !eserler.isEmpty {
                     EserSeckisi(s: s, eserler: eserler, resim: resim, tumu: { eylem.git(.eserler(s.id)) },
-                                ac: { eylem.ac(eserler, $0) })
+                                gez: { a in
+                                    if HareketAzaltildi.mi(sistemHareketi, tema) { oda = a } else {
+                                        withAnimation(.easeOut(duration: 0.25)) { oda = a }
+                                    }
+                                })
                         .padding(.top, 6)
                         .birKezBelir(0.367, dy: 19, sure: 0.44)
                 }
@@ -164,6 +171,21 @@ private struct SanatciAkisi: View {
         .ignoresSafeArea(edges: .top)
         }
         }
+        .accessibilityHidden(oda != nil)
+        if let o = oda {
+            GaleriOdasi(s: s, eserler: eserler, resim: resim, acilis: o,
+                        kapat: {
+                            Titresim.secim()
+                            if HareketAzaltildi.mi(sistemHareketi, tema) { oda = nil } else {
+                                withAnimation(.easeOut(duration: 0.25)) { oda = nil }
+                            }
+                        },
+                        isikDegistir: isikDegistir,
+                        incele: { e in eylem.ac(eserler, eserler.firstIndex(of: e) ?? 0) })
+                .transition(.opacity)
+                .zIndex(1)
+        }
+        }
         .task { await hikayeDeposu.yukle() }
         .background(SayfaZemini(donem: nil, ustHale: true, tablo: enBilinen.flatMap { resim.url($0, 400) }))
     }
@@ -201,34 +223,6 @@ private struct SanatciAkisi: View {
             .overlay(alignment: .top) { Ayrac() }
             .padding(.top, 16)
         }
-    }
-}
-
-/// `eserSeridi`: yatay kayan eserler; 236 px yükseklik, oranına göre genişlik (en çok ekran − 48), kırpma yok
-struct EserSeridi<Son: View>: View {
-    let eserler: [Eser]
-    let resim: GaleriResim
-    let ac: (Int) -> Void
-    @ViewBuilder var son: Son
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            LazyHStack(alignment: .top, spacing: 14) {
-                ForEach(Array(eserler.enumerated()), id: \.offset) { i, e in
-                    let oran = resim.oran(e) ?? 0.75
-                    let w = min(345, max(90, 236 * CGFloat(oran)))
-                    EserKarti(eser: e, url: resim.url(e, 400), yedek: resim.yedek(e), oran: oran, yukseklik: 236,
-                              genislik: w) { ac(i) }
-                }
-                son
-            }
-            .padding(.horizontal, BenOlcu.yan)
-            .padding(.top, 4).padding(.bottom, 8)
-            .scrollTargetLayout()
-        }
-        .scrollTargetBehavior(.viewAligned)
-        .scrollIndicators(.hidden)
-        .padding(.horizontal, -BenOlcu.yan)
     }
 }
 

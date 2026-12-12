@@ -95,6 +95,9 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z5b-1) Sanatçı sayfasında hikâyenin altındaki "Eserler": tablo yaldızlı çerçevede, kırpılmamış; altında "01 / 05", ad ve "tarih · müze". Yana kaydır: askı hafifçe döner, alttaki küçük resimlerden seçili olan altın kenarlı olur, arkadaki renkli ışık esere göre değişir. Küçük resme dokununca o esere kayar.
 - [ ] (Z5b-2) Çerçeveye dokun → eser tam ekran açılır; "Galeride gez" → görüntüleyici seçili eserden başlar.
 - [ ] (Z5b-3) "Tümü (n)": üstte geri · SANATÇI ADI · büyüteç; her beşinci eser büyük ve çerçeveli, aradakiler ikişer. Büyütece dokun, "gece" ya da bir yıl yaz → liste süzülür, sayı değişir. "Yıla göre sırala" ↔ "Önerilen sıraya dön". Hareket "Kapalı"yken kartlar beklemeden görünür.
+- [ ] (Z5c-1) Seçkide çerçeveye dokun: çerçeve galeri odasında yerine uçar; üstte "GALERİ · 01 / 05". ‹ › ile, küçük resimlerle ya da tabloyu yana kaydırarak eser değiştir: eski çerçeve döner gibi çıkar, yenisi girer; ad ve yıl sonra belirir. Sol üst geri → sanatçı sayfası aynı yerde.
+- [ ] (Z5c-2) Odada ay/güneş: duvar 1,25 sn'de kâğıt rengine döner, tablonun renklerinden haleler belirir (tablonun kendisi değişmez). Geri dönünce sayfa da aynı ışıkta.
+- [ ] (Z5c-3) Odada ya da Tümü'nde esere dokun: tablo koyu zeminde büyür; ✕ ile aynı yere küçülerek döner. "Ayrıntılı incele" eski yakınlaştırmalı görüntüleyiciyi açar. Hareket "Kapalı"yken hepsi anında.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
 - [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
 - [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.

@@ -591,11 +591,31 @@ final class ZeminTablosu {
 enum TabloRengi {
     private static var onbellek: [URL: TabloRenkleri.Cift] = [:]
 
+    private static var haleler: [URL: [RGBA]] = [:]
+
     static func cift(_ url: URL?) async -> TabloRenkleri.Cift? {
         guard let url else { return nil }
         if let c = onbellek[url] { return c }
+        guard let px = await pikseller(url) else { return nil }
+        let c = TabloRenkleri.cift(pikseller: px)
+        if let c { onbellek[url] = c }
+        return c
+    }
+
+    /// Z5c: galeri odasının üç halesi (`TabloRenkleri.hale`)
+    static func hale(_ url: URL?) async -> [RGBA]? {
+        guard let url else { return nil }
+        if let h = haleler[url] { return h }
+        guard let px = await pikseller(url) else { return nil }
+        let h = TabloRenkleri.hale(pikseller: px)
+        if let h { haleler[url] = h }
+        return h
+    }
+
+    /// Tablonun 24 × 24'e küçültülmüş pikselleri (0…1 RGB)
+    private static func pikseller(_ url: URL) async -> [(Double, Double, Double)]? {
         guard let resim = await GorselCozucu.shared.resim(url, piksel: 200), let cg = resim.cgImage else { return nil }
-        let c = await Task.detached(priority: .utility) { () -> TabloRenkleri.Cift? in
+        return await Task.detached(priority: .utility) { () -> [(Double, Double, Double)]? in
             let n = 24
             var veri = [UInt8](repeating: 0, count: n * n * 4)
             let tamam = veri.withUnsafeMutableBytes { tampon -> Bool in
@@ -607,12 +627,9 @@ enum TabloRengi {
                 return true
             }
             guard tamam else { return nil }
-            let px = stride(from: 0, to: veri.count, by: 4).map { i in
+            return stride(from: 0, to: veri.count, by: 4).map { i in
                 (Double(veri[i]) / 255, Double(veri[i + 1]) / 255, Double(veri[i + 2]) / 255)
             }
-            return TabloRenkleri.cift(pikseller: px)
         }.value
-        if let c { onbellek[url] = c }
-        return c
     }
 }

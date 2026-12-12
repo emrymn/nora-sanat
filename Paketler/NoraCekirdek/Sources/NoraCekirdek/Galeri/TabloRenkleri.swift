@@ -51,6 +51,42 @@ public enum TabloRenkleri {
         return Cift(a, b)
     }
 
+    /// Z5c galeri odası (Atlas-Sanatci `hale(j)`): Gündüz ışığında duvara düşen üç renk halesi. Prototipte her eser için elle
+    /// seçilmiş "gökyüzü, ışık ve gölge" tonları (ör. Yıldızlı Gece #3975cf, #f0bd35, #548fb2; doygunluk 0,45–0,86, açıklık
+    /// 0,44–0,58) yerine tablonun en ağır üç ton dilimi: önce en ağır, sonra ondan en az 60° ayrık en ağır, sonra kalan en
+    /// ağır (ayrık yoksa komşu dilim). Renkler o canlılığa getirilir (doygunluk 0,55–0,85, açıklık 0,45–0,58). Ayrık ton
+    /// yoksa birinci tonun 30° kaymışı. Neredeyse renksiz tabloda nil.
+    public static func hale(pikseller: [(Double, Double, Double)]) -> [RGBA]? {
+        let dilim = 12
+        var agirlik = [Double](repeating: 0, count: dilim)
+        var toplam = [(Double, Double, Double)](repeating: (0, 0, 0), count: dilim)
+        for (r, g, b) in pikseller {
+            let (h, s, l) = hsl(r, g, b)
+            let renk = s * (1 - abs(2 * l - 1))
+            guard renk > 0.06, l > 0.08, l < 0.94 else { continue }
+            let i = Int((h / 360 * Double(dilim)).rounded(.down)) % dilim
+            agirlik[i] += renk
+            toplam[i].0 += r * renk; toplam[i].1 += g * renk; toplam[i].2 += b * renk
+        }
+        let sirali = agirlik.indices.filter { agirlik[$0] > 0 }.sorted { agirlik[$0] != agirlik[$1] ? agirlik[$0] > agirlik[$1] : $0 < $1 }
+        guard let ilk = sirali.first else { return nil }
+        func uzaklik(_ a: Int, _ b: Int) -> Int { let d = abs(a - b) % dilim; return min(d, dilim - d) }
+        func canli(_ i: Int) -> RGBA {
+            let c = RGBA(toplam[i].0 / agirlik[i], toplam[i].1 / agirlik[i], toplam[i].2 / agirlik[i])
+            let (h, s, l) = hsl(c.r, c.g, c.b)
+            return rgb(h, min(0.85, max(0.55, s)), min(0.58, max(0.45, l)))
+        }
+        var secilen = [ilk]
+        if let ikinci = sirali.first(where: { uzaklik($0, ilk) >= 2 }) { secilen.append(ikinci) }
+        if let ucuncu = sirali.first(where: { !secilen.contains($0) }) { secilen.append(ucuncu) }
+        var renkler = secilen.map(canli)
+        while renkler.count < 3 {
+            let (h, s, l) = hsl(renkler[0].r, renkler[0].g, renkler[0].b)
+            renkler.append(rgb((h + 30 * Double(renkler.count)).truncatingRemainder(dividingBy: 360), s, l))
+        }
+        return renkler
+    }
+
     /// Tasarımdaki tonlara (rgb(150,60,50), (60,95,150), (190,140,60): doygunluk 0,43–0,52, açıklık 0,39–0,49):
     /// HSL doygunluk 0,45–0,65, açıklık 0,40–0,50. Tablonun ortalaması çoğu zaman soluk ve kahveye çeker; koyu zeminde
     /// görünsün diye renk canlandırılır (kullanıcı 2026-11-23: "renk süzmeleri hiç yok").

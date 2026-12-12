@@ -1,5 +1,6 @@
 // Kaynak: Atlas-Sanatci paketi (Claude-Atlas-Sanatci.txt: `.vgakis` seçki, `.vgamb` arka ışık, `.vgasma` yaldızlı
 // çerçeve, `.vgiz` küçük resimler, `.vgarsiv` tüm eserler; Atlas-Sanatci-Referans.pdf s. 3–4). Sitede henüz yok; Z5b.
+// Z5c: çerçeve ve "Galeride gez" galeri odasını, Tümü'ndeki eser tam ekranı açar (GaleriOdasi.swift).
 // Kurallar (seçki, sayaç, arama, yıl sırası, büyük/ikili sıralar): NoraCekirdek `SeckiKurallari`.
 import NoraCekirdek
 import SwiftUI
@@ -44,8 +45,9 @@ struct EserSeckisi: View {
     let resim: GaleriResim
     /// Tümü ekranı
     let tumu: () -> Void
-    /// Görüntüleyici: `eserler` içindeki sırayla (çerçeveye dokununca ve "Galeride gez" seçili eserden)
-    let ac: (Int) -> Void
+    /// Galeri odası (Z5c): seçki (`eserler` içindeki sıralar), başlangıç ve dokunulan çerçevenin ekrandaki yeri. Çerçeveye
+    /// dokununca o eserden, "Galeride gez" seçili eserden açılır.
+    let gez: (OdaAcilisi) -> Void
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketi
     @State private var secili: Int? = 0
@@ -87,7 +89,7 @@ struct EserSeckisi: View {
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 0) {
                         ForEach(Array(l.enumerated()), id: \.offset) { j, i in
-                            sayfa(j, eserler[i], toplam: l.count) { ac(i) }
+                            sayfa(j, eserler[i], toplam: l.count) { gez(OdaAcilisi(secki: l, baslangic: j, kaynak: $0)) }
                                 .containerRelativeFrame(.horizontal)
                                 .id(j)
                         }
@@ -105,7 +107,7 @@ struct EserSeckisi: View {
                             ForEach(Array(l.enumerated()), id: \.offset) { j, i in kucuk(j, eserler[i], etkin: etkin == j) }
                         }
                     }
-                    Button { Titresim.secim(); ac(l[etkin]) } label: {
+                    Button { Titresim.secim(); gez(OdaAcilisi(secki: l, baslangic: etkin, kaynak: nil)) } label: {
                         HStack(spacing: 6) {
                             Text("Galeride gez").font(Yazi.sans(14, stil: .subheadline))
                             GaleriIkon(simge: .ileri, boyut: 17, kalinlik: 1.5)
@@ -125,7 +127,7 @@ struct EserSeckisi: View {
     }
 
     /// Bir seçki sayfası: askı (çerçeveli tablo), "01 / 05", ad ve "tarih · müze"
-    private func sayfa(_ j: Int, _ e: Eser, toplam: Int, dokun: @escaping () -> Void) -> some View {
+    private func sayfa(_ j: Int, _ e: Eser, toplam: Int, dokun: @escaping (CGRect?) -> Void) -> some View {
         let r = tema.renkler
         let oran = CGFloat(resim.oran(e) ?? 0.75)
         let enGenis = ekran.width * 0.83
@@ -137,7 +139,7 @@ struct EserSeckisi: View {
                 .modifier(YaldizCercevesi())
                 .overlay(GeometryReader { g in
                     Color.clear.contentShape(Rectangle())
-                        .onTapGesture { GoruntuleyiciKaynagi.kaydet(g.frame(in: .global)); dokun() }
+                        .onTapGesture { Titresim.secim(); dokun(g.frame(in: .global)) }
                 })
                 .frame(maxWidth: .infinity)
                 .frame(height: askiBoyu)
@@ -147,9 +149,9 @@ struct EserSeckisi: View {
                 }
                 .accessibilityElement()
                 .accessibilityLabel(e.gorunenAd)
-                .accessibilityHint("Tam ekran açar")
+                .accessibilityHint("Galeri odasında açar")
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction { dokun() }
+                .accessibilityAction { dokun(nil) }
             // `.vgsay`: iki yanında kısa çizgi
             HStack(spacing: 12) {
                 Rectangle().frame(width: 36, height: 1).opacity(0.5)
@@ -245,6 +247,8 @@ struct TumEserler: View {
     @State private var arama = ""
     @State private var yilaGore = false
     @FocusState private var odak: Bool
+    /// Z5c: esere dokununca tam ekran (630/480 ms); "Ayrıntılı incele" görüntüleyiciyi bu listeyle açar
+    @State private var tam: TamEkranAcilisi?
 
     var body: some View {
         let r = tema.renkler
@@ -284,12 +288,12 @@ struct TumEserler: View {
                 LazyVStack(alignment: .leading, spacing: 29) {
                     ForEach(SeckiKurallari.siralar(liste.count), id: \.self) { sira in
                         if sira.count == 1 && SeckiKurallari.buyuk(sira[0]) {
-                            buyukKart(siraliEserler[sira[0]], resim: resim) { eylem.ac(siraliEserler, sira[0]) }
+                            buyukKart(siraliEserler[sira[0]], resim: resim) { tamAc(siraliEserler[sira[0]], $0) }
                                 .modifier(Bel(j: sira[0], sakin: sakin))
                         } else {
                             HStack(alignment: .center, spacing: 17) {
                                 ForEach(sira, id: \.self) { j in
-                                    kucukKart(siraliEserler[j], resim: resim) { eylem.ac(siraliEserler, j) }
+                                    kucukKart(siraliEserler[j], resim: resim) { tamAc(siraliEserler[j], $0) }
                                         .modifier(Bel(j: j, sakin: sakin))
                                 }
                                 if sira.count == 1 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
@@ -306,6 +310,15 @@ struct TumEserler: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .top, spacing: 0) { ustCubuk(resim.bilinenAd(s.id)) }
+        .fullScreenCover(item: $tam) { t in
+            TamEkranEser(sanatci: resim.bilinenAd(s.id), eser: t.eser, resim: resim, kaynak: t.kaynak, kapat: { tamKapat() },
+                         incele: { e in
+                             tamKapat()
+                             eylem.ac(siraliEserler, siraliEserler.firstIndex(of: e) ?? 0)
+                         })
+                .environment(tema)
+                .presentationBackground(.clear)
+        }
         .background {
             ZStack(alignment: .top) {
                 Color(r.zemin)
@@ -326,6 +339,16 @@ struct TumEserler: View {
     }
 
     private var sakin: Bool { HareketAzaltildi.mi(sistemHareketi, tema) }
+
+    private func tamAc(_ e: Eser, _ kaynak: CGRect?) {
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { tam = TamEkranAcilisi(eser: e, kaynak: kaynak) }
+    }
+
+    private func tamKapat() {
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { tam = nil }
+    }
 
     /// `.vgust`: geri · SANATÇI ADI · ara (44 × 44), zemin renginde, kaydırınca üstte kalır
     private func ustCubuk(_ ad: String) -> some View {
@@ -356,7 +379,7 @@ struct TumEserler: View {
     }
 
     /// `.vgana`: tam genişlik, en çok ekranın %52'si yükseklikte, kırpmasız; altta ad (Bodoni 25) ve altın yıl
-    private func buyukKart(_ e: Eser, resim: GaleriResim, ac: @escaping () -> Void) -> some View {
+    private func buyukKart(_ e: Eser, resim: GaleriResim, ac: @escaping (CGRect?) -> Void) -> some View {
         let r = tema.renkler
         let oran = CGFloat(resim.oran(e) ?? 0.75)
         let enGenis = UIScreen.main.bounds.width - 40 - 16
@@ -367,7 +390,7 @@ struct TumEserler: View {
                 .modifier(YaldizCercevesi(tur: .katalog))
                 .overlay(GeometryReader { g in
                     Color.clear.contentShape(Rectangle())
-                        .onTapGesture { GoruntuleyiciKaynagi.kaydet(g.frame(in: .global)); ac() }
+                        .onTapGesture { Titresim.secim(); ac(g.frame(in: .global)) }
                 })
                 .frame(maxWidth: .infinity)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -386,11 +409,11 @@ struct TumEserler: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([e.gorunenAd, e.tarih].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { ac() }
+        .accessibilityAction { ac(nil) }
     }
 
     /// İkili sırada bir eser: resim (gölge, 1 px çizgi), ad (Newsreader 19), yıl
-    private func kucukKart(_ e: Eser, resim: GaleriResim, ac: @escaping () -> Void) -> some View {
+    private func kucukKart(_ e: Eser, resim: GaleriResim, ac: @escaping (CGRect?) -> Void) -> some View {
         let r = tema.renkler
         let oran = CGFloat(resim.oran(e) ?? 0.75)
         let w = (UIScreen.main.bounds.width - 40 - 17) / 2
@@ -401,7 +424,7 @@ struct TumEserler: View {
                 .shadow(color: .black.opacity(0.13), radius: 7, y: 4)
                 .overlay(GeometryReader { g in
                     Color.clear.contentShape(Rectangle())
-                        .onTapGesture { GoruntuleyiciKaynagi.kaydet(g.frame(in: .global)); ac() }
+                        .onTapGesture { Titresim.secim(); ac(g.frame(in: .global)) }
                 })
             Text(e.gorunenAd).font(Yazi.okuma(19)).foregroundStyle(Color(r.murekkep))
                 .fixedSize(horizontal: false, vertical: true)
@@ -415,7 +438,7 @@ struct TumEserler: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([e.gorunenAd, e.tarih].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { ac() }
+        .accessibilityAction { ac(nil) }
     }
 }
 
