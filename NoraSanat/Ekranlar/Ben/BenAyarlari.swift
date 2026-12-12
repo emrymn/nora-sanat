@@ -2,7 +2,7 @@
 // Z3x: görünüş Neon'un "Yön 2 · Kompakt fihrist ve yapışkan bölüm şeridi" tasarımı (dal neon/ayarlar-tasarim, PR #63:
 // tasarim/ayarlar/yon-2.html, BENIOKU.md; Emre seçti). Yedi grup (Görünüş · Çalışma · Hatırlatma · Çevrimdışı · Yedek ·
 // Hakkında · Gelişmiş), üstte yapışkan bölüm şeridi: dokununca gruba kayar, kaydırdıkça seçili grup değişir.
-// Ekranda tek dolu düğme: "İlerlemeni yedekle". Hatırlatma, Çevrimdışı, Hakkında ve Gelişmiş: BenAraclari / BenCevrimdisi.
+// Ekranda tek dolu düğme: "Dosyalar’a kaydet" (A1c; eskiden "İlerlemeni yedekle", panoya). Hatırlatma, Çevrimdışı, Hakkında ve Gelişmiş: BenAraclari / BenCevrimdisi.
 import NoraCekirdek
 import SwiftUI
 import UniformTypeIdentifiers
@@ -151,8 +151,19 @@ struct BenAyarlari: View {
         }
         .disabled(depo.mesgul)
         .task(id: depo.il?.kayitNo) { bilgi = await depo.ayarBilgisi() }
+        // A1c: "Son yedek" yalnız dosya gerçekten kaydedilince yazılır; vazgeçilirse ya da kayıt olmazsa yazılmaz
         .fileExporter(isPresented: $disa, document: YedekBelgesi(yedek), contentType: .json,
-                      defaultFilename: "sanat-atlasi-yedek") { if case let .failure(e) = $0 { depo.hata(e) } }
+                      defaultFilename: "sanat-atlasi-yedek-\(depo.bugun)") { sonuc in
+            switch sonuc {
+            case .success:
+                depo.yap {
+                    try await depo.kopru.yedekKaydedildi()
+                    depo.mesaj = "Yedek Dosyalar’a kaydedildi."
+                }
+            case let .failure(e):
+                depo.hata(e)
+            }
+        }
         .fileImporter(isPresented: $ice, allowedContentTypes: [.json, .plainText]) { sonuc in
             do {
                 let url = try sonuc.get()
@@ -464,27 +475,30 @@ struct BenAyarlari: View {
     // MARK: Yedek
 
     private var yedekBolumu: some View {
-        let r = tema.renkler
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             AyarKarti {
                 AyarSatiri(simge: .muhur, ad: "İlerleme yedeği",
                            alt: AyarYazilari.sonYedek(depo.il?[alan: "sonYedek"]?.metin, bugun: depo.bugun))
                 VStack(alignment: .leading, spacing: 10) {
-                    Button("İlerlemeni yedekle") {
+                    // Birincil: dosya olarak Dosyalar'a (iCloud Drive, telefon) kaydet
+                    Button("Dosyalar’a kaydet") {
                         depo.yap {
-                            let sonuc = try await depo.kopru.yedekAl()
-                            yedek = sonuc
-                            UIPasteboard.general.string = sonuc
-                            depo.mesaj = "Yedek panoya kopyalandı."
+                            yedek = try await depo.kopru.yedekMetni()
+                            disa = true
                         }
                     }
                     .buttonStyle(BirincilHap())
-                    if !yedek.isEmpty {
-                        Text(yedek).font(.system(size: 12, design: .monospaced)).lineLimit(4)
-                            .foregroundStyle(Color(r.murekkep2))
-                            .textSelection(.enabled)
-                        Button("JSON dosyası olarak kaydet") { disa = true }.buttonStyle(CamHap())
+                    .accessibilityHint("İlerleme yedeğini bir JSON dosyası olarak kaydeder")
+                    // İkincil: panoya kopyalamak yedek tarihi yazmaz (nereye yapıştırıldığı bilinmez)
+                    Button("Metni panoya kopyala") {
+                        depo.yap {
+                            let metin = try await depo.kopru.yedekMetni()
+                            yedek = metin
+                            UIPasteboard.general.string = metin
+                            depo.mesaj = "Yedek metni panoya kopyalandı. Bir yere yapıştırıp sakla; “Son yedek” tarihi yalnız dosya kaydında güncellenir."
+                        }
                     }
+                    .buttonStyle(CamHap())
                 }
                 .padding(.horizontal, 16).padding(.bottom, 14)
                 AyarCizgisi()
@@ -493,7 +507,7 @@ struct BenAyarlari: View {
                     geriYukle
                 }
             }
-            AyarDipnotu("Yedek panoya kopyalanır; Notlar’a yapıştırıp sakla. Geri yüklenen yedek mevcut ilerlemenin yerine geçer.")
+            AyarDipnotu("Yedek bir JSON dosyası olarak Dosyalar’a (iCloud Drive ya da iPhone’um) kaydedilir. Geri yüklenen yedek mevcut ilerlemenin yerine geçer.")
         }
     }
 
