@@ -56,6 +56,19 @@ public struct BenPanosu {
         self.vade = vade
     }
 
+    // MARK: Pano yazıları (A2: Ben "Tekrar 0" ↔ Çalış "8 kart" karışıklığı)
+
+    /// "Kalıcı"ya dokununca çıkan açıklama. Kalıcı: görülen sorularının en zayıfı en az 4. kutuda (`kutu >= 4`).
+    public static var kaliciAciklamasi: String {
+        "Kalıcı: hem sanatçı hem dönem sorusunda en az \(Leitner.araliklar[4]) günlük aralığa çıkmış sanatçılar. "
+            + "Bunlar seyrek sorulur; yanlış cevapta başa döner."
+    }
+
+    /// Panodaki tur düğmesinin başlığı: tekrarı gelen kart varsa "Tekrar bekliyor", yalnız yeni kart varsa "Yeni kartlar"
+    public static func turBasligi(_ o: TurOzeti) -> String {
+        o.tekrar > 0 ? "Tekrar bekliyor" : o.yeni > 0 && o.yeni == o.toplam ? "Yeni kartlar" : "Bugünün turu"
+    }
+
     public static func isaretle(_ nolar: [Int], islendi: Bool, il: inout Ilerleme) {
         var s = il.islenenKume
         if islendi { s.formUnion(nolar) } else { s.subtract(nolar) }

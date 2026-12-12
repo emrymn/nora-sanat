@@ -1390,6 +1390,31 @@ Taşımadan ayrıdır; sitede karşılığı olmadığı için kâhin yerine dav
 - **Doğrulama:** `swift test` (271/271 yeşil), iPhone 17 simülatöründe `CODE_SIGNING_ALLOWED=NO` ile derlendi, Gece ve Gündüz'de 4×2 = 8 ekran görüntüsü (ana ekranda raf, dizi sayfası, bölüm okuma ve kaydırılmış hâli) alındı. `project.pbxproj`'a dokunulmadı.
 - **Not:** `data/diziler.json` canlı sitede henüz yayınlanmadığı için (sanat-atlasi PR #280 birleşmeyi bekliyor) simülatörde `SiteVerisi` önbellek yoluna (`Library/Caches/SiteVerisi/diziler.json`) konularak sınandı.
 
+### GPT incelemesi düzeltmeleri: A ve B oturumları (Claude)
+Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar main 5ff1c6a'da doğrulandı. İş iki hesaba bölündü: A (Çalış · Ben · Kurs) ve B (Galeri · Hikâyeler · Yolculuk). Ana oturum denetleyip birleştirir; ISLER ve README'yi o yazar.
+
+- **A1 · Onaysız silme/işleme ve yedek akışı** · Claude (A oturumu), 2026-12-12 · [PR #103](https://github.com/emrymn/nora-sanat/pull/103) · dal `claude/A-onaylar`.
+  - Yarım tur × "Turu sil? n/m kart tamamlandı" sorar.
+  - "1–N arası hepsi işlendi" yalnız işlenmemiş konuları sayar ve açılacak sanatçı sayısını söyler (`BenPanosu.topluIsleme`, testli).
+  - Yedek: birincil düğme "Dosyalar'a kaydet". `sonYedek` yalnız dosya kaydı başarılı olunca yazılır (`yedekKaydedildi`). Panoya kopyalamak ikincil ve tarih yazmaz.
+  - Siteden fark: sitede "Yedekle" tarihi hep yazar.
+  - `IlerlemeKoprusu.yedekAl()` kalktı, yerine `yedekMetni()` geldi.
+- **B1 · Koleksiyon tek simge; "Adı dinle" / "Hikâyeyi dinle"** · Claude (B oturumu), 2026-12-12 · [PR #105](https://github.com/emrymn/nora-sanat/pull/105) · dal `claude/B-koleksiyon-dinle`.
+  - Eser koleksiyonu her yerde yer imi (`KoleksiyonSimgesi`): görüntüleyici, Yakın okuma, Galeri girişi. Kalp yalnız hikâye beğenisi. Sitede Galeri'deki işaret kalp.
+  - Boş koleksiyon metni yön söylemiyor: "üstteki yer imine".
+  - Künye ve Bugün'de ad okuyan düğme "Adı dinle". Hikâye kartında "Hikâyeyi dinle · N dk".
+- **A2 · Ben/Çalış netliği** · Claude (A oturumu), 2026-12-12 · [PR #104](https://github.com/emrymn/nora-sanat/pull/104) · dal `claude/A-netlik`.
+  - Ben panosu Sanatçı · Kalıcı (ⓘ açıklama) · Tekrar · Yeni. Tekrar ve Yeni Çalış'ın karışık tur özetinden (`CalisKurallari.turBilgisi`). Eski "Tekrar" sitenin `vade`'siydi. Tur düğmesinin başlığı `BenPanosu.turBasligi`.
+  - "İşlendi yap" → "Kursta bu konuyu bitirdim": önce `KonuBitirmeOnizlemesi` (girecek sanatçılar), sonra "Evet, bitirdim". Ben › Sıradaki konu ve Yolculuk › Kurs penceresi.
+  - Geliştirici modu: Ben ve Çalış başlığında "DENEME" hapı. Ayarlar üstünde durum kartı ve "Modu kapat". `Ilerleme.gelistiriciModu`.
+  - Ben hizası: sayılara `cssSatir` (sitenin `line-height: 1`), pano ~29 pt kısaldı.
+  - Tuzak: `KonuBitirmeOnizlemesi` `BenKitaplik.swift`'te; Yolculuk da kullanıyor.
+- **Denetim:** Claude (ana oturum), 2026-12-12. Üçü de onaylandı, birleştirme sırası A1 → B1 → A2. A1 ve A2 aynı dosyalara dokunuyor, çakışmasız.
+- **Kalan:**
+  - B2: Yolculuk yanlış cevap ipucu; hikâye sonu "Sıradaki · Burada dur".
+  - B3: akım sayfası renk şeridi ve italik eser adı, Tanış fazla başlık, harita ilk konum ve madalyon.
+  - Grup 3 (çevrimdışı paketler, karşılaştırma, yıl girişi …) sonraya.
+
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması
