@@ -93,38 +93,12 @@ private struct SanatciAkisi: View {
                 if !hikayeDeposu.sanatcininBolumleri(s.id).isEmpty {
                     SanatciDiziBolumleri(sanatci: s.id, renk: .tema(r)).padding(.top, 22)
                 }
-                if eserler.isEmpty {
-                    Text("Bu sanatçı için doğrulanmış görsel bulunamadı.").font(Yazi.sans(13, stil: .footnote))
-                        .foregroundStyle(Color(r.murekkep2)).padding(.top, 22)
-                } else {
-                    // `seritUst`: "Eserleri · n" ve "Tümünü göster ›"
-                    HStack {
-                        Etiket("Eserleri · \(eserler.count)")
-                        Spacer()
-                        Button { eylem.git(.eserler(s.id)) } label: {
-                            HStack(spacing: 4) {
-                                Text("Tümünü göster").font(Yazi.sans(14, agirlik: 500, stil: .subheadline))
-                                GaleriIkon(simge: .ileri, boyut: 15, kalinlik: 1.7)
-                            }
-                            .foregroundStyle(Color(r.murekkep))
-                            .frame(height: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.top, 22)
-                    .birKezBelir(0.367, dy: 19, sure: 0.44)
-                    EserSeridi(eserler: eserler, resim: resim, ac: { eylem.ac(eserler, $0) }) {
-                        Button { eylem.git(.eserler(s.id)) } label: {
-                            Text("Tümü (\(eserler.count))").font(Yazi.sans(15, agirlik: 600, stil: .subheadline))
-                                .foregroundStyle(Color(r.vurguAcik))
-                                .frame(width: 120, height: 236)
-                                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(r.yuzey)))
-                                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color(r.kenar), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.top, 8)
-                    .birKezBelir(0.367, dy: 19, sure: 0.44)
+                // Z5b: eser seçkisi (yaldızlı çerçeve, kırpmasız, eşzamanlı küçük resimler); eser yoksa bölüm hiç çıkmaz
+                if !eserler.isEmpty {
+                    EserSeckisi(s: s, eserler: eserler, resim: resim, tumu: { eylem.git(.eserler(s.id)) },
+                                ac: { eylem.ac(eserler, $0) })
+                        .padding(.top, 6)
+                        .birKezBelir(0.367, dy: 19, sure: 0.44)
                 }
                 // `notBolumleri(s)`
                 if let not = s.kursNotu ?? s.anlatim {
@@ -255,34 +229,6 @@ struct EserSeridi<Son: View>: View {
         .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
         .padding(.horizontal, -BenOlcu.yan)
-    }
-}
-
-// MARK: Tüm eserler
-
-/// `tumEserler(id)`: üstte "Tüm eserler · n" ve sanatçının bilinen adı; iki sütunlu, kırpmasız duvar
-struct TumEserler: View {
-    let s: Sanatci
-    let galeri: GaleriKatalogu
-    let il: Ilerleme
-    let eylem: GaleriEylemleri
-
-    var body: some View {
-        let eserler = galeri.eserler[s.id] ?? []
-        let resim = GaleriResim(galeri: galeri, il: il)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                GaleriSayfaUst(etiket: "Tüm eserler · \(eserler.count)", baslik: resim.bilinenAd(s.id), geri: eylem.geri)
-                if eserler.isEmpty {
-                    Text("Bu sanatçı için doğrulanmış görsel bulunamadı.").font(Yazi.sans(13, stil: .footnote))
-                } else {
-                    IkiSutunDuvar(eserler: eserler, resim: resim, acilis: true) { eylem.ac(eserler, $0) }.padding(.top, 8)
-                }
-            }
-            .padding(.horizontal, BenOlcu.yan).padding(.top, 12).padding(.bottom, 32)
-        }
-        .scrollIndicators(.hidden)
-        .background(SayfaZemini(donem: nil, ustHale: true))
     }
 }
 
