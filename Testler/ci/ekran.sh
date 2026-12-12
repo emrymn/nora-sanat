@@ -567,7 +567,7 @@ yolculuk() {
   hazir_yolculuk cevap-yanlis
   sleep 3
   xcrun simctl io "$UDID" screenshot "ekranlar/yerli-yolculuk-cevap-yanlis.png"
-  "$RUNNER_TEMP/ben-ekran" ekranlar/yerli-yolculuk-cevap-yanlis.png "Seçtiğin"
+  "$RUNNER_TEMP/ben-ekran" ekranlar/yerli-yolculuk-cevap-yanlis.png "Sonraki"   # B2: ipucu varken kartta "Seçtiğin" yazmaz
   xcrun simctl terminate "$UDID" "$PAKET"
   rm -f "$VERI/tmp/yolculuk-hazir"
   xcrun simctl launch "$UDID" "$PAKET" -yalnizSite -adres "#/harita" -yolculukProva geri-yukle -izinSorma
