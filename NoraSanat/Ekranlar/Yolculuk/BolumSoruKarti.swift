@@ -262,7 +262,7 @@ struct BolumSoruKarti: View {
     }
 
     /// Cevaptan sonra: elenen iki kart çekilir; doğru ve seçilen düzleşip ters döner (D3).
-    /// `kisa`: üstte ilk ipucu varken kartlar alçalır, "Doğrusu/Seçtiğin" yazısı simgeye kalır (B2).
+    /// `kisa`: üstte ilk ipucu varken kartlar alçalır; işaret "Doğrusu/Seçtiğin" yazısının yanına iner (B2).
     private func donukKartlar(_ o: SoruYelpazesi.Olcu, kisa: Bool = false) -> some View {
         HStack(spacing: CGFloat(o.cevapAraligi)) {
             ForEach(SoruYelpazesi.kalanlar(liste, dogru: dogruDeger, secilen: secilen), id: \.self) { deger in
@@ -689,20 +689,26 @@ private struct KartArkasi: View {
             ic.inset(by: 5).strokeBorder(renk.opacity(0.48), lineWidth: 1)
             ic.inset(by: 7.5).strokeBorder(renk.opacity(0.48), lineWidth: 1)
             VStack(spacing: olcu.kucuk || kisa ? 4 : 7) {
-                Image(systemName: dogru ? "checkmark" : "xmark").font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color(r.zemin))
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(renk))
+                if !kisa { isaret(renk, r) }
                 Text(ad).font(Yazi.sans(14, agirlik: 500, stil: .footnote)).foregroundStyle(Color(r.murekkep))
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.75)
                     .padding(.horizontal, 12)
-                if !kisa {
+                // B2: kısa kartta işaret yazının yanına iner (bir satır kazanılır, "Doğrusu/Seçtiğin" kalır)
+                HStack(spacing: 5) {
+                    if kisa { isaret(renk, r, boyut: 18) }
                     Text(dogru ? "Doğrusu" : "Seçtiğin").font(Yazi.sans(11.5, agirlik: 600, stil: .caption2))
                         .foregroundStyle(Color(r.murekkep2))
                 }
             }
         }
         .overlay(sekil.strokeBorder(renk, lineWidth: 1))
+    }
+
+    private func isaret(_ renk: Color, _ r: TemaRenkleri, boyut: CGFloat = 24) -> some View {
+        Image(systemName: dogru ? "checkmark" : "xmark").font(.system(size: boyut * 11 / 24, weight: .bold))
+            .foregroundStyle(Color(r.zemin))
+            .frame(width: boyut, height: boyut)
+            .background(Circle().fill(renk))
     }
 }
 
