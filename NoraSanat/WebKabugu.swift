@@ -163,6 +163,12 @@ final class Koordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptM
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let kod = (error as NSError).code
         guard kod != NSURLErrorCancelled else { return }
+        #if DEBUG
+        // CI: sitenin neden açılmadığı (ekran.sh bugun uyarısında yazılır)
+        let ns = error as NSError
+        try? Data("\(ns.domain) \(ns.code) \(ns.localizedDescription)".utf8)
+            .write(to: FileManager.default.temporaryDirectory.appendingPathComponent("site-hata"))
+        #endif
         webView.loadHTMLString(Koordinator.baglantiYokSayfasi, baseURL: WebKabugu.adres)
     }
 

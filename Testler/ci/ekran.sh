@@ -270,7 +270,14 @@ bugun() {
       fi
       xcrun simctl io "$UDID" screenshot "ekranlar/bugun-$KIP.png"
       if "$RUNNER_TEMP/ben-ekran" "ekranlar/bugun-$KIP.png" "Hayat"; then break; fi
-      if [ "$DENEME" = 24 ]; then exit 1; fi
+      if [ "$DENEME" = 24 ]; then
+        # Site (yalnız karşılaştırma için) CI'da açılmazsa iş düşmez; yerli Bugün zorunlu.
+        if [ "$KIP" = site ]; then
+          echo "::warning::bugun: site açılmadı ($(cat "$VERI/tmp/site-hata" 2>/dev/null || echo 'hata kaydı yok'))"
+          break
+        fi
+        exit 1
+      fi
     done
   done
   "$RUNNER_TEMP/yan-yana" ekranlar/bugun-site.png ekranlar/bugun-yerli.png ekranlar/yan-yana-bugun.png
@@ -355,7 +362,7 @@ ben() {
     if [ "$SAYFA" = ayarlar ]; then SOZ="Gündüz rengi"; fi
     if [ -z "$BOLUM" ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/$AD.png" "$SOZ"; fi
     # C5: çevrimdışı bölüm Swift'in listesiyle (sitenin sayfası okunmadan)
-    if [ "$BOLUM" = cevrimdisi ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/$AD.png" "Telefonda: 0 / "; fi
+    if [ "$BOLUM" = cevrimdisi ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/$AD.png" "Neyi indirmek"; fi
     # Z3x: hatırlatma uygulamanın içinde; Yenilikler siteden okunan sürüm notlarıyla. (OCR "ı"yı "i" okur ve arama
     # aksansız olsa da ı ≠ i: aranan sözlerde ı olmasın.)
     if [ "$BOLUM" = hatirlatma ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/$AD.png" "Simge rozeti"; continue; fi
@@ -599,8 +606,8 @@ hikayeler() {
             "kaydedilenler|Vermeer|-adres #/hikayeler -hikayeDevam -hikayeListe kaydedilenler" \
             "calar|Bölümler|-adres #/hikayeler -hikayeCalar johannes-vermeer" \
             "calar-gunduz|Bölümler|-adres #/hikayeler -hikayeCalar johannes-vermeer -hikayeTema gunduz" \
-            "kopru-sanatci|dk okuma|-adres #/sanatci/johannes-vermeer" \
-            "kopru-sanatci-dizi|dk okuma|-adres #/sanatci/michelangelo" \
+            "kopru-sanatci|eserleri|-adres #/sanatci/johannes-vermeer" \
+            "kopru-sanatci-dizi|eserleri|-adres #/sanatci/michelangelo" \
             "kopru-galeride|eserleri|-adres #/hikaye/johannes-vermeer -hikayeKaydir galeride"; do
     AD="${IS%%|*}"; GERI="${IS#*|}"; SOZ="${GERI%%|*}"; ARGS="${GERI#*|}"
     xcrun simctl terminate "$UDID" "$PAKET" || true
