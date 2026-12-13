@@ -28,7 +28,7 @@ struct CalisSekmesi: View {
 
     @State private var model = PekistirmeModeli()
     @State private var altSayfa: AltSayfa = .ana
-    /// Z3u: ana ekranın kaydırılacağı bölüm (eski Dersler / Başka turlar sekmelerinin yerine: "turlar" → Derinleşmek istersen)
+    /// Ana ekranın gideceği bölüm ("tekrar": günlük tekrar; "turlar": Z6 Dersler ve turlar yaprağı, Turlar sekmesi)
     @State private var kaydirHedefi: String?
     @State private var onayKipi: PekistirmeKipi?
     @State private var onaySeviyesi: Int?
@@ -621,7 +621,8 @@ struct CalisDersSayfasi: View {
 }
 
 #if DEBUG
-/// CI karşılaştırması (C2): `-calisKaydir tekrar|turlar|yuk|salon` yerli Çalış ekranını ilgili bölüme kaydırır ve
+/// CI karşılaştırması (C2): `-calisKaydir tekrar|turlar|salon` yerli Çalış ekranını ilgili bölüme kaydırır (Z6: turlar
+/// Dersler ve turlar yaprağını açar) ve
 /// `tmp/calis-hazir` işaret dosyasını yazar.
 enum CalisKarsilastirma {
     static var bolum: String? { NoraSanatApp.arguman("-calisKaydir") }

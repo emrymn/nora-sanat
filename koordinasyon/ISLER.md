@@ -212,6 +212,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z5a | Sanatçı sayfası yeni tasarım 1/3 (Atlas-Sanatci paketi): tam ekran portre, ad · telaffuz · imza, "Hayatı ve eserleri", biyografi özeti ve tam metin, kitap kapaklı hikâye kartı, sayfaya özel ışık | K | — | 1 | birleşti (#112, 2026-12-12) |
 | Z5b | Sanatçı sayfası yeni tasarım 2/3: eser seçkisi (yaldızlı çerçeve, kırpmasız, eşzamanlı küçük resimler, arka ışık, "Galeride gez") ve Tümü ekranı (büyük ve ikili sıralar, arama, yıla göre) | K | Z5a | 1 | birleşti (#113, 2026-12-12) |
 | Z5c | Sanatçı sayfası yeni tasarım 3/3: galeri odası (duvar, tablonun renklerinden haleler, ışık 1,25 sn, eser geçişleri) ve tam ekran (630/480 ms, "Ayrıntılı incele") | K | Z5b | 1 | birleşti (#114, 2026-12-12) |
+| Z6 | Çalış ana ekranı: 28 dönemin ders girişi (Claude-Calis-28: dönemin kapağı, rengi, mührü, süsü, geçişleri; Günlük tekrar · Dersler ve turlar yan yana, yaprakta arama ve dört tur) | K | Z5c | 1 | sürüyor |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1496,6 +1497,14 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Çekirdek:** `TabloRenkleri.hale` (en ağır üç ton dilimi, canlı aralığa getirilir; testli). Uygulamada `TabloRengi.hale` (adres başına bir kez; piksel çıkarımı `cift` ile ortak).
 - **Silindi:** kullanılmayan `SanatciKunyesi.swift` ve `EserSeridi` (`SanatciUst` konu sayfalarında kullanıldığı için duruyor).
 - **Görülmedi:** simülatör görüntüsü odayı açmaz (dokunma gerekir); telefonda deneme listesi Z5c-1…3.
+### Z6 · Çalış: 28 dönemin ders girişi (Claude)
+**Devir notu:** Claude, 2026-12-13 · dal `claude/Z6-calis-donemler`. Kaynak: Claude-Calis-28 paketi (Claude.txt, Calis.pdf, Calis.jpg, Kaynak/index.html `items`, `pathsByEra`, `shapes`, `wing`, `.seal`, `show()`).
+- **Çekirdek:** `Calis/DonemTasarimlari.swift`: 28 dönemin mavisi/altını, kapak odağı, mühür yaprağı ve biçimi, `tamGoster` (3, 24, 27), esere özgü ipucu, kenar süsü (`pathsByEra`, `repeat()` açılmış). `muhur`, `sus` (390×160, aynalı; ilk dönem özgün kanat ve mühür), `eserOzel` (kapak eseri paketteki örnekle aynıysa odak + ipucu, değilse nil), `eslesir` (Türkçe küçük harf, dönem + sanatçı adı), `dugmeYazisi`, `adimIpucu`. Testler `DonemTasarimlariTests`.
+- **Ekran (`CalisAnaGorunumu`):** kapak (boyun %36'sı; 16 sn `KapakYuruyusu`, merkezi eserin odağı; hareket kapalıysa durur), "Çalış" + saat "Bugün · N dk" (oturum süresi), imza; kemerli içerik, mühür, süs, üst yazı ("Bugünün dersi · N dk" / "Dönem dersi · 05 / 28"), ‹ başlık ›, künye (açık sanatçı sayısı · ayrıntı/adım/tamam), adımlar (`dersAdimlari`: Gör içeriği yoksa Öğren'le başlar) + Harita (yalnız ders bitince açık), ipucu, tek dolu düğme (adımı açar; süren adımda "… adımına devam", biten adımda "yeniden aç"), Günlük tekrar | Dersler ve turlar. Dönem geçişi yatay kaydırma, oklar ya da VoiceOver ayarı; resim .25→1 / 24 px 520 ms, yazılar 0→1 / 14 px 400 ms.
+- **Yaprak (`CalisDonemGirisi.swift`):** Dönemler (arama, iki sütun kemerli katalog, seçilende altın çizgi + ✓, kilitliler soluk ve kilitli) ve Turlar (Döneme göre, Bölüm turu, Konu turu, Karşılaştır; hata varsa Hatalarım). Tur yaprak kapanınca açılır.
+- **Kaldırılanlar:** hafıza ritmi (takvim), dönem yolu, derinleşmek istersen; `calis:yuk` ekran görüntüsü. Kilitli dönem: ipucunda kilit yazısı, düğme "Konuları gör" (`#/ilerleme`). Çekirdekteki eski ritim/yay işlevleri kaldı (kullanılmıyor).
+- **Kararlar:** Gece temasında başlık mavisi ve altın açılır, düğme koyu mavide kalır. Kapak eseri gerçek veriden (`dersKapakEseri`; kilitli derste akımın en bilinen eseri). Üst yazı büyük harf değil (uygulamanın üst yazıları gibi; OCR "Bugünün dersi").
+- **Görülmedi:** dönem geçişleri, kaydırma ve yaprak telefonda denenmeli: Z6-1…Z6-5.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması

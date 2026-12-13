@@ -98,6 +98,11 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z5c-1) Seçkide çerçeveye dokun: çerçeve galeri odasında yerine uçar; üstte "GALERİ · 01 / 05". ‹ › ile, küçük resimlerle ya da tabloyu yana kaydırarak eser değiştir: eski çerçeve döner gibi çıkar, yenisi girer; ad ve yıl sonra belirir. Sol üst geri → sanatçı sayfası aynı yerde.
 - [ ] (Z5c-2) Odada ay/güneş: duvar 1,25 sn'de kâğıt rengine döner, tablonun renklerinden haleler belirir (tablonun kendisi değişmez). Geri dönünce sayfa da aynı ışıkta.
 - [ ] (Z5c-3) Odada ya da Tümü'nde esere dokun: tablo koyu zeminde büyür; ✕ ile aynı yere küçülerek döner. "Ayrıntılı incele" eski yakınlaştırmalı görüntüleyiciyi açar. Hareket "Kapalı"yken hepsi anında.
+- [ ] (Z6-1) Çalış: kapakta bugünün dersinin eseri yavaşça yakınlaşıp uzaklaşır (16 sn); üstte "Çalış" ve saat simgeli "Bugün · N dk". Hareket "Kapalı"yken resim durur.
+- [ ] (Z6-2) Kapağı ya da başlığı yana kaydır veya başlığın yanındaki ‹ › oklara dokun: dönem değişir; resim, renkler, mühür, kenar süsü ve imza dönemine göre gelir (28 dönem, sonda başa döner). Kilitli dönemde ipucu "Konu N'de açılır", düğme "Konuları gör".
+- [ ] (Z6-3) Adımlara (Gör, Öğren, Ayırt et, Harita) dokun: ipucu ve düğme değişir; düğme o adımı açar. Biten adımda yeşil ✓; Harita ders bitmeden soluk ve kapalı. Gör'ü olmayan derste ilk adım Öğren.
+- [ ] (Z6-4) "Günlük tekrar" ile "Dersler ve turlar" yan yana; Günlük tekrar karışık turu açar, kart sayısı ve süre doğru.
+- [ ] (Z6-5) "Dersler ve turlar": Dönemler'de ara (ör. "monet", "barok"), bir döneme dokun → yaprak kapanır, o dönem gelir. Turlar'da dört tur (Döneme göre, Bölüm, Konu, Karşılaştır) mevcut ekranları açar.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
 - [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
 - [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.

@@ -1,9 +1,12 @@
-// Z3u: Çalış ana ekranı Neon'un "Yön 4 · Bugünün oturumu" tasarımıyla (dal neon/calis-tasarim, PR #55:
-// tasarim/calis/yon-4.html, BENIOKU.md "Yön 4"; kullanıcı olduğu gibi onayladı). Sıra: kenardan kenara kapak, bugünün dersi +
-// günlük tekrar, hafıza ritmi (14 gün, 2×7), dönem yolu (+ yolculuk ufku), derinleşmek istersen (başka turlar).
-// Davranış ve veriler sitenin kurallarından: js/ekranlar/ders.js (dersMenusu, bugunKarti, tekrarKarti, kilitliSatir),
-// js/ekranlar/soruTurlari.js (soruTurlariHtml, hatalarSatiri), js/ekranlar/calisma.js (yukGrafigi) @ a866b86.
-// Süreler, ritim yazıları ve akım yayı `CalisOturumu`'nda (Z3u, yeni, sitede yok).
+// Z6: Çalış ana ekranı, 28 dönemin ders girişi (Claude-Calis-28 paketi: Claude.txt, Calis.pdf, Calis.jpg,
+// Kaynak/index.html). Sıra: kenardan kenara kapak (16 sn yakınlaşma, odak dönemin eserinde), kemerli içerik (dönemin
+// mührü ve kenar süsü), ders (üst yazı, ‹ başlık ›, künye), adımlar (Gör · Öğren · Ayırt et · Harita), ipucu, tek dolu
+// düğme, yan yana Günlük tekrar | Dersler ve turlar. Dönemler arasında yatay kaydırma ya da başlığın yanındaki oklarla
+// geçilir; "Dersler ve turlar" yaprağında dönem/sanatçı araması ve dört tur var. Takvim, oynat/durdur ve "yarın" yok.
+// Dönemin rengi, odağı, mührü, süsü ve ipucu `DonemTasarimlari`'nda (NoraCekirdek). İlerleme, kilit, adımlar, süreler,
+// sanatçı sayıları ve kapak eseri uygulamanın gerçek verisinden: `CalisDersKurallari` (dersAdimlari, dersBilgisi,
+// dersKapakEseri, haritaBilgisi, davet), `CalisOturumu` (süreler, kilitli satır), `CalisKurallari` (tur bilgileri).
+// Önceki Yön 4 düzeni (Z3u: hafıza ritmi, dönem yolu, derinleşmek istersen) bu girişle yer değiştirdi.
 import NoraCekirdek
 import SwiftUI
 
@@ -11,31 +14,41 @@ import SwiftUI
 @MainActor
 struct CalisAnaGorunumu: View {
     @Bindable var model: PekistirmeModeli
-    /// Ekranın kaydırılacağı bölüm ("tekrar", "yuk", "turlar"); kaydırınca nil yapılır. CalisSekmesi Başka turlar
-    /// adresinde "turlar" verir (eski Dersler / Başka turlar sekmelerinin yerine).
+    /// Ekranın gideceği bölüm ("tekrar": günlük tekrar, "turlar": Dersler ve turlar yaprağı Turlar sekmesinde); işlenince
+    /// nil yapılır. CalisSekmesi Başka turlar adresinde "turlar" verir.
     @Binding var kaydirHedefi: String?
     let turBaslat: (PekistirmeKipi, Int?) -> Void
     let derseGit: (String) -> Void
-    /// Dersin adımını açar (`dersAdresi(akim, adim)`: adım düğümleri ve devam düğmesi)
+    /// Dersin adımını açar (`dersAdresi(akim, adim)`)
     let adimaGit: (String, DersAdimi) -> Void
     let donemlereGit: (_ salonlaraIn: Bool) -> Void
     let adreseGit: (String) -> Void
 
     @Environment(TemaDeposu.self) private var tema
+    @Environment(\.accessibilityReduceMotion) private var sistemHareketAz
     @State private var ustCubukAcik = false
-    @State private var secilenGun = 0
     /// İlk kullanım (ek 03): "Kursta nerede kaldın?" seçiminin onayı
     @State private var ilkOnay: (konu: Konu, toplu: BenPanosu.TopluIsleme)?
+    /// Gösterilen dönemin akımı (nil: bugünün dersi)
+    @State private var seciliAkim: String?
+    /// Seçili adım ("gor", "ogren", "ayirt", "harita"; nil: dersin sıradaki adımı)
+    @State private var seciliAdim: String?
+    /// Dersler ve turlar yaprağı (0: Dönemler, 1: Turlar)
+    @State private var yaprak: Int?
+    // Dönem geçişi: resim .25 → 1 saydamlık ve yön × 24 px (520 ms); yazılar 0 → 1 ve yön × 14 px (400 ms)
+    @State private var resimSaydam = 1.0
+    @State private var resimKay: CGFloat = 0
+    @State private var yaziSaydam = 1.0
+    @State private var yaziKay: CGFloat = 0
 
-    /// Tasarımın yan boşluğu (`.ekran-ic { padding: 0 20px }`)
-    private let yan: CGFloat = 20
+    private var hareketAz: Bool { HareketAzaltildi.mi(sistemHareketAz, tema) }
 
     var body: some View {
         let r = tema.renkler
         if let katalog = model.katalog, let il = model.ilerleme {
             GeometryReader { geo in
-                let ust = geo.safeAreaInsets.top
-                anaEkran(katalog: katalog, il: il, ust: ust, genislik: geo.size.width)
+                anaEkran(katalog: katalog, il: il, ust: geo.safeAreaInsets.top,
+                         boyut: CGSize(width: geo.size.width, height: geo.size.height + geo.safeAreaInsets.top))
             }
         } else if model.hata == nil {
             ProgressView("Çalış hazırlanıyor…")
@@ -55,86 +68,97 @@ struct CalisAnaGorunumu: View {
         }
     }
 
-    private func anaEkran(katalog: SiteKatalogu, il: Ilerleme, ust: CGFloat, genislik: CGFloat) -> some View {
+    // MARK: Veriler
+
+    /// Ders girişinin bir dönemi: dersin gerçek bilgisi (kilitliyse de kurulur), kilidi, kapak eseri ve tasarımı
+    struct DonemDersi: Identifiable {
+        var id: String { akim }
+        let akim: String
+        let durum: AkimDurumu
+        let bilgi: DersBilgisi
+        let kapak: Eser?
+        let tasarim: DonemTasarimi
+        /// Akımın bütün sanatçılarının adları (arama ve kilitli dönemin künyesi)
+        let sanatcilar: [String]
+        var acik: Bool { durum.acik }
+    }
+
+    /// Dersi olan bütün dönemler ders sırasıyla (`dersMenusu`'nun açık + kilitli sırası)
+    static func donemDersleri(_ model: PekistirmeModeli, katalog: SiteKatalogu, il: Ilerleme, aciklar: [DersBilgisi])
+        -> [DonemDersi] {
+        let durumlar = Kilit.akimDurumlari(katalog.akimlar, katalog.sanatcilar, islenen: il.islenenKume)
+        return durumlar.compactMap { d -> DonemDersi? in
+            guard let b = aciklar.first(where: { $0.akim == d.ad })
+                ?? CalisDersKurallari.dersBilgisi(kaynak: model.dersKaynagi, yuruyus: model.yuruyus,
+                                                  katalog: katalog, ilerleme: il, akim: d.ad)
+            else { return nil }
+            let hepsi = katalog.sanatcilar.filter { $0.akim == d.ad }
+            let kapak = CalisDersKurallari.dersKapakEseri(b, katalog: katalog, kotuler: il.kotuGorseller)
+                ?? hepsi.lazy.compactMap { Temsil.enBilinen(katalog.eserler($0.id), kotuler: il.kotuGorseller) }.first
+            let t = DonemTasarimlari.tasarim(akim: d.ad) ?? Self.yedekTasarim(d.ad)
+            return DonemDersi(akim: d.ad, durum: d, bilgi: b, kapak: kapak, tasarim: t, sanatcilar: hepsi.map(\.ad))
+        }
+    }
+
+    /// Pakette olmayan (yeni eklenmiş) bir dersin görünüşü: ilk dönemin renkleri, düz mühür ve süs
+    static func yedekTasarim(_ akim: String) -> DonemTasarimi {
+        var t = DonemTasarimlari.hepsi[0]
+        t.akim = akim
+        t.eser = ""
+        t.motif = DonemTasarimlari.hepsi[1].motif
+        return t
+    }
+
+    // MARK: Ekran
+
+    private func anaEkran(katalog: SiteKatalogu, il: Ilerleme, ust: CGFloat, boyut: CGSize) -> some View {
         let acikSanatcilar = il.acikSanatcilar(katalog.sanatcilar)
         let dersler = Self.dersler(model, katalog: katalog, il: il)
-        let bugunDers = dersler.bugun
+        let liste = Self.donemDersleri(model, katalog: katalog, il: il, aciklar: dersler.acik)
         let karisik = CalisKurallari.turBilgisi(sanatcilar: katalog.sanatcilar, ilerleme: il, bugun: model.bugun, karisik: true)
+        let bugunDers = acikSanatcilar.isEmpty ? nil : dersler.bugun
         let dersDakika = bugunDers.map(CalisOturumu.dersKalanDakika) ?? 0
         let oturumDakika = acikSanatcilar.isEmpty ? 0 : CalisOturumu.oturumDakikasi(dersDakika: dersDakika, tekrar: karisik)
-        // Kapak: bugünün dersinin kapağı; ders yoksa (hepsi bitti) ilk açık dersin
-        let kapakDersi = bugunDers ?? dersler.acik.first
-        let kapakEser = kapakDersi.flatMap { CalisDersKurallari.dersKapakEseri($0, katalog: katalog, kotuler: il.kotuGorseller) }
-        // Kaydırınca bölüm üst çubuğun altında kalmasın
+        let baslangic = liste.firstIndex { $0.akim == bugunDers?.akim } ?? liste.firstIndex(where: \.acik) ?? 0
+        let i = seciliAkim.flatMap { a in liste.firstIndex { $0.akim == a } } ?? baslangic
+        let yan = min(29, max(17, boyut.width * 0.06))
+        let kapakBoyu = min(360, max(250, boyut.height * (boyut.height >= 890 ? 0.38 : boyut.height < 745 ? 0.3 : 0.36)))
         let payi = ust + 52
 
         return ZStack(alignment: .top) {
             ScrollViewReader { kaydir in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        kapakSahnesi(
-                            eser: kapakEser,
-                            akim: kapakDersi?.akim,
-                            katalog: katalog,
-                            dakika: oturumDakika,
-                            konum: CalisKurallari.konumYazisi(islenen: il.islenenKume),
-                            ust: ust,
-                            genislik: genislik
-                        )
-                        .background(
-                            GeometryReader { g in
-                                Color.clear.preference(key: CalisBaslikKonumu.self, value: g.frame(in: .named("calis-kaydir")).maxY)
-                            }
-                        )
-
-                        VStack(alignment: .leading, spacing: 0) {
-                            if let tur = model.kayit, !tur.bitti {
-                                CalisDevamKarti(model: model, tur: tur) {
-                                    model.turAcik = true
-                                } bitir: {
-                                    Task { await model.yarimBitir() }
-                                }
-                                .padding(.bottom, 20)
-                            }
-
-                            if acikSanatcilar.isEmpty {
-                                bosAcikKutu(katalog: katalog, il: il)
-                            } else {
-                                if let b = bugunDers {
-                                    bugununDersi(b, dakika: dersDakika, katalog: katalog, il: il)
-                                    oturumBagi
-                                } else if !dersler.acik.isEmpty {
-                                    tumDerslerBittiKarti
-                                        .padding(.bottom, 16)
-                                }
-                                tekrarDuragi(karisik, acikDersler: dersler.acik, katalog: katalog, il: il)
-                                    .kaydirmaCapasi("tekrar", pay: payi)
-
-                                hafizaRitmi(il: il, acikIdler: acikSanatcilar.map(\.id))
-                                    .kaydirmaCapasi("yuk", pay: payi)
-
-                                donemYolu(
-                                    aciklar: dersler.acik,
-                                    kilitliler: dersler.kilitli,
-                                    bugunku: dersler.bugunkuAkim,
-                                    katalog: katalog,
-                                    il: il
+                    VStack(spacing: 0) {
+                        if liste.indices.contains(i) {
+                            let d = liste[i]
+                            kapak(d, katalog: katalog, dakika: oturumDakika, ust: ust, en: boyut.width, boy: kapakBoyu, yan: yan)
+                                .background(
+                                    GeometryReader { g in
+                                        Color.clear.preference(key: CalisBaslikKonumu.self, value: g.frame(in: .named("calis-kaydir")).maxY)
+                                    }
                                 )
-
-                                baskaTurlar(katalog: katalog, il: il)
-                                    .kaydirmaCapasi("turlar", pay: payi)
-                            }
+                                .simultaneousGesture(donemKaydirma(i, liste))
+                            icerik(d, i: i, liste: liste, bugun: d.akim == bugunDers?.akim, dersDakika: dersDakika,
+                                   karisik: karisik, katalog: katalog, il: il, yan: yan, ekranBoyu: boyut.height, payi: payi,
+                                   bosAcik: acikSanatcilar.isEmpty)
+                                .padding(.top, -21)
+                        } else {
+                            // Ders kaynağı yüklenemediyse yalnız başlık, günlük tekrar ve turlar
+                            Color.clear.frame(height: ust + 20)
+                            Text("Dersler yüklenemedi; bağlantı gelince yeniden dene.")
+                                .font(Yazi.okuma(17, italik: true))
+                                .foregroundStyle(Color(tema.renkler.murekkep2))
+                                .padding(.horizontal, yan)
+                            ikili(liste: liste, i: 0, karisik: karisik, katalog: katalog, il: il)
+                                .kaydirmaCapasi("tekrar", pay: payi)
+                                .padding(.horizontal, yan)
                         }
-                        .padding(.horizontal, yan)
-                        // `.ekran-ic { margin-top: -22px }`: içerik kapağın erimesine biner
-                        .padding(.top, -22)
-                        .padding(.bottom, 128)
-                        .frame(maxWidth: 640, alignment: .leading)
-                        .frame(maxWidth: .infinity)
                     }
+                    .padding(.bottom, 128)
                 }
                 .coordinateSpace(name: "calis-kaydir")
                 .ignoresSafeArea(.container, edges: .top)
+                .background(Color(tema.renkler.zemin))
                 .onPreferenceChange(CalisBaslikKonumu.self) { maxY in
                     let acik = maxY < ust + 64
                     if acik != ustCubukAcik {
@@ -143,16 +167,23 @@ struct CalisAnaGorunumu: View {
                 }
                 .onChange(of: kaydirHedefi, initial: true) { _, hedef in
                     guard let hedef else { return }
+                    kaydirHedefi = nil
+                    if hedef == "turlar" {
+                        yaprak = 1
+                        return
+                    }
                     Task {
                         try? await Task.sleep(nanoseconds: 150_000_000)
-                        withAnimation(tema.ayar.hareketAzaltilmis ? nil : .easeInOut(duration: 0.35)) {
+                        withAnimation(hareketAz ? nil : .easeInOut(duration: 0.35)) {
                             kaydir.scrollTo(hedef, anchor: .top)
                         }
-                        kaydirHedefi = nil
                     }
                 }
                 #if DEBUG
-                .task { await CalisKarsilastirma.kaydir(kaydir) }
+                .task {
+                    if CalisKarsilastirma.bolum == "turlar" { yaprak = 1 }
+                    await CalisKarsilastirma.kaydir(kaydir)
+                }
                 #endif
             }
 
@@ -161,6 +192,632 @@ struct CalisAnaGorunumu: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
+        .sheet(isPresented: Binding(get: { yaprak != nil }, set: { if !$0 { yaprak = nil } })) {
+            DerslerVeTurlarYapragi(
+                model: model,
+                liste: liste,
+                seciliAkim: liste.indices.contains(i) ? liste[i].akim : nil,
+                baslangicSekmesi: yaprak ?? 0,
+                turlar: turSatirlari(katalog: katalog, il: il),
+                sec: { akim in
+                    if let yeni = liste.firstIndex(where: { $0.akim == akim }) {
+                        donemGoster(yeni, yon: yeni < i ? -1 : 1, liste: liste)
+                    }
+                }
+            )
+        }
+    }
+
+    // MARK: Kapak (`.hero`): kenardan kenara, 16 sn yakınlaşma
+
+    private func kapak(_ d: DonemDersi, katalog: SiteKatalogu, dakika: Int, ust: CGFloat, en: CGFloat, boy: CGFloat, yan: CGFloat)
+        -> some View {
+        let ozel = DonemTasarimlari.eserOzel(d.tasarim, eserAdi: d.kapak?.gorunenAd)
+        let imza = ozel != nil ? d.tasarim.sanatci : (d.kapak.flatMap { katalog.bilinenAd($0.sid) } ?? "")
+        return ZStack(alignment: .topLeading) {
+            Button {
+                if d.acik { derseGit(d.akim) }
+            } label: {
+                ZStack {
+                    KapakUstu.zemin
+                    if let eser = d.kapak {
+                        kapakResmi(eser, ozel: ozel, en: en, boy: boy)
+                            .id(eser.anahtar)
+                    }
+                }
+                .frame(width: en, height: boy)
+                .clipped()
+                .opacity(resimSaydam)
+                .offset(x: resimKay)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!d.acik)
+            .accessibilityLabel(d.kapak.map { "\($0.gorunenAd), \(katalog.bilinenAd($0.sid) ?? "")" } ?? "\(d.akim) kapağı")
+            .accessibilityHint(d.acik ? "\(d.akim) dersini açar" : "")
+
+            // `.art:after`: üstte ve altta koyu erime
+            LinearGradient(
+                stops: [
+                    .init(color: Color(red: 16 / 255, green: 13 / 255, blue: 23 / 255).opacity(0.67), location: 0),
+                    .init(color: .clear, location: 0.29),
+                    .init(color: .clear, location: 0.65),
+                    .init(color: Color(red: 18 / 255, green: 15 / 255, blue: 27 / 255).opacity(0.6), location: 1),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(width: en, height: boy)
+            .allowsHitTesting(false)
+
+            // `header`: "Çalış" ve saat simgesiyle oturumun süresi
+            HStack(alignment: .center, spacing: 10) {
+                Text("Çalış")
+                    .font(Yazi.serif(32, stil: .largeTitle))
+                    .tracking(-1)
+                    .foregroundStyle(Color(red: 1, green: 252 / 255, blue: 244 / 255))
+                    .shadow(color: Color(red: 38 / 255, green: 29 / 255, blue: 18 / 255).opacity(0.65), radius: 6, y: 1)
+                    .accessibilityAddTraits(.isHeader)
+                // A2: geliştirici modu açıkken "Deneme" (çözülenler sayılmaz)
+                if model.ilerleme?.gelistiriciModu == true { DenemeIsareti(kapakUstu: true) }
+                Spacer(minLength: 0)
+                if dakika > 0 {
+                    HStack(spacing: 7) {
+                        SimgeSekli(komutlar: SVGYolu.komutlar(d: DonemCizimi.saat))
+                            .stroke(style: StrokeStyle(lineWidth: 1.45, lineCap: .round, lineJoin: .round))
+                            .frame(width: 16, height: 16)
+                        Text("Bugün · \(dakika) dk")
+                            .font(Yazi.giris(13, stil: .footnote))
+                    }
+                    .foregroundStyle(Color(red: 1, green: 252 / 255, blue: 244 / 255))
+                    .shadow(color: Color(red: 38 / 255, green: 29 / 255, blue: 18 / 255).opacity(0.65), radius: 6, y: 1)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Bugünün oturumu yaklaşık \(dakika) dakika")
+                    .accessibilityIdentifier("ders-konum")
+                }
+            }
+            .padding(.horizontal, yan)
+            .padding(.top, ust + 10)
+            .frame(width: en, alignment: .leading)
+            .allowsHitTesting(model.ilerleme?.gelistiriciModu == true)
+
+            // `.signature`: sanatçının imzası
+            if !imza.isEmpty {
+                Text(imza)
+                    .font(Yazi.okuma(16, italik: true, stil: .callout))
+                    .foregroundStyle(Color(red: 1, green: 245 / 255, blue: 227 / 255))
+                    .shadow(color: Color(red: 23 / 255, green: 20 / 255, blue: 19 / 255), radius: 4)
+                    .lineLimit(1)
+                    .opacity(yaziSaydam)
+                    .offset(x: yaziKay)
+                    .padding(.horizontal, yan)
+                    .frame(width: en, height: boy - 37, alignment: .bottomLeading)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(width: en, height: boy)
+    }
+
+    @ViewBuilder
+    private func kapakResmi(_ eser: Eser, ozel: (odak: [Double], ipucu: String, tam: Bool)?, en: CGFloat, boy: CGFloat)
+        -> some View {
+        let url = model.gorsel(eser, 960)
+        let capa = UnitPoint(x: (ozel?.odak[0] ?? 50) / 100, y: (ozel?.odak[1] ?? 40) / 100)
+        if ozel?.tam == true {
+            // `.art.full`: resim kırpılmaz; arkada bulanık ve kararmış kopyası
+            ZStack {
+                UzakGorsel(url: url, icerik: .fill)
+                    .frame(width: en + 40, height: boy + 40)
+                    .blur(radius: 20)
+                    .brightness(-0.33)
+                UzakGorsel(url: url, icerik: .fit)
+                    .frame(width: en, height: boy)
+                    .modifier(KapakYuruyusu(capa: capa))
+            }
+            .task(id: eser.anahtar) { ZeminTablosu.shared.son[.calis] = url }
+        } else {
+            UzakGorsel(url: url, icerik: .fill, odak: ozel?.odak)
+                // Z3c: Çalış'ın zemini bu tablonun renklerinden
+                .task(id: eser.anahtar) { ZeminTablosu.shared.son[.calis] = url }
+                .frame(width: en, height: boy)
+                .modifier(KapakYuruyusu(capa: capa))
+        }
+    }
+
+    // MARK: İçerik (`.content`): kemer, mühür, süs, ders, adımlar, düğme, ikili
+
+    private func icerik(
+        _ d: DonemDersi, i: Int, liste: [DonemDersi], bugun: Bool, dersDakika: Int, karisik: TurOzeti,
+        katalog: SiteKatalogu, il: Ilerleme, yan: CGFloat, ekranBoyu: CGFloat, payi: CGFloat, bosAcik: Bool
+    ) -> some View {
+        let r = tema.renkler
+        let renk = DonemRengi(tasarim: d.tasarim, koyu: r.koyu)
+        return VStack(spacing: 0) {
+            dersBasi(d, i: i, liste: liste, bugun: bugun, dersDakika: dersDakika, renk: renk, ekranBoyu: ekranBoyu)
+                .simultaneousGesture(donemKaydirma(i, liste))
+            adimBolumu(d, katalog: katalog, il: il, renk: renk, ekranBoyu: ekranBoyu)
+                .opacity(yaziSaydam)
+                .offset(x: yaziKay)
+
+            ikili(liste: liste, i: i, karisik: karisik, katalog: katalog, il: il)
+                .kaydirmaCapasi("tekrar", pay: payi)
+                .padding(.top, ekranBoyu < 780 ? 12 : (ekranBoyu < 846 ? 14 : 23))
+
+            if let tur = model.kayit, !tur.bitti {
+                CalisDevamKarti(model: model, tur: tur) {
+                    model.turAcik = true
+                } bitir: {
+                    Task { await model.yarimBitir() }
+                }
+                .padding(.top, 20)
+            }
+            if bosAcik {
+                bosAcikKutu(katalog: katalog, il: il)
+                    .padding(.top, 20)
+            }
+        }
+        .padding(.horizontal, yan)
+        .padding(.top, 21 + 17)
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity)
+        .background(alignment: .top) {
+            ZStack(alignment: .top) {
+                DonemZemini(renk: renk)
+                // `.ornament`: kenar süsü (yazılarla birlikte kayarak gelir)
+                DonemSusu(tasarim: d.tasarim, renk: renk)
+                    .frame(height: 127)
+                    .padding(.top, 21)
+                    .opacity(yaziSaydam)
+                    .offset(x: yaziKay)
+            }
+        }
+        .overlay(alignment: .top) {
+            DonemMuhru(tasarim: d.tasarim, renk: renk)
+                .offset(y: -18)
+        }
+    }
+
+    /// `.lesson`: üst yazı, oklu başlık ve künye
+    private func dersBasi(
+        _ d: DonemDersi, i: Int, liste: [DonemDersi], bugun: Bool, dersDakika: Int, renk: DonemRengi, ekranBoyu: CGFloat
+    ) -> some View {
+        let r = tema.renkler
+        let ust = bugun
+            ? (dersDakika > 0 ? "Bugünün dersi · \(dersDakika) dk" : "Bugünün dersi")
+            : "Dönem dersi · \(String(format: "%02d", i + 1)) / \(liste.count)"
+        let boyut = min(65, max(36, ekranBoyu * (ekranBoyu < 745 ? 0.05 : 0.063)))
+        return VStack(spacing: 0) {
+            Text(ust)
+                .font(Yazi.giris(13, agirlik: 500, stil: .footnote))
+                .tracking(0.6)
+                .foregroundStyle(renk.altin)
+                .lineLimit(1)
+                .accessibilityIdentifier("ders-ust-yazi")
+            HStack(spacing: 0) {
+                donemOku(geri: true, i: i, liste: liste, renk: renk)
+                Button {
+                    if d.acik { derseGit(d.akim) }
+                } label: {
+                    Text(d.akim)
+                        .font(Yazi.serif(boyut, italik: true, stil: .largeTitle))
+                        .tracking(-0.04 * boyut)
+                        .foregroundStyle(renk.mavi)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.4)
+                        .frame(maxWidth: .infinity, minHeight: boyut * 1.14)
+                        .opacity(yaziSaydam)
+                        .offset(x: yaziKay)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityHint(d.acik ? "Dersin sayfasını açar" : "")
+                .accessibilityAdjustableAction { yon in
+                    switch yon {
+                    case .increment: donemGoster(i + 1, yon: 1, liste: liste)
+                    case .decrement: donemGoster(i - 1, yon: -1, liste: liste)
+                    @unknown default: break
+                    }
+                }
+                donemOku(geri: false, i: i, liste: liste, renk: renk)
+            }
+            .padding(.horizontal, -14)
+            .padding(.top, 4)
+            .padding(.bottom, 6)
+            Text(kunye(d, bugun: bugun))
+                .font(Yazi.okuma(16, stil: .callout))
+                .foregroundStyle(Color(r.murekkep2))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("bugunun-dersi")
+    }
+
+    /// `.sub`: "9 sanatçı · 18 ayrıntı" (bugünün dersi Gör'le başlıyorsa), "· 2/3 adım", "· tamam"
+    private func kunye(_ d: DonemDersi, bugun: Bool) -> String {
+        let b = d.bilgi
+        let sanatci = d.acik ? b.acikSanatcilar.count : d.sanatcilar.count
+        let ikinci: String
+        if !d.acik {
+            ikinci = "\(b.adimlar.count) adım"
+        } else if b.durum.bitti {
+            ikinci = "ders tamam"
+        } else if b.durum.biten > 0 {
+            ikinci = "\(b.durum.biten)/\(b.adimlar.count) adım"
+        } else if bugun, b.adimlar.first == .gor, b.gor.toplam > 0 {
+            ikinci = "\(b.gor.toplam) ayrıntı"
+        } else {
+            ikinci = "\(b.adimlar.count) adım"
+        }
+        return "\(sanatci) sanatçı  ·  \(ikinci)"
+    }
+
+    private func donemOku(geri: Bool, i: Int, liste: [DonemDersi], renk: DonemRengi) -> some View {
+        Button {
+            donemGoster(i + (geri ? -1 : 1), yon: geri ? -1 : 1, liste: liste)
+        } label: {
+            SimgeSekli(komutlar: SVGYolu.komutlar(d: geri ? "M15 4L7 12L15 20" : "M9 4L17 12L9 20"))
+                .stroke(style: StrokeStyle(lineWidth: 1.45, lineCap: .round, lineJoin: .round))
+                .frame(width: 19, height: 19)
+                .foregroundStyle(renk.altin)
+                .frame(width: 44, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(liste.count < 2)
+        .accessibilityLabel(geri ? "Önceki dönem" : "Sonraki dönem")
+    }
+
+    // MARK: Adımlar, ipucu, düğme
+
+    /// Seçili adım: kullanıcının seçtiği, yoksa sıradaki adım; ders bittiyse Harita
+    private func etkinAdim(_ d: DonemDersi) -> String {
+        let b = d.bilgi
+        let gecerli = b.adimlar.map(\.rawValue) + ["harita"]
+        if let s = seciliAdim, gecerli.contains(s) { return s }
+        if !d.acik { return b.adimlar.first?.rawValue ?? "harita" }
+        if let a = b.durum.siradaki { return a.rawValue }
+        return b.durum.bitti ? "harita" : (b.adimlar.first?.rawValue ?? "harita")
+    }
+
+    private func adimBolumu(_ d: DonemDersi, katalog: SiteKatalogu, il: Ilerleme, renk: DonemRengi, ekranBoyu: CGFloat)
+        -> some View {
+        let r = tema.renkler
+        let b = d.bilgi
+        let secili = etkinAdim(d)
+        let ozel = DonemTasarimlari.eserOzel(d.tasarim, eserAdi: d.kapak?.gorunenAd)
+        let ipucu: String
+        if !d.acik {
+            ipucu = CalisOturumu.kilitliAltYazisi(d.durum, islenen: il.islenenKume)
+        } else if secili == "harita" {
+            if b.durum.bitti {
+                let h = CalisDersKurallari.haritaBilgisi(b, katalog: katalog, ilerleme: il,
+                                                         kaynak: model.dersKaynagi, yuruyus: model.yuruyus)
+                ipucu = CalisDersKurallari.davet(b, harita: h).duz
+            } else {
+                ipucu = DonemTasarimlari.adimIpucu("harita")
+            }
+        } else if secili == b.adimlar.first?.rawValue, let ozel {
+            ipucu = ozel.ipucu
+        } else {
+            ipucu = DonemTasarimlari.adimIpucu(secili)
+        }
+        let kucuk = ekranBoyu < 745
+        return VStack(spacing: 0) {
+            // `.steps`: Gör · Öğren · Ayırt et · Harita (Gör içeriği olmayan ders Öğren'le başlar)
+            HStack(spacing: 4) {
+                ForEach(b.adimlar, id: \.self) { a in
+                    let s = b.durum.adimlar.first { $0.adim == a }
+                    adimDugmesi(ad: a.ad, yol: DonemCizimi.adimSimgesi(a.rawValue), secili: secili == a.rawValue,
+                                bitti: s?.bitti ?? false, kapali: !d.acik, renk: renk, kucuk: kucuk) {
+                        secAdim(a.rawValue)
+                    }
+                }
+                adimDugmesi(ad: "Harita", yol: DonemCizimi.adimSimgesi("harita"), secili: secili == "harita",
+                            bitti: false, kapali: !d.acik || !b.durum.bitti, renk: renk, kucuk: kucuk) {
+                    secAdim("harita")
+                }
+            }
+            .padding(.top, kucuk ? 9 : 19)
+            .padding(.bottom, kucuk ? 3 : 8)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Ders adımları")
+
+            // `.hint`
+            Text(ipucu)
+                .font(Yazi.okuma(kucuk ? 15 : 17, italik: true, stil: .callout))
+                .foregroundStyle(Color(r.murekkep2))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 33)
+                .padding(.horizontal, 3)
+                .id(ipucu)
+                .transition(hareketAz ? AnyTransition.identity : AnyTransition.opacity.combined(with: .offset(y: 5)))
+                .accessibilityIdentifier("ders-ipucu")
+
+            asilDugme(d, secili: secili, renk: renk, kucuk: kucuk)
+                .padding(.top, 7)
+        }
+        .animation(hareketAz ? nil : .easeOut(duration: 0.28), value: secili)
+    }
+
+    private func secAdim(_ a: String) {
+        Titresim.secim()
+        seciliAdim = a
+    }
+
+    private func adimDugmesi(
+        ad: String, yol: String, secili: Bool, bitti: Bool, kapali: Bool, renk: DonemRengi, kucuk: Bool,
+        eylem: @escaping () -> Void
+    ) -> some View {
+        let r = tema.renkler
+        return Button(action: eylem) {
+            VStack(spacing: 5) {
+                ZStack(alignment: .topTrailing) {
+                    SimgeSekli(komutlar: SVGYolu.komutlar(d: yol))
+                        .stroke(style: StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round))
+                        .frame(width: kucuk ? 23 : 27, height: kucuk ? 23 : 27)
+                        .foregroundStyle(secili ? renk.altin : Color(r.murekkep2))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: kucuk ? 26 : 34)
+                    if bitti {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 7, weight: .heavy))
+                            .foregroundStyle(Color(r.zemin))
+                            .frame(width: 14, height: 14)
+                            .background(Circle().fill(Color(r.dogru)))
+                            .offset(x: -18, y: 0)
+                    }
+                }
+                Text(ad)
+                    .font(Yazi.okuma(kucuk ? 15 : 17, stil: .callout))
+                    .foregroundStyle(secili ? renk.mavi : Color(r.murekkep2))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .overlay(alignment: .bottom) {
+                        if secili {
+                            GeometryReader { g in
+                                renk.altin.frame(width: g.size.width * 0.9, height: 1)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .frame(height: 1)
+                            .offset(y: 4)
+                        }
+                    }
+            }
+            .frame(maxWidth: .infinity, minHeight: kucuk ? 53 : 64)
+            .contentShape(Rectangle())
+            .opacity(kapali && !secili ? 0.55 : 1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(ad)\(bitti ? ", tamam" : "")\(kapali && ad == "Harita" ? ", ders bitince açılır" : "")")
+        .accessibilityAddTraits(secili ? .isSelected : [])
+    }
+
+    /// `.primary`: seçili adımın tek dolu düğmesi (dönemin mavisi, iç altın çizgi)
+    private func asilDugme(_ d: DonemDersi, secili: String, renk: DonemRengi, kucuk: Bool) -> some View {
+        let b = d.bilgi
+        let adim = DersAdimi(rawValue: secili)
+        let yazi: String
+        var sag = ""
+        var etkin = true
+        if !d.acik {
+            yazi = "Konuları gör"
+        } else if let a = adim {
+            let bitti = b.durum.adimlar.first { $0.adim == a }?.bitti ?? false
+            if bitti {
+                yazi = "\(a.ad) adımını yeniden aç"
+            } else if b.kayit[a].i > 0 {
+                yazi = "\(a.ad) adımına devam"
+            } else {
+                yazi = DonemTasarimlari.dugmeYazisi(a.rawValue, sanatciSayisi: b.acikSanatcilar.count)
+            }
+            let dk = CalisOturumu.dakika(CalisOturumu.adimKalani(b, a).saniye)
+            if dk > 0 { sag = "\(dk) dk" }
+        } else {
+            yazi = DonemTasarimlari.dugmeYazisi("harita", sanatciSayisi: 0)
+            etkin = b.durum.bitti
+        }
+        return Button {
+            if !d.acik {
+                adreseGit("#/ilerleme")
+            } else if let a = adim {
+                adimaGit(d.akim, a)
+            } else if b.durum.bitti {
+                adreseGit("#/harita")
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Text(yazi)
+                    .font(Yazi.okuma(kucuk ? 19 : 21))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .offset(y: 2)
+                Spacer(minLength: 4)
+                if !sag.isEmpty {
+                    Text(sag)
+                        .font(Yazi.giris(14))
+                        .foregroundStyle(Color(red: 250 / 255, green: 224 / 255, blue: 178 / 255))
+                }
+                KutuSekli(komutlar: SVGYolu.komutlar(d: DonemCizimi.ok), kutu: CGSize(width: 28, height: 18))
+                    .stroke(style: StrokeStyle(lineWidth: 1.45, lineCap: .round, lineJoin: .round))
+                    .frame(width: 26, height: 18)
+            }
+            .foregroundStyle(Color(red: 1, green: 249 / 255, blue: 233 / 255))
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: kucuk ? 46 : 58)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(LinearGradient(colors: [renk.dugme, renk.dugmeKoyu], startPoint: UnitPoint(x: 0, y: 0.2),
+                                         endPoint: UnitPoint(x: 1, y: 0.8)))
+                    .shadow(color: Color(red: 23 / 255, green: 47 / 255, blue: 72 / 255).opacity(0.12), radius: 7.5, y: 6)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color(red: 224 / 255, green: 187 / 255, blue: 116 / 255).opacity(0.42), lineWidth: 1)
+                    .padding(4)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .opacity(etkin ? 1 : 0.45)
+        }
+        .buttonStyle(.plain)
+        .disabled(!etkin)
+        .accessibilityHint(etkin ? "" : "Ders bitince harita sınavı açılır")
+        .accessibilityIdentifier("ders-devam")
+    }
+
+    // MARK: İkili (`.duet`): Günlük tekrar | Dersler ve turlar
+
+    private func ikili(liste: [DonemDersi], i: Int, karisik: TurOzeti, katalog: SiteKatalogu, il: Ilerleme) -> some View {
+        let r = tema.renkler
+        let n = liste.count
+        // `.cards img` src: pics[(current + 2 - j) % N]
+        let kartlar: [Eser] = n == 0 ? [] : (0..<3).compactMap { j in liste[((i + 2 - j) % n + n) % n].kapak }
+        let alt = karisik.toplam > 0
+            ? "\(karisik.toplam) kart  ·  \(karisik.yaklasikDakika) dk"
+            : CalisKurallari.turAltYazisi(karisik)
+        return HStack(spacing: 0) {
+            Button {
+                turBaslat(.sanatci(.karisik), nil)
+            } label: {
+                VStack(spacing: 5) {
+                    ZStack {
+                        ForEach(Array(kartlar.enumerated()), id: \.offset) { j, eser in
+                            let aci: Double = j == 0 ? -14 : (j == 1 ? 13 : 0)
+                            let x: CGFloat = j == 0 ? -4 : (j == 1 ? 4 : 0)
+                            UzakGorsel(url: model.gorsel(eser, 160), icerik: .fill)
+                                .frame(width: 29, height: 38)
+                                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                    .strokeBorder(Color(red: 1, green: 251 / 255, blue: 241 / 255), lineWidth: 2))
+                                .shadow(color: Color(red: 24 / 255, green: 17 / 255, blue: 17 / 255).opacity(0.28), radius: 3, y: 2)
+                                .rotationEffect(.degrees(aci), anchor: .bottom)
+                                .offset(x: x)
+                        }
+                    }
+                    .frame(width: 44, height: 45)
+                    .accessibilityHidden(true)
+                    Text("Günlük tekrar")
+                        .font(Yazi.okuma(19))
+                        .foregroundStyle(Color(r.murekkep))
+                    Text(alt)
+                        .font(Yazi.giris(12, stil: .caption1))
+                        .foregroundStyle(Color(r.murekkep2))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("karisik-dugme")
+
+            Button {
+                yaprak = 0
+            } label: {
+                VStack(spacing: 5) {
+                    KutuSekli(komutlar: SVGYolu.komutlar(d: DonemCizimi.kemerler), kutu: CGSize(width: 48, height: 40))
+                        .stroke(style: StrokeStyle(lineWidth: 1.1, lineCap: .round, lineJoin: .round))
+                        .frame(width: 48, height: 39)
+                        .foregroundStyle(Color(r.pirinc))
+                        .padding(.bottom, 1)
+                        .accessibilityHidden(true)
+                    Text("Dersler ve turlar")
+                        .font(Yazi.okuma(19))
+                        .foregroundStyle(Color(r.murekkep))
+                    Text("\(n) dönem · 4 tur")
+                        .font(Yazi.giris(12, stil: .caption1))
+                        .foregroundStyle(Color(r.murekkep2))
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .overlay(alignment: .leading) { Rectangle().fill(Color(r.kenar)).frame(width: 1) }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("dersler-turlar")
+        }
+        .padding(.vertical, 16)
+        .overlay(alignment: .top) { Rectangle().fill(Color(r.kenar)).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Color(r.kenar)).frame(height: 1) }
+    }
+
+    /// Yaprağın Turlar sekmesi: Döneme göre, Bölüm turu, Konu turu, Karşılaştır (+ hata varsa Hatalarım)
+    private func turSatirlari(katalog: SiteKatalogu, il: Ilerleme) -> [DerslerVeTurlarYapragi.Tur] {
+        let hatalar = CalisKurallari.hatalarBilgisi(sanatcilar: katalog.sanatcilar, ilerleme: il, bugun: model.bugun)
+        let bolumSayisi = CalisKurallari.bolumTuruKartSayisi(katalog: katalog, ilerleme: il)
+        let kars = CalisKurallari.karsilastirSecimi(katalog: katalog, ilerleme: il)
+        var l: [DerslerVeTurlarYapragi.Tur] = [
+            .init(id: "tur-donem", baslik: "Döneme göre", alt: "Bir sanat dönemi seç.", resim: 12) { donemlereGit(true) },
+            .init(id: "tur-bolum", baslik: "Bölüm turu",
+                  alt: bolumSayisi > 0 ? "Eserin hangi bölümde olduğunu bul." : "Haritada bir bölüm açılınca başlar.",
+                  resim: 19, etkin: bolumSayisi > 0) { turBaslat(.kursBolumu, nil) },
+            .init(id: "tur-ikonografi", baslik: "Konu turu", alt: "Resimdeki hikâyeyi tanı.", resim: 15) {
+                turBaslat(.ikonografi, nil)
+            },
+            .init(id: "tur-karsilastir", baslik: "Karşılaştır", alt: kars?.alt ?? "İki komşu dönem açılınca başlar.",
+                  resim: 1, etkin: kars != nil) {
+                if let kars { adreseGit(kars.adres) }
+            },
+        ]
+        if !hatalar.idler.isEmpty {
+            l.append(.init(id: "hatalar-satir", baslik: "Hatalarım",
+                           alt: "~\(TurOzeti(toplam: hatalar.idler.count).yaklasikDakika) dk · \(hatalar.altYazi)",
+                           resim: nil) { turBaslat(.sanatci(.hatalar), nil) })
+        }
+        return l
+    }
+
+    // MARK: Dönemler arası geçiş
+
+    /// `show(i, dir)`: döngülü; resim ve yazılar yönüne göre kayarak gelir (hareket azaltılmışsa anında)
+    private func donemGoster(_ yeni: Int, yon: CGFloat, liste: [DonemDersi]) {
+        guard !liste.isEmpty else { return }
+        let n = liste.count
+        let akim = liste[((yeni % n) + n) % n].akim
+        Titresim.secim()
+        if hareketAz {
+            seciliAkim = akim
+            seciliAdim = nil
+            return
+        }
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) {
+            seciliAkim = akim
+            seciliAdim = nil
+            resimSaydam = 0.25
+            resimKay = yon * 24
+            yaziSaydam = 0
+            yaziKay = yon * 14
+        }
+        Task { @MainActor in
+            withAnimation(.easeOut(duration: 0.52)) {
+                resimSaydam = 1
+                resimKay = 0
+            }
+            withAnimation(.easeOut(duration: 0.4)) {
+                yaziSaydam = 1
+                yaziKay = 0
+            }
+        }
+    }
+
+    /// Kapakta ve başlıkta yatay kaydırma: |dx| > 48 ve |dx| > 1,4 |dy|
+    private func donemKaydirma(_ i: Int, _ liste: [DonemDersi]) -> some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onEnded { v in
+                let dx = -v.translation.width, dy = -v.translation.height
+                guard liste.count > 1, abs(dx) > 48, abs(dx) > abs(dy) * 1.4 else { return }
+                let yon: CGFloat = dx > 0 ? 1 : -1
+                donemGoster(i + Int(yon), yon: yon, liste: liste)
+            }
     }
 
     /// Açık ve kilitli dersler, bugünün dersi (`dersMenusu`). Z3m: Çalış'ın rengi bugünün dersinin kapağından
@@ -192,121 +849,6 @@ struct CalisAnaGorunumu: View {
         )
         let bugunDers = acikDersler.first(where: { $0.akim == bugunkuAkim })
         return (acikDersler, kilitliDersler, bugunDers, bugunkuAkim)
-    }
-
-    // MARK: 1 · Kapak (`.sovale-sahne`): kenardan kenara, 16 sn yakınlaşma
-
-    private func kapakSahnesi(
-        eser: Eser?,
-        akim: String?,
-        katalog: SiteKatalogu,
-        dakika: Int,
-        konum: String,
-        ust: CGFloat,
-        genislik: CGFloat
-    ) -> some View {
-        let r = tema.renkler
-        // Tasarımda 312 px, 46'sı durum çubuğu
-        let yukseklik = 266 + ust
-        return ZStack(alignment: .topLeading) {
-            Button {
-                if let akim { derseGit(akim) }
-            } label: {
-                ZStack {
-                    KapakUstu.zemin
-                    if let eser {
-                        UzakGorsel(url: model.gorsel(eser, 960), icerik: .fill)
-                            // Z3c: Çalış'ın zemini bu tablonun renklerinden
-                            .task(id: eser.anahtar) { ZeminTablosu.shared.son[.calis] = model.gorsel(eser, 960) }
-                            .frame(width: genislik, height: yukseklik)
-                            .modifier(KapakYuruyusu())
-                    }
-                }
-                .frame(width: genislik, height: yukseklik)
-                .clipped()
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(akim == nil)
-            .accessibilityLabel(eser.map { "\($0.gorunenAd), \(katalog.bilinenAd($0.sid) ?? "")" } ?? "Bugünün dersi kapağı")
-            .accessibilityHint(akim.map { "\($0) dersini açar" } ?? "")
-
-            // Üstte hafif gölge (`::before`, 108 px) ve altta zemine erime (`::after`, 140 px)
-            VStack(spacing: 0) {
-                LinearGradient(colors: [KapakUstu.golge.opacity(0.62), KapakUstu.golge.opacity(0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 62 + ust)
-                Spacer(minLength: 0)
-                LinearGradient(
-                    stops: [
-                        .init(color: Color(r.zemin).opacity(0), location: 0),
-                        .init(color: Color(r.zemin).opacity(0.56), location: 0.54),
-                        .init(color: Color(r.zemin).opacity(0.94), location: 0.86),
-                        .init(color: Color(r.zemin), location: 1),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: 140)
-            }
-            .allowsHitTesting(false)
-
-            // `.sovale-ust`: "Çalış" ve süre/konum hapı
-            HStack(alignment: .center, spacing: 10) {
-                Text("Çalış")
-                    .font(Yazi.serif(30, agirlik: 500, stil: .largeTitle))
-                    .tracking(-0.3)
-                    .foregroundStyle(KapakUstu.yazi)
-                    .shadow(color: .black.opacity(0.45), radius: 7, y: 2)
-                    .accessibilityAddTraits(.isHeader)
-                // A2: geliştirici modu açıkken "Deneme" (çözülenler sayılmaz)
-                if model.ilerleme?.gelistiriciModu == true { DenemeIsareti(kapakUstu: true) }
-                Spacer(minLength: 0)
-                if dakika > 0 || !konum.isEmpty {
-                    (Text(dakika > 0 ? "~\(dakika) dk" : "").font(Yazi.sans(12.5, agirlik: 600)).foregroundColor(KapakUstu.altin)
-                        + Text(dakika > 0 && !konum.isEmpty ? " · " : "")
-                        + Text(konum))
-                        .font(Yazi.sans(12.5, agirlik: 500, stil: .footnote))
-                        .foregroundStyle(KapakUstu.yazi.opacity(0.94))
-                        .lineLimit(1)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(.ultraThinMaterial))
-                        .background(Capsule().fill(KapakUstu.golge.opacity(0.5)))
-                        .overlay(Capsule().strokeBorder(KapakUstu.yazi.opacity(0.22), lineWidth: 1))
-                        .environment(\.colorScheme, .dark)
-                        .accessibilityLabel([dakika > 0 ? "Bugünün oturumu yaklaşık \(dakika) dakika" : "", konum]
-                            .filter { !$0.isEmpty }.joined(separator: ", "))
-                        .accessibilityIdentifier("ders-konum")
-                }
-            }
-            .padding(.horizontal, yan)
-            .padding(.top, ust + 4)
-            .frame(width: genislik, alignment: .leading)
-
-            // Eser künyesi (`.odak-fisilti`): soluk nefes noktası, eser adı ve sanatçı
-            if let eser {
-                HStack(spacing: 7) {
-                    NefesNoktasi()
-                    Text([eser.gorunenAd, katalog.bilinenAd(eser.sid) ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(Yazi.okuma(12.5, italik: true, stil: .footnote))
-                        .foregroundStyle(KapakUstu.yazi.opacity(0.9))
-                        .lineLimit(1)
-                }
-                .padding(.leading, 8)
-                .padding(.trailing, 10)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(.ultraThinMaterial))
-                .background(Capsule().fill(KapakUstu.golge.opacity(0.48)))
-                .overlay(Capsule().strokeBorder(KapakUstu.yazi.opacity(0.16), lineWidth: 1))
-                .environment(\.colorScheme, .dark)
-                .padding(.leading, yan)
-                .padding(.trailing, yan + 40)
-                .frame(width: genislik, height: yukseklik - 46, alignment: .bottomLeading)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            }
-        }
-        .frame(width: genislik, height: yukseklik)
     }
 
     private var calisUstCubugu: some View {
@@ -379,903 +921,6 @@ struct CalisAnaGorunumu: View {
             Text(o.toplu.onayMetni)
         }
     }
-
-    // MARK: 2 · Bugünün dersi (`.oturum-bas`, `.akis-izi`, `.davet-metin`, `.asil-dugme`)
-
-    private func bugununDersi(_ b: DersBilgisi, dakika: Int, katalog: SiteKatalogu, il: Ilerleme) -> some View {
-        let r = tema.renkler
-        let kunye = CalisDersKurallari.dersKunyesi(b)
-        let dugme = CalisDersKurallari.devamDugmesi(b, sahne: true)
-        let alt = CalisOturumu.devamAltYazisi(b)
-        let harita = CalisDersKurallari.haritaBilgisi(
-            b,
-            katalog: katalog,
-            ilerleme: il,
-            kaynak: model.dersKaynagi,
-            yuruyus: model.yuruyus
-        )
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                UstYazi(dakika > 0 ? "Bugünün dersi · ~\(dakika) dk" : "Bugünün dersi")
-                Spacer(minLength: 0)
-                if !kunye.isEmpty {
-                    Text(kunye)
-                        .font(Yazi.sans(13, stil: .footnote))
-                        .foregroundStyle(Color(r.murekkep2))
-                        .lineLimit(1)
-                }
-            }
-            Button {
-                derseGit(b.akim)
-            } label: {
-                Text(b.akim)
-                    .font(Yazi.serif(36, agirlik: 500, stil: .largeTitle))
-                    .tracking(-0.54)
-                    .cssSatir(.serif, 36, 37.1)
-                    .foregroundStyle(Color(r.murekkep))
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.top, 5)
-
-            adimIzi(b)
-                .padding(.top, 16)
-
-            if b.durum.siradaki != .gor {
-                dersDavetMetni(b, harita: harita)
-                    .padding(.top, 10)
-            }
-
-            // Ekrandaki tek dolu düğme
-            Button {
-                if let a = dugme.adim { adimaGit(b.akim, a) } else { derseGit(b.akim) }
-            } label: {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(dugme.baslik)
-                            .font(Yazi.sans(15, agirlik: 600))
-                        let altYazi = alt.isEmpty ? dugme.alt : alt
-                        if !altYazi.isEmpty {
-                            Text(altYazi)
-                                .font(Yazi.sans(12.5, stil: .footnote))
-                                .opacity(0.72)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 17, weight: .medium))
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(Color(r.zemin))
-                .padding(.leading, 22)
-                .padding(.trailing, 18)
-                .padding(.vertical, 8)
-                .frame(minHeight: 54)
-                .background(Capsule().fill(Color(r.murekkep)))
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 16)
-            .accessibilityIdentifier("ders-devam")
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("bugunun-dersi")
-    }
-
-    /// `.akis-izi`: Gör → Öğren → Ayırt et düğümleri tek hatta, sonda soluk Harita (BENIOKU: bilinçli ayrılış)
-    private func adimIzi(_ b: DersBilgisi) -> some View {
-        let r = tema.renkler
-        let adimlar = b.durum.adimlar
-        let sutun = adimlar.count + 1
-        // Dolgu: sıradaki düğüme kadar, oradan bir sonraki düğüme doğru adımın ilerlemesinin yarısı kadar
-        let siraIndeksi = adimlar.firstIndex { !$0.bitti } ?? adimlar.count
-        let siraOrani = siraIndeksi < adimlar.count ? adimlar[siraIndeksi].i : 0
-        let doluSonu = (Double(siraIndeksi) + 0.5 + min(1, max(0, siraOrani)) * 0.5) / Double(sutun)
-        return HStack(alignment: .top, spacing: 0) {
-            ForEach(adimlar, id: \.adim) { s in
-                let simdi = !s.bitti && s.adim == b.durum.siradaki
-                Button {
-                    adimaGit(b.akim, s.adim)
-                } label: {
-                    adimDugumu(ad: s.ad, hal: s.bitti ? .bitti : (simdi ? .simdi : .bekliyor))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(s.ad): \(s.bitti ? "tamam" : (simdi ? "sırada" : "bekliyor"))")
-            }
-            if b.durum.bitti {
-                Button { adreseGit("#/harita") } label: { adimDugumu(ad: "Harita", hal: .simdi, ufuk: true) }
-                    .buttonStyle(.plain)
-            } else {
-                adimDugumu(ad: "Harita", hal: .bekliyor, ufuk: true)
-                    .opacity(0.52)
-                    .accessibilityLabel("Harita: ders bitince açılır")
-            }
-        }
-        .background(alignment: .topLeading) {
-            GeometryReader { g in
-                let w = g.size.width
-                let bas = w * 0.5 / CGFloat(sutun)
-                let son = w * (CGFloat(sutun) - 0.5) / CGFloat(sutun)
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color(r.murekkep).opacity(0.14))
-                        .frame(width: son - bas)
-                    Capsule()
-                        .fill(LinearGradient(
-                            stops: [
-                                .init(color: Color(r.dogru), location: 0),
-                                .init(color: Color(r.dogru), location: 0.64),
-                                .init(color: Color(r.pirinc), location: 1),
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        ))
-                        .frame(width: max(0, min(son, w * doluSonu) - bas))
-                }
-                .frame(height: 2)
-                .offset(x: bas, y: 9)
-            }
-        }
-    }
-
-    private enum DugumHali { case bitti, simdi, bekliyor }
-
-    private func adimDugumu(ad: String, hal: DugumHali, ufuk: Bool = false) -> some View {
-        let r = tema.renkler
-        return VStack(spacing: 6) {
-            ZStack {
-                if ufuk {
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(Color(r.zemin))
-                        .overlay(RoundedRectangle(cornerRadius: 3)
-                            .strokeBorder(Color(hal == .simdi ? r.pirinc : r.murekkep).opacity(hal == .simdi ? 1 : 0.24),
-                                          style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2])))
-                        .frame(width: 12, height: 12)
-                        .rotationEffect(.degrees(45))
-                } else {
-                    switch hal {
-                    case .bitti:
-                        Circle().fill(Color(r.dogru))
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 8, weight: .heavy))
-                            .foregroundStyle(Color(r.zemin))
-                    case .simdi:
-                        Circle().fill(Color(r.pirinc).opacity(0.2)).padding(-4)
-                        Circle().fill(Color(r.zemin))
-                        Circle().strokeBorder(Color(r.pirinc), lineWidth: 1.5)
-                        Circle().fill(Color(r.pirinc)).frame(width: 6, height: 6)
-                    case .bekliyor:
-                        Circle().fill(Color(r.zemin))
-                        Circle().strokeBorder(Color(r.murekkep).opacity(0.24), lineWidth: 1.5)
-                    }
-                }
-            }
-            .frame(width: 16, height: 16)
-            Text(ad)
-                .font(Yazi.sans(12.5, agirlik: hal == .simdi && !ufuk ? 600 : 400, stil: .footnote))
-                .foregroundStyle(Color(hal == .simdi && !ufuk ? r.murekkep : r.murekkep2))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-        .padding(.top, 2)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .top)
-        .contentShape(Rectangle())
-    }
-
-    @ViewBuilder
-    private func dersDavetMetni(_ b: DersBilgisi, harita: (durak: Int, kilit: String)) -> some View {
-        let r = tema.renkler
-        let dv = CalisDersKurallari.davet(b, harita: harita)
-        if let italik = dv.italikMadde, let son = dv.sonEk {
-            (Text("Sıradaki özellik: ")
-                + Text(italik).font(Yazi.okuma(17.5, italik: true))
-                + Text(son))
-                .font(Yazi.okuma(17.5))
-                .cssSatir(.okuma, 17.5, 26.6)
-                .foregroundStyle(Color(r.murekkep))
-        } else if !dv.duz.isEmpty {
-            Text(dv.duz)
-                .font(Yazi.okuma(17.5))
-                .cssSatir(.okuma, 17.5, 26.6)
-                .foregroundStyle(Color(r.murekkep))
-        }
-    }
-
-    /// `.oturum-bag`: dersi günlük tekrara bağlayan ince dikey iplik
-    private var oturumBagi: some View {
-        let r = tema.renkler
-        return HStack(spacing: 10) {
-            LinearGradient(colors: [Color(r.pirinc).opacity(0.55), Color(r.kenar)], startPoint: .top, endPoint: .bottom)
-                .frame(width: 1, height: 18)
-            Text("Ardından günlük tekrar")
-                .font(Yazi.sans(12, agirlik: 500, stil: .caption1))
-                .foregroundStyle(Color(r.murekkep3))
-        }
-        .padding(.leading, 26)
-        .padding(.vertical, 10)
-        .accessibilityHidden(true)
-    }
-
-    private var tumDerslerBittiKarti: some View {
-        let r = tema.renkler
-        return VStack(alignment: .leading, spacing: 8) {
-            UstYazi("Bugünün dersi")
-            Text("Açık derslerin hepsi tamam. Aşağıdan istediğini yeniden açabilir ya da günlük tekrarı yapabilirsin.")
-                .font(Yazi.okuma(17.5))
-                .cssSatir(.okuma, 17.5, 26.6)
-                .foregroundStyle(Color(r.murekkep))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("bugunun-dersi")
-    }
-
-    // MARK: Günlük tekrar (`.tekrar-durak`)
-
-    private func tekrarDuragi(_ tur: TurOzeti, acikDersler: [DersBilgisi], katalog: SiteKatalogu, il: Ilerleme) -> some View {
-        let r = tema.renkler
-        let kapaklar: [Eser] = Array(acikDersler.prefix(3).compactMap {
-            CalisDersKurallari.dersKapakEseri($0, katalog: katalog, kotuler: il.kotuGorseller)
-        })
-        let alt = CalisKurallari.turAltYazisi(tur)
-        return Button {
-            turBaslat(.sanatci(.karisik), nil)
-        } label: {
-            HStack(spacing: 14) {
-                if !kapaklar.isEmpty {
-                    ZStack {
-                        ForEach(Array(kapaklar.enumerated()), id: \.offset) { i, eser in
-                            let aci: Double = i == 0 ? -8 : (i == 2 ? 8 : 0)
-                            let x: CGFloat = i == 0 ? -5 : (i == 2 ? 5 : 0)
-                            let y: CGFloat = i == 1 ? -1 : 2
-                            UzakGorsel(url: model.gorsel(eser, 320), icerik: .fill)
-                                .frame(width: 34, height: 46)
-                                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                        .strokeBorder(Color(r.murekkep).opacity(0.18), lineWidth: 1)
-                                )
-                                .shadow(color: .black.opacity(0.22), radius: 4.5, y: 4)
-                                .rotationEffect(.degrees(aci))
-                                .offset(x: x, y: y)
-                                .zIndex(i == 1 ? 2 : Double(i == 2 ? 1 : 0))
-                        }
-                    }
-                    .frame(width: 46, height: 54)
-                    .accessibilityHidden(true)
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        UstYazi("Günlük tekrar")
-                        (Text("\(tur.toplam)").font(Yazi.serif(22, agirlik: 500))
-                            + Text(" kart").font(Yazi.serif(15.5)).foregroundColor(Color(r.murekkep2)))
-                            .foregroundStyle(Color(r.murekkep))
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        if tur.toplam > 0 {
-                            Text("Yaklaşık \(tur.yaklasikDakika) dk")
-                        }
-                        Text(alt)
-                    }
-                    .font(Yazi.sans(12.5, stil: .footnote))
-                    .cssSatir(.sans, 12.5, 16.9)
-                    .foregroundStyle(Color(r.murekkep2))
-                    if tur.toplam > 0 {
-                        // `.karisim-cizgi`: tekrar, pekiştirme, yeni oranı
-                        GeometryReader { g in
-                            let parcalar = [(tur.tekrar, r.pirinc), (tur.pekistirme, r.murekkep3), (tur.yeni, r.dogru)]
-                                .filter { $0.0 > 0 }
-                            let bosluk = CGFloat(max(0, parcalar.count - 1)) * 3
-                            let toplam = CGFloat(max(1, parcalar.reduce(0) { $0 + $1.0 }))
-                            HStack(spacing: 3) {
-                                ForEach(Array(parcalar.enumerated()), id: \.offset) { _, p in
-                                    Capsule().fill(Color(p.1))
-                                        .frame(width: max(0, (g.size.width - bosluk) * CGFloat(p.0) / toplam))
-                                }
-                            }
-                        }
-                        .frame(height: 2.5)
-                        .padding(.top, 6)
-                        .accessibilityHidden(true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                CamOk()
-            }
-            .padding(.vertical, 14)
-            .padding(.leading, 16)
-            .padding(.trailing, 14)
-            .background(CamYuzey(yaricap: 22))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("karisik-dugme")
-    }
-
-    // MARK: 3 · Hafıza ritmi (14 gün, 2×7 boncuklu takvim; `gelecekYukOzeti`)
-
-    private func hafizaRitmi(il: Ilerleme, acikIdler: [String]) -> some View {
-        let r = tema.renkler
-        let ozet = CalisKurallari.gelecekYukOzeti(skorlar: il.skorlar, idler: acikIdler, bugun: model.bugun)
-        let gunler = CalisOturumu.ritim(gunluk: ozet.gunluk, bugun: model.bugun)
-        let en = ozet.gunluk.max() ?? 0
-        let secili: RitimGunu? = gunler.indices.contains(secilenGun) ? gunler[secilenGun] : gunler.first
-        return VStack(alignment: .leading, spacing: 0) {
-            bolumBasi(
-                ust: "Önümüzdeki 14 gün",
-                baslik: "Hafıza ritmin",
-                sag: ozet.toplam > 0 ? CalisOturumu.ritimNotu(gunluk: ozet.gunluk) : [ozet.yazi]
-            )
-            VStack(alignment: .leading, spacing: 0) {
-                haftaBlogu("Bu hafta", Array(gunler.prefix(7)), en: en)
-                if gunler.count > 7 {
-                    Rectangle().fill(Color(r.murekkep).opacity(0.1)).frame(height: 1)
-                        .padding(.vertical, 14)
-                    haftaBlogu("Gelecek hafta", Array(gunler.dropFirst(7).prefix(7)), en: en)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    if let g = secili {
-                        let satir = CalisOturumu.ritimSatiri(g)
-                        (Text(satir.vurgu).font(Yazi.okuma(15.5, agirlik: 500)).foregroundColor(Color(r.pirinc))
-                            + Text(satir.metin))
-                            .font(Yazi.okuma(15.5))
-                            .cssSatir(.okuma, 15.5, 21.7)
-                            .foregroundStyle(Color(r.murekkep))
-                            .contentTransition(.opacity)
-                    }
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Yarın seni bekleyen")
-                            .foregroundStyle(Color(r.murekkep2))
-                        Spacer(minLength: 8)
-                        Text(CalisOturumu.yarinYazisi(gunluk: ozet.gunluk))
-                            .font(Yazi.sans(12.5, agirlik: 600, stil: .footnote))
-                            .foregroundStyle(Color(r.murekkep))
-                    }
-                    .font(Yazi.sans(12.5, stil: .footnote))
-                    .accessibilityElement(children: .combine)
-                }
-                .padding(.top, 12)
-                .overlay(alignment: .top) { Rectangle().fill(Color(r.murekkep).opacity(0.1)).frame(height: 1) }
-                .padding(.top, 14)
-            }
-            .padding(.top, 18)
-            .padding(.horizontal, 14)
-            .padding(.bottom, 16)
-            .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Color(r.yuzey)))
-            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Color(r.kenar), lineWidth: 1))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Önümüzdeki 14 günün vadeli kart sayısı. \(ozet.yazi)")
-        }
-        .padding(.top, 40)
-    }
-
-    private func haftaBlogu(_ ad: String, _ gunler: [RitimGunu], en: Int) -> some View {
-        let r = tema.renkler
-        return VStack(spacing: 0) {
-            HStack {
-                Text(ad)
-                Spacer(minLength: 8)
-                Text(CalisOturumu.haftaAraligi(gunler))
-            }
-            .font(Yazi.sans(12, agirlik: 500, stil: .caption1))
-            .foregroundStyle(Color(r.murekkep3))
-            .padding(.horizontal, 4)
-            .padding(.bottom, 8)
-
-            HStack(spacing: 2) {
-                ForEach(gunler) { g in
-                    gunHucresi(g, en: en)
-                }
-            }
-            .background(alignment: .top) {
-                // `.hafta-dalga`: kart sayısını izleyen ince ritim eğrisi
-                Canvas { c, boyut in
-                    guard gunler.count > 1 else { return }
-                    let w = Double(boyut.width), ust = max(1, Double(en))
-                    let nokta = gunler.enumerated().map { i, g in
-                        CGPoint(x: Double(i) / Double(gunler.count - 1) * w, y: 30 - Double(g.n) / ust * 24)
-                    }
-                    var p = Path()
-                    p.move(to: nokta[0])
-                    for k in 1..<nokta.count {
-                        let a = nokta[k - 1], b = nokta[k], mx = (a.x + b.x) / 2
-                        p.addCurve(to: b, control1: CGPoint(x: mx, y: a.y), control2: CGPoint(x: mx, y: b.y))
-                    }
-                    c.stroke(p, with: .color(Color(r.pirinc).opacity(0.22)), style: StrokeStyle(lineWidth: 1.3, lineCap: .round))
-                }
-                .frame(height: 36)
-                .padding(.horizontal, 10 + 12)
-                .padding(.top, 14)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            }
-        }
-    }
-
-    private func gunHucresi(_ g: RitimGunu, en: Int) -> some View {
-        let r = tema.renkler
-        let bugun = g.sira == 0
-        let secili = g.sira == secilenGun
-        let cap = CalisOturumu.boncukCapi(g.n, en: en)
-        return Button {
-            withAnimation(tema.ayar.hareketAzaltilmis ? nil : .easeOut(duration: 0.15)) { secilenGun = g.sira }
-        } label: {
-            VStack(spacing: 0) {
-                Text(g.harf)
-                    .font(Yazi.sans(10.5, agirlik: bugun ? 700 : 500, stil: .caption2))
-                    .foregroundStyle(Color(bugun ? r.pirinc : r.murekkep3))
-                Spacer(minLength: 2)
-                ZStack {
-                    if g.dinlenme {
-                        Circle()
-                            .strokeBorder(Color(r.murekkep).opacity(0.24), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
-                            .frame(width: cap, height: cap)
-                    } else if bugun {
-                        Circle().fill(Color(r.pirinc).opacity(0.22)).frame(width: cap + 8, height: cap + 8)
-                        Circle().fill(Color(r.pirinc)).frame(width: cap, height: cap)
-                        Text("\(g.n)")
-                            .font(Yazi.sans(13, agirlik: 600, stil: .caption1))
-                            .foregroundStyle(Color(r.pirincYazi))
-                    } else {
-                        Circle().fill(Color(r.murekkep).opacity(r.koyu ? 0.22 : 0.14)).frame(width: cap, height: cap)
-                        Circle().strokeBorder(Color(r.murekkep).opacity(0.14), lineWidth: 1).frame(width: cap, height: cap)
-                        Text("\(g.n)")
-                            .font(Yazi.sans(11, agirlik: 600, stil: .caption2))
-                            .foregroundStyle(Color(r.murekkep))
-                    }
-                }
-                .frame(width: 34, height: 34)
-                .minimumScaleFactor(0.6)
-                Spacer(minLength: 2)
-                Text("\(g.gun)")
-                    .font(Yazi.sans(10, agirlik: bugun ? 600 : 400, stil: .caption2))
-                    .foregroundStyle(Color(bugun ? r.murekkep : r.soluk))
-            }
-            .padding(.top, 4)
-            .padding(.bottom, 6)
-            .frame(maxWidth: .infinity, minHeight: 66)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(secili ? Color(r.pirinc).opacity(0.11) : Color.clear)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(g.ad): \(g.n > 0 ? "\(g.n) kart" : "dinlenme günü")")
-        .accessibilityAddTraits(secili ? .isSelected : [])
-    }
-
-    // MARK: 4 · Dönem yolu (`.omurga`) ve yolculuk ufku (`.yolculuk-ufuk`)
-
-    @ViewBuilder
-    private func donemYolu(
-        aciklar: [DersBilgisi],
-        kilitliler: [AkimDurumu],
-        bugunku: String?,
-        katalog: SiteKatalogu,
-        il: Ilerleme
-    ) -> some View {
-        let r = tema.renkler
-        VStack(alignment: .leading, spacing: 0) {
-            bolumBasi(
-                ust: "Dersler · \(aciklar.count) açık",
-                baslik: "Dönem yolun",
-                sag: aciklar.isEmpty ? [] : [CalisOturumu.yolOzeti(aciklar)]
-            )
-            if aciklar.isEmpty {
-                Text(model.dersKaynagi == nil
-                     ? "Dersler yüklenemedi; bağlantı gelince yeniden dene."
-                     : "Açık dönemlerin dersi henüz yok.")
-                    .font(Yazi.sans(14))
-                    .foregroundStyle(Color(r.murekkep2))
-                    .padding(.vertical, 8)
-            } else {
-                let ilkKilitli = kilitliler.first
-                let haller: [YolHali] = aciklar.map { b in
-                    b.durum.bitti ? .bitti : (b.akim == bugunku ? .bugun : .sirada)
-                } + (ilkKilitli == nil ? [] : [.kilitli])
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(aciklar.enumerated()), id: \.element.akim) { i, b in
-                        yolSatiri(
-                            hal: haller[i],
-                            ustRenk: i > 0 ? yolRengi(haller[i]) : nil,
-                            altRenk: i + 1 < haller.count ? yolRengi(haller[i + 1]) : nil
-                        ) {
-                            dersSatiri(b, hal: haller[i], katalog: katalog, il: il)
-                        }
-                    }
-                    if let k = ilkKilitli {
-                        yolSatiri(hal: .kilitli, ustRenk: yolRengi(.kilitli), altRenk: nil) {
-                            kilitliSatiri(k, islenen: il.islenenKume)
-                        }
-                    }
-                }
-                if kilitliler.count > 1 {
-                    Text("\(kilitliler.count - 1) ders daha, konular işlendikçe açılacak.")
-                        .font(Yazi.sans(12.5, stil: .footnote))
-                        .foregroundStyle(Color(r.murekkep3))
-                        .padding(.leading, 38)
-                        .padding(.top, 10)
-                }
-            }
-
-            yolculukUfku(
-                yay: CalisOturumu.akimYayi(aciklar: aciklar.map(\.akim), kilitliler: kilitliler.map(\.ad), bugunku: bugunku)
-            )
-        }
-        .padding(.top, 40)
-    }
-
-    private enum YolHali { case bitti, bugun, sirada, kilitli }
-
-    /// Omurganın bir satıra gelen parçasının rengi: bitmiş derse yeşil, bugüne pirinç, gerisi ince kenar
-    private func yolRengi(_ hal: YolHali) -> Color {
-        let r = tema.renkler
-        switch hal {
-        case .bitti: return Color(r.dogru)
-        case .bugun: return Color(r.pirinc)
-        case .sirada: return Color(r.kenar)
-        case .kilitli: return Color(r.murekkep).opacity(0.1)
-        }
-    }
-
-    private func yolSatiri<Icerik: View>(
-        hal: YolHali,
-        ustRenk: Color?,
-        altRenk: Color?,
-        @ViewBuilder icerik: () -> Icerik
-    ) -> some View {
-        icerik()
-            .padding(.leading, 38)
-            .background(alignment: .leading) {
-                VStack(spacing: 0) {
-                    (ustRenk ?? .clear).frame(width: 1.5).frame(maxHeight: .infinity).padding(.top, -5)
-                    (altRenk ?? .clear).frame(width: 1.5).frame(maxHeight: .infinity).padding(.bottom, -5)
-                }
-                .overlay { yolMuhru(hal) }
-                .frame(width: 32)
-                .accessibilityHidden(true)
-            }
-    }
-
-    @ViewBuilder
-    private func yolMuhru(_ hal: YolHali) -> some View {
-        let r = tema.renkler
-        ZStack {
-            switch hal {
-            case .bitti:
-                Circle().fill(Color(r.dogru))
-                Image(systemName: "checkmark")
-                    .font(.system(size: 8, weight: .heavy))
-                    .foregroundStyle(Color(r.zemin))
-            case .bugun:
-                Circle().fill(Color(r.pirinc).opacity(0.22)).padding(-4)
-                Circle().fill(Color(r.zemin))
-                Circle().strokeBorder(Color(r.pirinc), lineWidth: 1.5)
-                Circle().fill(Color(r.pirinc)).frame(width: 6, height: 6)
-            case .sirada:
-                Circle().fill(Color(r.zemin))
-                Circle().strokeBorder(Color(r.kenar), lineWidth: 1.5)
-            case .kilitli:
-                Circle().fill(Color(r.zemin))
-                Circle().strokeBorder(Color(r.kenar), style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2]))
-                BenIkon(simge: .kilit, boyut: 9, kalinlik: 2)
-                    .foregroundStyle(Color(r.murekkep3))
-            }
-        }
-        .frame(width: 16, height: 16)
-    }
-
-    private func dersSatiri(_ b: DersBilgisi, hal: YolHali, katalog: SiteKatalogu, il: Ilerleme) -> some View {
-        let r = tema.renkler
-        let kapak = CalisDersKurallari.dersKapakEseri(b, katalog: katalog, kotuler: il.kotuGorseller)
-        let etiket = hal == .bugun ? "Bugün" : b.hal.etiket
-        let etiketRengi = hal == .bitti ? r.dogru : (hal == .bugun ? r.pirinc : r.murekkep3)
-        let bitti = hal == .bitti
-        return Button {
-            derseGit(b.akim)
-        } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(b.akim)
-                            .font(Yazi.serif(19, agirlik: 500))
-                            .tracking(-0.19)
-                            .foregroundStyle(Color(r.murekkep))
-                            .lineLimit(1)
-                            .layoutPriority(1)
-                        Text(etiket)
-                            .font(Yazi.sans(12, agirlik: 600, stil: .caption1))
-                            .foregroundStyle(Color(etiketRengi))
-                            .lineLimit(1)
-                    }
-                    HStack(spacing: 10) {
-                        Text(CalisOturumu.yolAltYazisi(b))
-                            .font(Yazi.sans(12.5, stil: .footnote))
-                            .foregroundStyle(Color(r.murekkep2))
-                            .lineLimit(1)
-                        if !bitti {
-                            miniCizgiler(b, bugun: hal == .bugun)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                ZStack {
-                    Color(r.yuzey)
-                    if let kapak {
-                        UzakGorsel(url: model.gorsel(kapak, 160), icerik: .fill)
-                    }
-                }
-                .frame(width: 40, height: 40)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(Color(r.murekkep).opacity(0.1), lineWidth: 1)
-                )
-                .accessibilityHidden(true)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, bitti ? 10 : (hal == .bugun ? 14 : 12))
-            .frame(minHeight: bitti ? 54 : 62)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(bitti ? Color.clear : Color(r.yuzey))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(
-                        bitti ? Color(r.murekkep).opacity(0.1) : (hal == .bugun ? Color(r.pirinc).opacity(0.45) : Color(r.kenar)),
-                        lineWidth: 1
-                    )
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// `.mini-cizgiler`: adımların üç ince çizgisi (biten yeşil, süren pirinç)
-    private func miniCizgiler(_ b: DersBilgisi, bugun: Bool) -> some View {
-        let r = tema.renkler
-        return HStack(spacing: 3) {
-            ForEach(b.durum.adimlar, id: \.adim) { s in
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(s.bitti ? Color(r.dogru) : Color(r.murekkep).opacity(0.14))
-                        if !s.bitti && s.i > 0 {
-                            Capsule().fill(Color(r.pirinc))
-                                .frame(width: g.size.width * min(1, max(0.06, s.i)))
-                        }
-                    }
-                }
-                .frame(height: 3)
-            }
-        }
-        .frame(width: 56)
-        .accessibilityHidden(true)
-    }
-
-    private func kilitliSatiri(_ a: AkimDurumu, islenen: Set<Int>) -> some View {
-        let r = tema.renkler
-        return VStack(alignment: .leading, spacing: 3) {
-            Text(a.ad)
-                .font(Yazi.sans(15.5, agirlik: 500))
-                .foregroundStyle(Color(r.murekkep2))
-            Text(CalisOturumu.kilitliAltYazisi(a, islenen: islenen))
-                .font(Yazi.sans(12.5, stil: .footnote))
-                .foregroundStyle(Color(r.murekkep2))
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(Color(r.kenar), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-        )
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("ders-kilitli")
-    }
-
-    private func yolculukUfku(yay: AkimYayi?) -> some View {
-        let r = tema.renkler
-        return Button {
-            adreseGit("#/harita")
-        } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Bir sonraki durağın seni bekliyor.")
-                            .font(Yazi.sans(15, agirlik: 600))
-                            .foregroundStyle(Color(r.murekkep))
-                        Text("Yolculuğunu haritada gör · ders bitince sınav açılır")
-                            .font(Yazi.sans(13, stil: .footnote))
-                            .foregroundStyle(Color(r.murekkep2))
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    BenIkon(simge: .ileri, boyut: 18, kalinlik: 1.7)
-                        .foregroundStyle(Color(r.murekkep2))
-                }
-                if let yay {
-                    AkimYayiCizimi(yay: yay)
-                        .frame(height: 36)
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 16)
-            .background(CamYuzey(yaricap: 22))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .padding(.top, 26)
-    }
-
-    // MARK: 5 · Derinleşmek istersen (`.hatalar-serit`, `.tepsi-izgara`)
-
-    private func baskaTurlar(katalog: SiteKatalogu, il: Ilerleme) -> some View {
-        let r = tema.renkler
-        let hatalar = CalisKurallari.hatalarBilgisi(sanatcilar: katalog.sanatcilar, ilerleme: il, bugun: model.bugun)
-        let bolumSayisi = CalisKurallari.bolumTuruKartSayisi(katalog: katalog, ilerleme: il)
-        let kars = CalisKurallari.karsilastirSecimi(katalog: katalog, ilerleme: il)
-        let sutunlar = [
-            GridItem(.flexible(), spacing: 10, alignment: .top),
-            GridItem(.flexible(), spacing: 10, alignment: .top),
-        ]
-        return VStack(alignment: .leading, spacing: 0) {
-            bolumBasi(ust: "Başka turlar", baslik: "Derinleşmek istersen", sag: ["Aynı eserlere", "farklı sorularla"])
-
-            if !hatalar.idler.isEmpty {
-                Button {
-                    turBaslat(.sanatci(.hatalar), nil)
-                } label: {
-                    HStack(spacing: 14) {
-                        Text("\(hatalar.idler.count)")
-                            .font(Yazi.serif(17, agirlik: 500))
-                            .foregroundStyle(Color(r.pirinc))
-                            .frame(width: 34, height: 34)
-                            .overlay(Circle().strokeBorder(Color(r.pirinc).opacity(0.45), lineWidth: 1))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Hatalarım")
-                                .font(Yazi.serif(18, agirlik: 500))
-                                .tracking(-0.18)
-                                .foregroundStyle(Color(r.murekkep))
-                            Text("~\(TurOzeti(toplam: hatalar.idler.count).yaklasikDakika) dk · \(hatalar.altYazi)")
-                                .font(Yazi.sans(12.5, stil: .footnote))
-                                .foregroundStyle(Color(r.murekkep2))
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        BenIkon(simge: .ileri, boyut: 18, kalinlik: 1.7)
-                            .foregroundStyle(Color(r.murekkep3))
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .frame(minHeight: 60)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(r.yuzey)))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color(r.kenar), lineWidth: 1))
-                    .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("hatalar-satir")
-                .padding(.bottom, 10)
-            }
-
-            LazyVGrid(columns: sutunlar, spacing: 10) {
-                tepsiKarti(
-                    baslik: "Döneme göre",
-                    alt: "Salon salon çalış",
-                    ust: .isaretleme(#"<path d="M5.5 4.5h13M7 4.5V7h10V4.5M9 7v10M12 7v10M15 7v10M7 19.5V17h10v2.5M5.5 19.5h13"/>"#)
-                ) {
-                    donemlereGit(true)
-                }
-                .accessibilityIdentifier("tur-donem")
-
-                if bolumSayisi > 0 {
-                    tepsiKarti(baslik: "Bölüm turu", alt: "Hangi bölümde?", ust: .sayi(bolumSayisi)) {
-                        turBaslat(.kursBolumu, nil)
-                    }
-                    .accessibilityIdentifier("tur-bolum")
-                }
-
-                tepsiKarti(
-                    baslik: "Konu turu",
-                    alt: "İncil, mitoloji, tarih",
-                    ust: .isaretleme(#"<rect x="5" y="3" width="14" height="18" rx="1.5"/><circle cx="12" cy="10" r="2.3"/><path d="M8 18c.6-2.2 2.2-3.3 4-3.3s3.4 1.1 4 3.3"/>"#)
-                ) {
-                    turBaslat(.ikonografi, nil)
-                }
-                .accessibilityIdentifier("tur-ikonografi")
-
-                if let kars {
-                    tepsiKarti(baslik: "Karşılaştır", alt: kars.alt, ust: .isaretleme(BenSimge.karsilastir.isaretleme)) {
-                        adreseGit(kars.adres)
-                    }
-                    .accessibilityIdentifier("tur-karsilastir")
-                }
-            }
-        }
-        .padding(.top, 40)
-    }
-
-    private enum TepsiUstu {
-        case sayi(Int)
-        case isaretleme(String)
-    }
-
-    private func tepsiKarti(baslik: String, alt: String, ust: TepsiUstu, eylem: @escaping () -> Void) -> some View {
-        let r = tema.renkler
-        return Button(action: eylem) {
-            VStack(alignment: .leading, spacing: 10) {
-                Group {
-                    switch ust {
-                    case .sayi(let n):
-                        Text("\(n)").font(Yazi.serif(17, agirlik: 500))
-                    case .isaretleme(let svg):
-                        SimgeSekli(komutlar: SVGYolu.komutlar(isaretleme: svg))
-                            .stroke(style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
-                            .frame(width: 18, height: 18)
-                    }
-                }
-                .foregroundStyle(Color(r.pirinc))
-                .frame(height: 20)
-                .accessibilityHidden(true)
-
-                Spacer(minLength: 0)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(baslik)
-                        .font(Yazi.serif(18, agirlik: 500))
-                        .tracking(-0.18)
-                        .foregroundStyle(Color(r.murekkep))
-                        .multilineTextAlignment(.leading)
-                    Text(alt)
-                        .font(Yazi.sans(12.5, stil: .footnote))
-                        .foregroundStyle(Color(r.murekkep2))
-                        .multilineTextAlignment(.leading)
-                }
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(r.yuzey)))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color(r.kenar), lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Ortak
-
-    /// `.bolum-bas`: solda pirinç üst yazı ve Bodoni başlık, sağda soluk not
-    private func bolumBasi(ust: String, baslik: String, sag: [String]) -> some View {
-        let r = tema.renkler
-        return HStack(alignment: .lastTextBaseline, spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                UstYazi(ust)
-                Text(baslik)
-                    .font(Yazi.serif(26, agirlik: 500, stil: .title1))
-                    .tracking(-0.26)
-                    .cssSatir(.serif, 26, 29.1)
-                    .foregroundStyle(Color(r.murekkep))
-                    .accessibilityAddTraits(.isHeader)
-            }
-            Spacer(minLength: 0)
-            if !sag.isEmpty {
-                Text(sag.joined(separator: "\n"))
-                    .font(Yazi.sans(13, stil: .footnote))
-                    .cssSatir(.sans, 13, 16.9)
-                    .foregroundStyle(Color(r.murekkep2))
-                    .multilineTextAlignment(.trailing)
-            }
-        }
-        .padding(.bottom, 14)
-    }
 }
 
 // MARK: Ortak Çalış bileşenleri
@@ -1300,121 +945,6 @@ enum KapakUstu {
     static let altin = Color(red: 236 / 255, green: 208 / 255, blue: 143 / 255)
 }
 
-/// `.ust-yazi`: 600 13px, pirinç, cümle düzeninde (büyük harf yok)
-private struct UstYazi: View {
-    let metin: String
-    @Environment(TemaDeposu.self) private var tema
-    init(_ metin: String) { self.metin = metin }
-    var body: some View {
-        Text(metin)
-            .font(Yazi.sans(13, agirlik: 600, stil: .footnote))
-            .foregroundStyle(Color(tema.renkler.pirinc))
-            .lineLimit(1)
-    }
-}
-
-/// `--surface-cam` + bulanıklık + `--border`
-private struct CamYuzey: View {
-    let yaricap: CGFloat
-    @Environment(TemaDeposu.self) private var tema
-    var body: some View {
-        let r = tema.renkler
-        let sekil = RoundedRectangle(cornerRadius: yaricap, style: .continuous)
-        sekil.fill(.ultraThinMaterial)
-            .overlay(sekil.fill(Color(r.yuzey).opacity(r.koyu ? 0.76 : 0.86)))
-            .overlay(sekil.strokeBorder(Color(r.kenar), lineWidth: 1))
-    }
-}
-
-/// `.cam-ok`: 44'lük yuvarlak ok (dolu düğme değil)
-private struct CamOk: View {
-    @Environment(TemaDeposu.self) private var tema
-    var body: some View {
-        let r = tema.renkler
-        ZStack {
-            Circle().fill(Color(r.ustDugme))
-            Circle().strokeBorder(Color(r.kenar), lineWidth: 1)
-            Image(systemName: "arrow.right")
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Color(r.murekkep))
-        }
-        .frame(width: 44, height: 44)
-        .accessibilityHidden(true)
-    }
-}
-
-/// `.nefes-nokta`: 4 sn'de bir yavaşça büyüyüp sönen altın nokta; hareket azaltılmışsa durur
-private struct NefesNoktasi: View {
-    @Environment(TemaDeposu.self) private var tema
-    @Environment(\.accessibilityReduceMotion) private var hareketAz
-    @State private var acik = false
-    var body: some View {
-        Circle()
-            .fill(KapakUstu.altin)
-            .frame(width: 6, height: 6)
-            .background(Circle().fill(KapakUstu.altin.opacity(0.28)).padding(-3))
-            .scaleEffect(acik ? 1.15 : 0.9)
-            .opacity(acik ? 1 : 0.55)
-            .onAppear {
-                guard !hareketAz, !tema.ayar.hareketAzaltilmis else { return }
-                withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) { acik = true }
-            }
-    }
-}
-
-/// Yolculuk ufkundaki önceki → bugünkü → sonraki akım yayı (`.ufuk-harita`, 314 × 36)
-private struct AkimYayiCizimi: View {
-    let yay: AkimYayi
-    @Environment(TemaDeposu.self) private var tema
-
-    var body: some View {
-        let r = tema.renkler
-        Canvas { c, boyut in
-            let k = boyut.width / 314
-            func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * k, y: y) }
-            var ilk = Path()
-            ilk.move(to: p(18, 18))
-            ilk.addCurve(to: p(157, 18), control1: p(72, 4), control2: p(108, 32))
-            var ikinci = Path()
-            ikinci.move(to: p(157, 18))
-            ikinci.addCurve(to: p(296, 16), control1: p(206, 4), control2: p(242, 30))
-            let kesik = StrokeStyle(lineWidth: 1.5, dash: [3, 4])
-            if yay.onceki != nil {
-                c.stroke(ilk, with: .color(Color(r.dogru)), lineWidth: 1.6)
-                c.fill(Path(ellipseIn: CGRect(x: 18 * k - 4.5, y: 13.5, width: 9, height: 9)), with: .color(Color(r.dogru)))
-            }
-            if yay.sonraki != nil {
-                c.stroke(ikinci, with: .color(Color(r.kenar)), style: kesik)
-                let halka = Path(ellipseIn: CGRect(x: 296 * k - 4, y: 12, width: 8, height: 8))
-                c.fill(halka, with: .color(Color(r.yuzey)))
-                c.stroke(halka, with: .color(Color(r.murekkep3)),
-                         style: StrokeStyle(lineWidth: 1.5, dash: yay.sonrakiKilitli ? [2, 2] : []))
-            }
-            c.fill(Path(ellipseIn: CGRect(x: 157 * k - 6, y: 12, width: 12, height: 12)), with: .color(Color(r.pirinc).opacity(0.22)))
-            c.fill(Path(ellipseIn: CGRect(x: 157 * k - 4, y: 14, width: 8, height: 8)), with: .color(Color(r.pirinc)))
-        }
-        .overlay(alignment: .bottom) {
-            // Adlar: yay noktalarının altında (Canvas'ta değil, Dinamik Yazı'yla büyüyebilsin diye üç sütun)
-            HStack(alignment: .lastTextBaseline, spacing: 6) {
-                Text(yay.onceki ?? "")
-                    .foregroundStyle(Color(tema.renkler.murekkep3))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(yay.bugunku)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Color(tema.renkler.pirinc))
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .layoutPriority(1)
-                Text(yay.sonraki ?? "")
-                    .foregroundStyle(Color(tema.renkler.soluk))
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-            .font(Yazi.sans(9.5, stil: .caption2))
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .offset(y: 8)
-        }
-    }
-}
 
 private extension View {
     /// `ScrollViewReader` çapası: `scrollTo(ad, anchor: .top)` bölümü üst çubuğun (ve durum çubuğunun) altına getirir.
@@ -1534,11 +1064,13 @@ struct CalisDevamKarti: View {
     }
 }
 
-/// Sitenin İş 191'i (css/app.css `kapak-yuru`): Bugünün dersi kapağında resim yavaşça bir ayrıntıya yakınlaşır, geri
-/// döner, öbür ayrıntıya yakınlaşır. 16 sn döngü; duruşlar 0–8 %, 22–38 % (translate(−10 %, 6 %) scale(1,8)),
-/// 50–58 %, 72–90 % (translate(14 %, −4 %) scale(1,9)); eğri cubic-bezier(0.65, 0, 0.35, 1), merkez 50 % 40 %.
-/// Z3j: Swift'e geçişte eksik kalmıştı. Hareket azaltma ya da Ayarlar'da hareket kapalıysa durur.
+/// Sitenin İş 191'i (css/app.css `kapak-yuru`): kapakta resim yavaşça bir ayrıntıya yakınlaşır, geri döner, öbür
+/// ayrıntıya yakınlaşır. 16 sn döngü; duruşlar 0–8 %, 22–38 % (translate(−10 %, 6 %) scale(1,8)), 50–58 %, 72–90 %
+/// (translate(14 %, −4 %) scale(1,9)); eğri cubic-bezier(0.65, 0, 0.35, 1). Z6: merkez dönemin eserinin odağı
+/// (`transform-origin: x% y%`; eser paketteki örnek değilse 50 % 40 %). Hareket azaltma ya da Ayarlar'da hareket
+/// kapalıysa resim durur.
 struct KapakYuruyusu: ViewModifier {
+    var capa = UnitPoint(x: 0.5, y: 0.4)
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var hareketAz
 
@@ -1553,7 +1085,7 @@ struct KapakYuruyusu: ViewModifier {
             content
         } else {
             content.keyframeAnimator(initialValue: Kare(), repeating: true) { c, k in
-                c.scaleEffect(k.olcek, anchor: UnitPoint(x: 0.5, y: 0.4))
+                c.scaleEffect(k.olcek, anchor: capa)
                     .visualEffect { v, g in v.offset(x: k.x * g.size.width, y: k.y * g.size.height) }
             } keyframes: { _ in
                 KeyframeTrack(\.olcek) { Self.iz(1, 1.8, 1, 1.9) }
