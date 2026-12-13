@@ -216,7 +216,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z6a | Çalış kapağı: paketteki örnek olmayan eser eserin kendi odağından kırpılır (yüzler kesilmesin) | K | Z6 | 1 | birleşti (#116, 2026-12-13) |
 | Z6b | Çalış kapağı: daha uzun (%42), resim kamera adasının altından başlar | K | Z6a | 1 | birleşti (#117, 2026-12-13) |
 | Z7a | Galeri bölüm menüsü (Claude-Galeri 01-Menu): başlık "Bölüm ⌄", üstten inen menü, sekmeye yeniden dokununca menü, her bölüm son konumunu korur | K | Z6b | 1 | birleşti (#118, 2026-12-13) |
-| Z7b | Galeri › Zaman (Claude-Galeri 05-Zaman): yeşil sayfa, büyük yıl, "Aynı çağda" yaşam çizgileri, kırmızı işaret, bilinmeyen "?" | K | Z7a | 1 | sürüyor (Claude, 2026-12-13) |
+| Z7b | Galeri › Zaman (Claude-Galeri 05-Zaman): yeşil sayfa, büyük yıl, "Aynı çağda" yaşam çizgileri, kırmızı işaret, bilinmeyen "?" | K | Z7a | 1 | birleşti (#119, 2026-12-13) |
 | Z7c | Galeri › Başyapıtlar (Claude-Galeri 03-Basyapitlar): öne çıkanlar vitrini, iki sütunlu ızgara, yerel arama + dönem, büyüyen ayrıntı | K | Z7b | 1 | sürüyor (Claude, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
