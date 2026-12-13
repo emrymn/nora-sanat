@@ -214,6 +214,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z5c | Sanatçı sayfası yeni tasarım 3/3: galeri odası (duvar, tablonun renklerinden haleler, ışık 1,25 sn, eser geçişleri) ve tam ekran (630/480 ms, "Ayrıntılı incele") | K | Z5b | 1 | birleşti (#114, 2026-12-12) |
 | Z6 | Çalış ana ekranı: 28 dönemin ders girişi (Claude-Calis-28: dönemin kapağı, rengi, mührü, süsü, geçişleri; Günlük tekrar · Dersler ve turlar yan yana, yaprakta arama ve dört tur) | K | Z5c | 1 | birleşti (#115, 2026-12-13) |
 | Z6a | Çalış kapağı: paketteki örnek olmayan eser eserin kendi odağından kırpılır (yüzler kesilmesin) | K | Z6 | 1 | birleşti (#116, 2026-12-13) |
+| Z6b | Çalış kapağı: daha uzun (%42), resim kamera adasının altından başlar | K | Z6a | 1 | birleşti (#117, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1507,6 +1508,7 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Kararlar:** Gece temasında başlık mavisi ve altın açılır, düğme koyu mavide kalır. Kapak eseri gerçek veriden (`dersKapakEseri`; kilitli derste akımın en bilinen eseri). Üst yazı büyük harf değil (uygulamanın üst yazıları gibi; OCR "Bugünün dersi").
 - **Görülmedi:** dönem geçişleri, kaydırma ve yaprak telefonda denenmeli: Z6-1…Z6-5.
 - **Z6a (2026-12-13):** telefonda Raphael kapağı ortadan kırpılıp Meryem'in yüzü üstte kalıyordu. Paketteki örnek eser değilse odak artık `GorselOdaklari` (gorsel_odak.json, yüz bulma, elle işaretlenen), yoksa [50, 30]; yakınlaşmanın merkezi de bu. Yaprak kataloğu da aynı odağı kullanır.
+- **Z6b (2026-12-13):** telefonda yüz hâlâ kamera adasının altındaydı. Kapak boyu %36 → %42 (≥890: %44, <745: %36; 290…440 pt); resim durum çubuğunun altından başlar, üst şeritte aynı resmin bulanık koyu kopyası.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması

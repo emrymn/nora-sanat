@@ -122,7 +122,8 @@ struct CalisAnaGorunumu: View {
         let baslangic = liste.firstIndex { $0.akim == bugunDers?.akim } ?? liste.firstIndex(where: \.acik) ?? 0
         let i = seciliAkim.flatMap { a in liste.firstIndex { $0.akim == a } } ?? baslangic
         let yan = min(29, max(17, boyut.width * 0.06))
-        let kapakBoyu = min(360, max(250, boyut.height * (boyut.height >= 890 ? 0.38 : boyut.height < 745 ? 0.3 : 0.36)))
+        // Z6b: kapak paketteki %36'dan biraz uzun (telefonda resim kamera adasının altında kalsın diye üstten başlar)
+        let kapakBoyu = min(440, max(290, boyut.height * (boyut.height >= 890 ? 0.44 : boyut.height < 745 ? 0.36 : 0.42)))
         let payi = ust + 52
 
         return ZStack(alignment: .top) {
@@ -221,7 +222,7 @@ struct CalisAnaGorunumu: View {
                 ZStack {
                     KapakUstu.zemin
                     if let eser = d.kapak {
-                        kapakResmi(eser, ozel: ozel, en: en, boy: boy)
+                        kapakResmi(eser, ozel: ozel, en: en, boy: boy, ust: ust)
                             .id(eser.anahtar)
                     }
                 }
@@ -300,7 +301,8 @@ struct CalisAnaGorunumu: View {
     }
 
     @ViewBuilder
-    private func kapakResmi(_ eser: Eser, ozel: (odak: [Double], ipucu: String, tam: Bool)?, en: CGFloat, boy: CGFloat)
+    private func kapakResmi(_ eser: Eser, ozel: (odak: [Double], ipucu: String, tam: Bool)?, en: CGFloat, boy: CGFloat,
+                            ust: CGFloat)
         -> some View {
         let url = model.gorsel(eser, 960)
         // Odak: paketteki örnek eserse onun odağı; değilse eserin kendi odağı (`gorsel_odak.json`, yüz bulma, elle
@@ -322,12 +324,23 @@ struct CalisAnaGorunumu: View {
             }
             .task(id: eser.anahtar) { ZeminTablosu.shared.son[.calis] = url }
         } else {
-            UzakGorsel(url: url, icerik: .fill, odak: odak)
-                .task { await GorselOdaklari.shared.yukle() }
-                // Z3c: Çalış'ın zemini bu tablonun renklerinden
-                .task(id: eser.anahtar) { ZeminTablosu.shared.son[.calis] = url }
-                .frame(width: en, height: boy)
-                .modifier(KapakYuruyusu(capa: capa))
+            // Z6b: resim durum çubuğunun (kamera adası) altından başlar; üstteki şeritte aynı resmin bulanık, koyu
+            // kopyası. Böylece eserin üstündeki yüzler kameranın altında kalmaz.
+            ZStack(alignment: .top) {
+                UzakGorsel(url: url, icerik: .fill, odak: [odak[0], 0])
+                    .frame(width: en, height: ust + 30)
+                    .blur(radius: 14)
+                    .brightness(-0.25)
+                    .clipped()
+                UzakGorsel(url: url, icerik: .fill, odak: odak)
+                    .task { await GorselOdaklari.shared.yukle() }
+                    // Z3c: Çalış'ın zemini bu tablonun renklerinden
+                    .task(id: eser.anahtar) { ZeminTablosu.shared.son[.calis] = url }
+                    .frame(width: en, height: boy - ust)
+                    .modifier(KapakYuruyusu(capa: capa))
+                    .padding(.top, ust)
+            }
+            .frame(width: en, height: boy, alignment: .top)
         }
     }
 
