@@ -1,29 +1,70 @@
+// Z8 · Hikâyeler yeni tasarımı (Atlas-Hikayeler-Claude paketi; Emre onayladı; Kaynak/Hikayeler.css `article`,
+// `#text`, `.plate`, `.rule`; 03-Okuma.jpg): kâğıt (açık #f6efe2, gece #231e1a; ay/güneş düğmesi), Newsreader metin
+// (Aa: 18–24), Outfit arayüz, yapışkan üst çubukta "n dk okuma" ve 2 pt ilerleme çizgisi. Kapakta ilk eser bir kez,
+// öbür eserler ilgili paragrafın ardından kırpılmadan künyesi, tarihi, müzesi ve bağ notuyla; dokununca tam ekran.
+// Dinleme (paragraf vurgusu, kelime kelime renk), kalınan yer, kaynaklar ve bağlantılı içerikler Z4b–Z4i'deki gibi.
 // Z4b · Hikâye okuma ve okuma içinde dinleme (yeni; sitede yok). Tasarım: Neon "Yön 2 · Substack Minimal"
 // (dal neon/hikayeler-tasarim-3, PR #75): yon-2.html `makaleCiz`, `.sub-makale`, `.sub-m-baslik`, `.sub-yazar-satir`,
 // `.sub-ara-baslik`; ortak.css `.okuma-ust`, `.p-blok` (dinlerken `.okunan`), `.eser-fig`, `.ic-calar`, `.son-bolum`,
 // `.bag-kart`, `.kaynak-liste`; goruntuler/yon-2-{okuma-basi,okuma-eser,dinleme,son}-*.png.
 import NoraCekirdek
 import SwiftUI
+import UIKit
+
+/// Okumanın ilerlemesi: yalnız çizgi bunu okur (kaydırırken bütün sayfa yeniden kurulmasın)
+@MainActor
+@Observable
+final class OkumaOlcusu {
+    var oran: Double = 0
+    @ObservationIgnored private var enUst: CGFloat = -.greatestFiniteMagnitude
+    @ObservationIgnored var gorunen: CGFloat = 0
+
+    func guncelle(_ f: CGRect) {
+        enUst = max(enUst, f.minY)
+        let o = HikayeTasarimi.ilerleme(kayma: Double(enUst - f.minY), icerik: Double(f.height + enUst),
+                                        gorunen: Double(gorunen))
+        if abs(o - oran) > 0.001 { oran = o }
+    }
+}
+
+/// `#progress`: üst çubuğun altında 2 pt (#aa7049)
+private struct OkumaIlerlemeCizgisi: View {
+    let olcu: OkumaOlcusu
+
+    var body: some View {
+        GeometryReader { g in
+            Rectangle().fill(HikayeBoya.ilerleme)
+                .frame(width: g.size.width * olcu.oran, height: 2)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+        .frame(height: 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
 
 struct HikayeOkuma: View {
     let hikaye: SanatciHikayesi
     /// Bağlantılı yazıyı açar
     let ac: (String) -> Void
 
-    @Environment(TemaDeposu.self) private var tema
     @Environment(\.dismiss) private var kapat
     @Environment(\.openURL) private var adresAc
-    @Environment(\.accessibilityReduceMotion) private var hareketAz
+    @Environment(\.accessibilityReduceMotion) private var sistemHareketAz
+    /// Z8 · ay/güneş (`theme()`): 0 uygulamanın teması, 1 açık kâğıt, 2 gece kâğıdı
+    @AppStorage("hikayeOkumaTemasi") private var okumaTemasi = 0
+    /// Z8 · Aa (`resizeText()`): 18, 20, 22, 24
+    @AppStorage("hikayeYaziBoyu") private var yaziBoyu = HikayeTasarimi.varsayilanYaziBoyu
     @State private var depo = HikayeDeposu.shared
     @State private var calar = HikayeCalari.shared
     /// Ekranın üstündeki blok (`scrollPosition`)
     @State private var gorunen: String?
     @State private var hazir = false
-    /// Animasyonlar 2 (Atlas-Hikaye-Sade): sayfa ilk kurulurken kapak açılır, baş ve metin belirir (1,2 sn'den sonra
-    /// kaydırınca yeniden kurulan bloklar oynamaz)
-    @State private var giris = true
+    /// `article { animation: rise .45s }`
+    @State private var acildi = false
     /// Z4e: dokunulan eser tam ekranda (hikâyedeki ya da "Daha fazla eser"deki eserler arasında kaydırılır)
     @State private var goruntu: GoruntuSecimi?
+    @State private var olcu = OkumaOlcusu()
     /// Okuma içi çalar açık (bu yazı dinleniyor)
     private var dinleme: Bool { calar.hikaye?.id == hikaye.id }
     /// Z4h: dizi bölümü mü, yoksa tek sanatçı hikâyesi mi?
@@ -34,30 +75,44 @@ struct HikayeOkuma: View {
     private var bloklar: [HikayeBlogu] { hikaye.bloklar }
     private var kapak: HikayeEseri? { hikaye.kapakEseri }
     private var kapakBolumu: Int? { hikaye.bolumler.firstIndex { !$0.eserler.isEmpty } }
+    private var gece: Bool { okumaTemasi == 0 ? TemaDeposu.shared.renkler.koyu : okumaTemasi == 2 }
+    private var b: CGFloat { CGFloat(yaziBoyu) }
 
     var body: some View {
-        let c = HikayeRenk(r: tema.renkler)
-        ScrollViewReader { kaydir in
+        let kagit = HikayeKagidi.depo(gece: gece)
+        icerik(kagit)
+            .environment(kagit)
+    }
+
+    private func icerik(_ kagit: TemaDeposu) -> some View {
+        let c = HikayeRenk(r: kagit.renkler)
+        let hareketKapali = HareketAzaltildi.mi(sistemHareketAz, kagit)
+        let kenar: CGFloat = 25
+        return ScrollViewReader { kaydir in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     bas(c).id("ust")
-                    ForEach(bloklar.map { (kimlik($0), $0) }, id: \.0) { k, b in
-                        blok(b, c).birKezBelir(0.49, dy: 0, sure: 0.35, etkin: giris).id(k)
+                    ForEach(bloklar.map { (kimlik($0), $0) }, id: \.0) { k, blk in
+                        blok(blk, c).id(k)
                     }
                     son(c).id("son")
                         .onAppear { yeriYaz(sonda: true) }
                 }
                 .scrollTargetLayout()
-                .padding(.horizontal, 22)
-                .padding(.bottom, dinleme ? 140 : 60)
+                .padding(.horizontal, kenar)
+                .padding(.bottom, dinleme ? 140 : 70)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("okuma")) } action: { olcu.guncelle($0) }
             }
+            .coordinateSpace(name: "okuma")
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { olcu.gorunen = $0 }
             .scrollPosition(id: $gorunen, anchor: .top)
             .scrollIndicators(.hidden)
+            .safeAreaInset(edge: .top, spacing: 0) { ustCubuk(c, kaydir: kaydir) }
             .onChange(of: gorunen) { _, _ in if hazir { yeriYaz(sonda: false) } }
             // Dinlerken ekran okunan paragrafı izler (paragraf değişince)
             .onChange(of: calar.paragraf) { _, p in
                 guard dinleme, let p else { return }
-                withAnimation(hareketAz || tema.ayar.hareketAzaltilmis ? nil : .easeInOut(duration: 0.5)) {
+                withAnimation(hareketKapali ? nil : .easeInOut(duration: 0.5)) {
                     kaydir.scrollTo("p\(p)", anchor: UnitPoint(x: 0.5, y: 0.24))
                 }
             }
@@ -91,13 +146,14 @@ struct HikayeOkuma: View {
                 try? await Task.sleep(for: .milliseconds(400))
                 hazir = true
             }
+            .offset(y: acildi ? 0 : 16)
+            .opacity(acildi ? 1 : 0)
+            .onAppear {
+                guard !acildi else { return }
+                if hareketKapali { acildi = true } else { withAnimation(.easeOut(duration: 0.45)) { acildi = true } }
+            }
         }
-        // Z4f/Z4h (Emre: "arkadaki renk halesi … ve semboller hiçbirinde yok"): Galeri'nin zemini: kapak tablosunun
-        // renklerinden hale ve sanatçının döneminin sembol deseni
-        .background(SayfaZemini(donem: depo.donem(hikaye),
-                                tablo: depo.kapakAdresi(hikaye, genislik: 400),
-                                alan: .hikayeler))
-        .overlay(alignment: .top) { ustCubuk(c) }
+        .background(c.zemin.ignoresSafeArea())
         .overlay(alignment: .bottom) {
             if dinleme {
                 HikayeIcCalar()
@@ -108,136 +164,139 @@ struct HikayeOkuma: View {
         }
         .animation(.spring(response: 0.36, dampingFraction: 0.88), value: dinleme)
         .onDisappear { yeriYaz(sonda: false) }
-        .task { try? await Task.sleep(for: .seconds(1.2)); giris = false }
         .fullScreenCover(item: $goruntu) { g in
-            Goruntuleyici(eserler: g.eserler, baslangic: g.baslangic).environment(tema)
+            // Tam ekran görüntüleyici uygulamanın kendi temasıyla; kapanınca aynı okuma yerine dönülür
+            Goruntuleyici(eserler: g.eserler, baslangic: g.baslangic).environment(TemaDeposu.shared)
         }
     }
 
     // MARK: Üst
 
-    /// Yapışkan üst: geri, (kayınca) sanatçının ya da dizinin adı, kulaklık (ses varsa).
-    private func ustCubuk(_ c: HikayeRenk) -> some View {
-        let yapiskan = gorunen != nil && gorunen != "ust"
-        let ustBaslik = diziMi ? (depo.diziAdi(hikaye) ?? hikaye.baslik) : depo.sanatciAdi(hikaye.id)
-        return HStack(spacing: 8) {
-            Button { kapat() } label: { HikayeIkon(simge: .geri, boyut: 20, kalinlik: 1.8) }
-                .buttonStyle(HikayeCamDugme())
-                .accessibilityLabel(diziMi ? "Temaya dön" : "Yazılara dön")
-            Text(ustBaslik)
-                .font(Yazi.serif(16, agirlik: 500))
+    /// `article header`: geri, ortada "n dk okuma", sağda Aa, ay/güneş, ayraç (kaydet) ve ses varsa kulaklık; altında
+    /// ilerleme çizgisi
+    private func ustCubuk(_ c: HikayeRenk, kaydir: ScrollViewProxy) -> some View {
+        let s = depo.satir(hikaye)
+        let kayitli = depo.sonradaMi(hikaye.id)
+        return HStack(spacing: 0) {
+            Button { kapat() } label: { HikayeIkon(simge: .geri, boyut: 21, kalinlik: 1.55) }
+                .buttonStyle(HikayeKagitDugmesi())
+                .accessibilityLabel(diziMi ? "Diziye dön" : "Hikâyelere dön")
+            Text("\(s.okumaDk) dk okuma")
+                .font(HikayeYazi.outfit(14))
                 .foregroundStyle(c.yazi)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
-                .opacity(yapiskan ? 1 : 0)
-                .accessibilityHidden(!yapiskan)
+            Button {
+                Titresim.secim()
+                let hedef = gorunen
+                yaziBoyu = HikayeTasarimi.sonrakiYaziBoyu(yaziBoyu)
+                // Okunan yer yerinde kalsın
+                if let hedef {
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(60))
+                        kaydir.scrollTo(hedef, anchor: .top)
+                    }
+                }
+            } label: {
+                Text("Aa").font(HikayeYazi.outfit(15))
+            }
+            .buttonStyle(HikayeKagitDugmesi())
+            .accessibilityLabel("Yazı boyutu")
+            .accessibilityValue("\(Int(yaziBoyu))")
+            .accessibilityIdentifier("hikaye-yazi-boyu")
+            Button {
+                Titresim.secim()
+                okumaTemasi = gece ? 1 : 2
+            } label: {
+                HikayeIkon(simge: gece ? .gunes : .ay, boyut: 21, kalinlik: 1.55)
+            }
+            .buttonStyle(HikayeKagitDugmesi())
+            .accessibilityLabel(gece ? "Açık kâğıt" : "Gece kâğıdı")
+            .accessibilityIdentifier("hikaye-tema")
+            Button {
+                Titresim.secim()
+                withAnimation(.easeOut(duration: 0.2)) { depo.sonraOku(hikaye.id) }
+            } label: {
+                HikayeIkon(simge: .kaydet, boyut: 21, kalinlik: 1.55, dolu: kayitli)
+            }
+            .buttonStyle(HikayeKagitDugmesi())
+            .accessibilityLabel(kayitli ? "Kaydedildi" : "Kaydet")
+            .accessibilityHint("Kaydedilenler'e ekler ya da çıkarır")
+            .accessibilityAddTraits(kayitli ? .isSelected : [])
+            .accessibilityIdentifier("hikaye-kaydet")
             if dinlenebilir {
                 Button {
                     if dinleme { calar.kapat() } else { dinleDugmesi() }
-                } label: { HikayeIkon(simge: .kulaklik, boyut: 19, kalinlik: 1.6) }
-                    .buttonStyle(HikayeCamDugme())
+                } label: { HikayeIkon(simge: .kulaklik, boyut: 20, kalinlik: 1.6) }
+                    .buttonStyle(HikayeKagitDugmesi())
                     .accessibilityLabel(dinleme ? "Dinlemeyi kapat" : "Dinle")
-            } else {
-                Color.clear.frame(width: 44, height: 44)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 4)
-        .padding(.bottom, 10)
-        .background {
-            ZStack(alignment: .bottom) {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(c.cam)
-                Rectangle().fill(c.kenar).frame(height: 1)
-            }
-            .ignoresSafeArea(edges: .top)
-            .opacity(yapiskan ? 1 : 0)
-        }
-        .animation(.easeOut(duration: 0.22), value: yapiskan)
+        .padding(.horizontal, 10)
+        .padding(.top, 2)
+        .padding(.bottom, 6)
+        .background { c.zemin.ignoresSafeArea(edges: .top) }
+        .overlay(alignment: .bottom) { Rectangle().fill(c.kenar).frame(height: 1) }
+        .overlay(alignment: .bottom) { OkumaIlerlemeCizgisi(olcu: olcu) }
     }
 
     // MARK: Baş
 
-    /// `.sub-m-baslik` (Newsreader 31/600), `.sub-m-alt` (Archivo 16), `.sub-yazar-satir` (sanatçı · yıllar, süreler,
-    /// sağda ses varsa "Dinle"), kapak (ilk bölümün ilk eseri, künyesiyle)
+    /// `#text > small` (sanatçı ya da dizi · bölüm), `h1` (1,85 em, son sözcük eğik), `.intro` (eğik, %78), dinle,
+    /// kapak eseri (`plate(seq[0])`) ve `.rule`
     private func bas(_ c: HikayeRenk) -> some View {
         let s = depo.satir(hikaye)
-        let yazarSatiri = diziMi
-            ? s.sanatci
-            : [s.sanatci, s.yillar].filter { !$0.isEmpty }.joined(separator: " · ")
-        let sureSatiri = dinlenebilir
-            ? "\(s.okumaDk) dk okuma · \(s.dinlemeDk) dk dinleme"
-            : "\(s.okumaDk) dk okuma"
-        return VStack(alignment: .leading, spacing: 0) {
+        let ust: String = {
             if diziMi, let diziAdi = depo.diziAdi(hikaye) {
-                let etiket = hikaye.bolumSirasi.map { "\(diziAdi) · \($0). bölüm" } ?? diziAdi
-                Text(etiket)
-                    .font(Yazi.sans(13, agirlik: 600))
-                    .foregroundStyle(c.pirinc)
-                    .padding(.bottom, 8)
-                    .birKezBelir(0.135, dy: 15, sure: 0.41, etkin: giris)
+                return hikaye.bolumSirasi.map { "\(diziAdi) · \($0). bölüm" } ?? diziAdi
             }
-            Text(hikaye.baslik)
-                .font(Yazi.okuma(31, agirlik: 600, stil: .largeTitle))
-                .tracking(-0.62)
-                .cssSatir(.okuma, 31, 31 * 1.16)
+            return s.sanatci
+        }()
+        let baslikBoyu = b * 1.85
+        let girisBoyu = b * 1.04
+        return VStack(alignment: .leading, spacing: 0) {
+            HikayeKucukYazi(metin: ust)
+                .fixedSize(horizontal: false, vertical: true)
+            HikayeYazi.egikSonlu(hikaye.baslik, baslikBoyu, stil: .largeTitle)
+                .tracking(-1.35)
+                .hikayeSatir(HikayeYazi.uiNews(baslikBoyu, stil: .largeTitle), 1.02)
                 .foregroundStyle(c.yazi)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 12)
+                .padding(.top, 14)
+                .padding(.bottom, 18)
                 .accessibilityAddTraits(.isHeader)
-                .birKezBelir(0.21, dy: 15, sure: 0.41, etkin: giris)
             if !hikaye.altBaslik.isEmpty {
                 Text(hikaye.altBaslik)
-                    .font(Yazi.giris(16))
-                    .cssSatir(.sans, 16, 24)
-                    .foregroundStyle(c.yazi2)
+                    .font(HikayeYazi.news(girisBoyu, italik: true))
+                    .hikayeSatir(HikayeYazi.uiNews(girisBoyu, italik: true), 1.35)
+                    .foregroundStyle(c.yazi)
+                    .opacity(0.78)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 20)
-                    .birKezBelir(0.285, dy: 15, sure: 0.41, etkin: giris)
             }
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(yazarSatiri)
-                        .font(Yazi.sans(14, agirlik: 600)).foregroundStyle(c.yazi)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(sureSatiri)
-                        .font(Yazi.sans(12.5)).foregroundStyle(c.yazi3)
-                }
-                Spacer(minLength: 4)
-                if dinlenebilir {
-                    dinleHapi(c)
-                }
+            if dinlenebilir {
+                dinleSatiri(c, s)
+                    .padding(.top, 10)
             }
-            .padding(.vertical, 14)
-            .overlay(alignment: .top) { Rectangle().fill(c.kenar).frame(height: 1) }
-            .overlay(alignment: .bottom) { Rectangle().fill(c.kenar).frame(height: 1) }
-            .padding(.bottom, 24)
-            .birKezBelir(0.36, dy: 15, sure: 0.41, etkin: giris)
-            if let k = kapak { eser(k, c, kapakMi: true).modifier(KapakAcilisi(etkin: giris)) }
+            if let k = kapak { eser(k, c, kapakMi: true) }
+            HikayeKurali()
         }
-        .padding(.top, 60)
+        .padding(.top, 30)
     }
 
-    /// Yazının başındaki "Dinle" (`.btn-dolu`); dinlerken "Dinleniyor" (`.btn-cam`)
-    private func dinleHapi(_ c: HikayeRenk) -> some View {
+    /// Ses kaydı olan yazıda başta "Dinle · n dk" (dinlerken "Dinleniyor"); dokununca ekrandaki paragraftan
+    private func dinleSatiri(_ c: HikayeRenk, _ s: HikayeSatiri) -> some View {
         Button { dinleDugmesi() } label: {
-            HStack(spacing: 7) {
-                HikayeIkon(simge: .kulaklik, boyut: 16, kalinlik: 1.8)
-                Text(dinleme ? "Dinleniyor" : "Dinle").font(Yazi.sans(14, agirlik: 600))
+            HStack(spacing: 8) {
+                HikayeIkon(simge: .kulaklik, boyut: 17, kalinlik: 1.6)
+                Text(dinleme ? (calar.caliyor ? "Dinleniyor" : "Duraklatıldı") : "Dinle · \(s.dinlemeDk) dk")
+                    .font(HikayeYazi.outfit(14))
             }
-            .padding(.horizontal, 16)
-            .frame(height: 44)
-            .foregroundStyle(dinleme ? c.yazi : c.zemin)
-            .background {
-                if dinleme {
-                    Capsule().fill(Color(tema.renkler.ustDugme)).overlay(Capsule().strokeBorder(c.kenar, lineWidth: 1))
-                } else {
-                    Capsule().fill(c.yazi)
-                }
-            }
-            .contentShape(Capsule())
+            .foregroundStyle(c.pirinc)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HikayeBasma())
         .accessibilityIdentifier("hikaye-dinle")
     }
 
@@ -264,47 +323,68 @@ struct HikayeOkuma: View {
     }
 
     @ViewBuilder
-    private func blok(_ b: HikayeBlogu, _ c: HikayeRenk) -> some View {
-        switch b {
+    private func blok(_ blk: HikayeBlogu, _ c: HikayeRenk) -> some View {
+        switch blk {
         case .paragraf(let no, let metin):
             paragraf(no, metin, c)
         case .araBaslik(_, let baslik, let yillar):
-            araBaslik(ust: yillar, baslik: baslik, c)
+            araBaslik(yillar: yillar, baslik: baslik, c)
         case .eser(let bolum, let sira, let e):
             // Kapak yazının başında künyesiyle gösterildi
             if !(bolum == kapakBolumu && sira == 0) { eser(e, c, kapakMi: false) }
         case .kapanis:
-            araBaslik(ust: "Kapanış", baslik: nil, c)
+            HikayeKurali()
         }
     }
 
-    /// `.p-blok`: Newsreader 19 / 1,74. Dinlerken öbür paragraflar geri çekilir (%44), okunan öne çıkar (`--aktif-p-bg`,
-    /// 13×15 iç pay, sol kenarlı kutu yok). Dinlerken paragrafa dokunmak sesi oraya atlatır.
+    /// `#text p`: Newsreader, `--size` (Aa) / 1,55, altta 1 em. Girişin ilk paragrafı büyük ilk harfle
+    /// (`.first:first-letter`, 3,4 em, #b27848) ya da rakamla başlıyorsa eğik büyük rakamla. Dinlerken öbür
+    /// paragraflar geri çekilir (%44), okunan öne çıkar; dinlerken paragrafa dokunmak sesi oraya atlatır.
     private func paragraf(_ no: Int, _ metin: String, _ c: HikayeRenk) -> some View {
         let okunan = dinleme && calar.paragraf == no
-        return paragrafYazisi(metin, okunan: okunan, c)
-            .font(Yazi.okuma(19))
-            .cssSatir(.okuma, 19, 19 * 1.74)
-            .foregroundStyle(c.yazi)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, okunan ? 13 : 0)
-            .padding(.horizontal, okunan ? 15 : 0)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(okunan ? c.okunan : .clear))
-            .padding(.horizontal, okunan ? -15 : 0)
-            .opacity(dinleme && !okunan ? 0.44 : 1)
-            .padding(.bottom, 20)
-            .animation(.easeOut(duration: 0.35), value: okunan)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                guard dinleme else { return }
-                Titresim.secim()
-                calar.paragrafaGit(no)
+        let ui = HikayeYazi.uiNews(b)
+        let basi: HikayeTasarimi.ParagrafBasi = (no == 0 && !hikaye.giris.isEmpty && !okunan)
+            ? HikayeTasarimi.paragrafBasi(metin) : .yok
+        return Group {
+            switch basi {
+            case .harf(let harf, let kalan):
+                BuyukHarfliParagraf(harf: harf, metin: kalan, font: ui,
+                                    harfFont: HikayeYazi.uiNews(b * 3.4),
+                                    satir: ceil(b * 1.55),
+                                    renk: UIColor(c.r.murekkep),
+                                    harfRengi: UIColor(HikayeBoya.buyukHarf))
+            case .rakam(let rakam, let kalan):
+                (Text(rakam).font(HikayeYazi.news(b * 1.32, italik: true)).foregroundColor(HikayeBoya.rakam)
+                    + Text(kalan))
+                    .font(HikayeYazi.news(b))
+                    .hikayeSatir(ui, 1.55)
+            case .yok:
+                paragrafYazisi(metin, okunan: okunan, c)
+                    .font(HikayeYazi.news(b))
+                    .hikayeSatir(ui, 1.55)
             }
-            .accessibilityAction(named: "Buradan dinle") {
-                guard dinlenebilir else { return }
-                calar.baslat(hikaye, paragraf: no)
-            }
+        }
+        .foregroundStyle(c.yazi)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, okunan ? 13 : 0)
+        .padding(.horizontal, okunan ? 15 : 0)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(okunan ? c.okunan : .clear))
+        .padding(.horizontal, okunan ? -15 : 0)
+        .opacity(dinleme && !okunan ? 0.44 : 1)
+        .padding(.bottom, b)
+        .animation(.easeOut(duration: 0.35), value: okunan)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard dinleme else { return }
+            Titresim.secim()
+            calar.paragrafaGit(no)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: "Buradan dinle") {
+            guard dinlenebilir else { return }
+            calar.baslat(hikaye, paragraf: no)
+        }
     }
 
     /// Z4f (Emre: "okuma kısmında da okunan yeri belli edecek şekilde renkle ilerlesin"): dinlenen paragrafta
@@ -315,72 +395,84 @@ struct HikayeOkuma: View {
         return Text(y.okunan).foregroundColor(c.pirinc) + Text(y.kalan).foregroundColor(c.yazi)
     }
 
-    /// `.sub-ara-baslik`: üstte pirinç yıllar (`.ust-yazi`), altında Newsreader 24/600 başlık
-    private func araBaslik(ust: String, baslik: String?, _ c: HikayeRenk) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if !ust.isEmpty {
-                Text(ust).font(Yazi.sans(13, agirlik: 600)).foregroundStyle(c.pirinc)
-            }
-            if let baslik {
-                Text(baslik)
-                    .font(Yazi.okuma(24, agirlik: 600))
-                    .tracking(-0.36)
-                    .cssSatir(.okuma, 24, 24 * 1.24)
-                    .foregroundStyle(c.yazi)
+    /// Bölüm başı: `.rule`, `small` (yıllar), `h2` (1,47 em / 1,08)
+    private func araBaslik(yillar: String, baslik: String, _ c: HikayeRenk) -> some View {
+        let boy = b * 1.47
+        return VStack(alignment: .leading, spacing: 0) {
+            HikayeKurali()
+            if !yillar.isEmpty {
+                HikayeKucukYazi(metin: yillar)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
             }
+            Text(baslik)
+                .font(HikayeYazi.news(boy, stil: .title2))
+                .tracking(-0.85)
+                .hikayeSatir(HikayeYazi.uiNews(boy, stil: .title2), 1.08)
+                .foregroundStyle(c.yazi)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+                .padding(.bottom, 18)
+                .accessibilityAddTraits(.isHeader)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 38).padding(.bottom, 14)
     }
 
-    /// `.eser-fig`: kırpılmamış, tam genişlikte (12 köşe); altında Türkçe ad (Bodoni 17,5), yıl/tarih, müze ve bağ notu
+    /// `.plate`: kırpılmamış eser (4 köşe, hafif gölge; dokununca tam ekran), ortada eğik ad (Newsreader 21), "yıl ·
+    /// müze" (Outfit 12, %73), solda ince çizgili bağ notu (Newsreader 16 / 1,38)
     @ViewBuilder
     private func eser(_ e: HikayeEseri, _ c: HikayeRenk, kapakMi: Bool) -> some View {
-        if let b = depo.eser(e, varsayilanSanatci: hikaye.id) {
-            let tarihMetni = b.eser.yil.map { SiteYazisi.yilYaz($0) } ?? b.eser.tarih
-            let altKunye: String = {
+        if let bilgi = depo.eser(e, varsayilanSanatci: hikaye.id) {
+            let tarih = bilgi.eser.yil.map { SiteYazisi.yilYaz($0) } ?? bilgi.eser.tarih
+            let yer: String = {
                 if diziMi {
                     let sAdi = depo.sanatciAdi(e.sanatciKimligi(varsayilan: hikaye.id))
-                    return [sAdi, b.eser.muze].filter { !$0.isEmpty }.joined(separator: " · ")
+                    return [sAdi, bilgi.eser.muze].filter { !$0.isEmpty }.joined(separator: " · ")
                 }
-                return b.eser.muze
+                return bilgi.eser.muze
             }()
-            VStack(alignment: .leading, spacing: 0) {
-                TamGorsel(url: b.url, yedek: b.yedek, oran: b.oran, kose: kapakMi ? 14 : 12)
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(b.eser.gorunenAd)
-                            .font(Yazi.serif(17.5, agirlik: 500))
-                            .foregroundStyle(c.yazi)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                        if !tarihMetni.isEmpty {
-                            Text(tarihMetni).font(Yazi.sans(12.5)).monospacedDigit().foregroundStyle(c.yazi3)
-                        }
-                    }
-                    if !altKunye.isEmpty {
-                        Text(altKunye).font(Yazi.sans(12.5)).foregroundStyle(c.yazi3).padding(.top, 2)
-                    }
-                    if !e.bag.isEmpty {
-                        (Text(diziMi ? "Bu bölümle bağı  " : "Bu dönemle bağı  ")
-                            .font(Yazi.sans(12.5, agirlik: 600)).foregroundColor(c.pirinc)
-                            + Text(e.bag).font(Yazi.okuma(15.5)).foregroundColor(c.yazi2))
-                            .cssSatir(.okuma, 15.5, 15.5 * 1.55)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 8)
-                    }
+            let kunye = [tarih, yer].filter { !$0.isEmpty }.joined(separator: " · ")
+            VStack(spacing: 0) {
+                Button { eseriAc(bilgi.eser) } label: {
+                    TamGorsel(url: bilgi.url, yedek: bilgi.yedek, oran: bilgi.oran, kose: 4)
+                        .shadow(color: Color(red: 0.192, green: 0.098, blue: 0.02).opacity(0.1), radius: 6.5, y: 5)
                 }
-                .padding(.top, 12)
+                .buttonStyle(HikayeBasma())
+                .accessibilityLabel(bilgi.eser.gorunenAd)
+                .accessibilityHint("Tam ekranda aç")
+                Text(bilgi.eser.gorunenAd)
+                    .font(HikayeYazi.news(21, italik: true, stil: .title3))
+                    .hikayeSatir(HikayeYazi.uiNews(21, italik: true, stil: .title3), 1.1)
+                    .foregroundStyle(c.yazi)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 16)
+                    .padding(.bottom, 6)
+                if !kunye.isEmpty {
+                    Text(kunye)
+                        .font(HikayeYazi.outfit(12, stil: .caption1))
+                        .foregroundStyle(c.yazi)
+                        .opacity(0.73)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !e.bag.isEmpty {
+                    Text(e.bag)
+                        .font(HikayeYazi.news(16))
+                        .hikayeSatir(HikayeYazi.uiNews(16), 1.38)
+                        .foregroundStyle(c.yazi)
+                        .opacity(0.86)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 13)
+                        .overlay(alignment: .leading) { Rectangle().fill(HikayeBoya.bagCizgisi).frame(width: 1) }
+                        .padding(.top, 13)
+                        .accessibilityLabel(diziMi ? "Bu bölümle bağı: \(e.bag)" : "Bu dönemle bağı: \(e.bag)")
+                }
             }
-            .padding(.top, kapakMi ? 0 : 30)
-            .padding(.bottom, kapakMi ? 26 : 32)
-            .contentShape(Rectangle())
-            .onTapGesture { eseriAc(b.eser) }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint("Tam ekranda aç")
+            .frame(maxWidth: .infinity)
+            .padding(.top, 26)
+            .padding(.bottom, kapakMi ? 0 : 33)
+            .accessibilityElement(children: .contain)
         }
     }
 
@@ -392,12 +484,13 @@ struct HikayeOkuma: View {
         let sonrakiBolumler = diziMi ? depo.sonrakiBolumler(hikaye) : []
         let sanatciYazilari = diziMi ? depo.ilgiliSanatciHikayeleri(hikaye) : []
         return VStack(alignment: .leading, spacing: 0) {
+            HikayeKurali()
             eylemCubugu(c)
                 .padding(.bottom, 34)
             dahaFazlaEser(c)
             if !sonrakiBolumler.isEmpty {
                 Text("Sıradaki bölüm")
-                    .font(Yazi.serif(23, agirlik: 500))
+                    .font(HikayeYazi.news(24, stil: .title2))
                     .foregroundStyle(c.yazi)
                     .padding(.bottom, 16)
                     .accessibilityAddTraits(.isHeader)
@@ -410,7 +503,7 @@ struct HikayeOkuma: View {
             }
             if !sanatciYazilari.isEmpty {
                 Text("Sanatçı hikâyeleri")
-                    .font(Yazi.serif(23, agirlik: 500))
+                    .font(HikayeYazi.news(24, stil: .title2))
                     .foregroundStyle(c.yazi)
                     .padding(.bottom, 16)
                     .accessibilityAddTraits(.isHeader)
@@ -421,7 +514,7 @@ struct HikayeOkuma: View {
             }
             if !baglar.isEmpty {
                 Text("Bağlantılı yazılar")
-                    .font(Yazi.serif(23, agirlik: 500))
+                    .font(HikayeYazi.news(24, stil: .title2))
                     .foregroundStyle(c.yazi)
                     .padding(.bottom, 16)
                     .accessibilityAddTraits(.isHeader)
@@ -436,7 +529,7 @@ struct HikayeOkuma: View {
             let galeridekiler = (diziMi ? hikaye.sanatcilar : [hikaye.id]).filter { depo.sanatci($0) != nil }
             if !galeridekiler.isEmpty {
                 Text("Galeride")
-                    .font(Yazi.serif(23, agirlik: 500))
+                    .font(HikayeYazi.news(24, stil: .title2))
                     .foregroundStyle(c.yazi)
                     .padding(.bottom, 8)
                     .accessibilityAddTraits(.isHeader)
@@ -450,14 +543,14 @@ struct HikayeOkuma: View {
             }
             let kaynaklar = HikayeAkisi.kaynaklar(hikaye)
             if !kaynaklar.isEmpty {
-                Text("Kaynaklar").font(Yazi.sans(13, agirlik: 600)).foregroundStyle(c.pirinc)
+                Text("Kaynaklar").font(HikayeYazi.outfit(13, agirlik: 600)).foregroundStyle(c.pirinc)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(kaynaklar.enumerated()), id: \.offset) { i, k in
                         Button {
                             if let u = URL(string: k.adres) { adresAc(u) }
                         } label: {
                             Text(k.baslik)
-                                .font(Yazi.sans(13.5))
+                                .font(HikayeYazi.outfit(13.5))
                                 .foregroundStyle(c.yazi2)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                 .contentShape(Rectangle())
@@ -471,10 +564,20 @@ struct HikayeOkuma: View {
                 }
                 .padding(.top, 4)
             }
+            // `.rule` ve "Hikâyelere dön" (paketin okumasının sonu)
+            HikayeKurali()
+            Button { kapat() } label: {
+                HStack(spacing: 9) {
+                    HikayeIkon(simge: .geri, boyut: 17, kalinlik: 1.55)
+                    Text(diziMi ? "Diziye dön" : "Hikâyelere dön").font(HikayeYazi.outfit(13))
+                }
+                .foregroundStyle(c.pirinc)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(HikayeBasma())
+            .accessibilityIdentifier("hikayelere-don")
         }
-        .padding(.top, 30)
-        .overlay(alignment: .top) { Rectangle().fill(c.kenar).frame(height: 1) }
-        .padding(.top, 44)
     }
 
     // MARK: Z4e · eylem çubuğu, daha fazla eser
@@ -512,7 +615,7 @@ struct HikayeOkuma: View {
     private func eylem(_ simge: String, _ ad: String, etkin: Bool, _ c: HikayeRenk) -> some View {
         HStack(spacing: 7) {
             Image(systemName: simge).font(.system(size: 16))
-            Text(ad).font(Yazi.sans(14, agirlik: 600))
+            Text(ad).font(HikayeYazi.outfit(14, agirlik: 600))
         }
         .foregroundStyle(etkin ? c.pirinc : c.yazi2)
         .frame(maxWidth: .infinity, minHeight: 48)
@@ -532,11 +635,11 @@ struct HikayeOkuma: View {
         if !l.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Daha fazla eser")
-                    .font(Yazi.serif(23, agirlik: 500))
+                    .font(HikayeYazi.news(24, stil: .title2))
                     .foregroundStyle(c.yazi)
                     .accessibilityAddTraits(.isHeader)
                 Text("\(depo.sanatciAdi(hikaye.id)): yazıda anılmayan \(l.count) eser")
-                    .font(Yazi.sans(12.5)).foregroundStyle(c.yazi3)
+                    .font(HikayeYazi.outfit(12.5)).foregroundStyle(c.yazi3)
                     .padding(.top, 3).padding(.bottom, 14)
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 12) {
@@ -549,11 +652,11 @@ struct HikayeOkuma: View {
                                     UzakGorsel(url: depo.gorselAdresi(e, genislik: 400), icerik: .fill)
                                         .frame(width: 132, height: 164)
                                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                    Text(e.gorunenAd).font(Yazi.serif(14, agirlik: 500)).foregroundStyle(c.yazi)
+                                    Text(e.gorunenAd).font(HikayeYazi.news(15)).foregroundStyle(c.yazi)
                                         .lineLimit(2).multilineTextAlignment(.leading)
                                         .fixedSize(horizontal: false, vertical: true)
                                     if let y = e.yil {
-                                        Text(SiteYazisi.yilYaz(y)).font(Yazi.sans(11.5)).foregroundStyle(c.yazi3)
+                                        Text(SiteYazisi.yilYaz(y)).font(HikayeYazi.outfit(11.5)).foregroundStyle(c.yazi3)
                                     }
                                 }
                                 .frame(width: 132, alignment: .leading)
@@ -592,14 +695,14 @@ struct HikayeOkuma: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(b.sira). bölüm · \(s.sanatci)")
-                        .font(Yazi.sans(12, agirlik: 600)).foregroundStyle(c.pirinc).lineLimit(1)
+                        .font(HikayeYazi.outfit(12, agirlik: 600)).foregroundStyle(c.pirinc).lineLimit(1)
                     Text(b.baslik)
-                        .font(Yazi.serif(17, agirlik: 500))
+                        .font(HikayeYazi.news(19, stil: .title3))
                         .foregroundStyle(c.yazi)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 2).padding(.bottom, 3)
                     Text("\(s.okumaDk) dk okuma")
-                        .font(Yazi.sans(12)).foregroundStyle(c.yazi3)
+                        .font(HikayeYazi.outfit(12)).foregroundStyle(c.yazi3)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
@@ -619,13 +722,13 @@ struct HikayeOkuma: View {
         let ad = depo.sanatciAdi(sid)
         return Button { HikayeKoprusu.sanatciSayfasi(sid) } label: {
             HStack(spacing: 13) {
-                Text(String(ad.prefix(1))).font(Yazi.serif(22)).foregroundStyle(c.pirinc)
+                Text(String(ad.prefix(1))).font(HikayeYazi.news(22)).foregroundStyle(c.pirinc)
                     .frame(width: 44, height: 44)
                     .overlay(Circle().strokeBorder(c.pirinc, lineWidth: 1.3))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ad).font(Yazi.serif(17, agirlik: 500)).foregroundStyle(c.yazi)
-                    Text("Sanatçı sayfası · eserleri, notları").font(Yazi.sans(12.5)).foregroundStyle(c.yazi3)
+                    Text(ad).font(HikayeYazi.news(19, stil: .title3)).foregroundStyle(c.yazi)
+                    Text("Sanatçı sayfası · eserleri, notları").font(HikayeYazi.outfit(12.5)).foregroundStyle(c.yazi3)
                 }
                 Spacer(minLength: 4)
                 HikayeIkon(simge: .ileri, boyut: 15, kalinlik: 1.8).foregroundStyle(c.yazi3)
@@ -649,14 +752,14 @@ struct HikayeOkuma: View {
                     .frame(width: 68, height: 68)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(s.sanatci).font(Yazi.sans(12, agirlik: 600)).foregroundStyle(c.pirinc)
+                    Text(s.sanatci).font(HikayeYazi.outfit(12, agirlik: 600)).foregroundStyle(c.pirinc)
                     Text(h.baslik)
-                        .font(Yazi.serif(17, agirlik: 500))
+                        .font(HikayeYazi.news(19, stil: .title3))
                         .foregroundStyle(c.yazi)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 2).padding(.bottom, 3)
                     Text([s.yillar, "\(s.okumaDk) dk okuma"].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(Yazi.sans(12)).foregroundStyle(c.yazi3)
+                        .font(HikayeYazi.outfit(12)).foregroundStyle(c.yazi3)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
@@ -701,23 +804,87 @@ struct GoruntuSecimi: Identifiable {
     let baslangic: Int
 }
 
-/// `.hk-okuma-kapak`: sol kenarından menteşeli kapak gibi açılır (`perspective(1000px) rotateY(-51deg)`, parlaklık .45,
-/// saydamlık .35 → düz; 750 ms). Hareket tam değilse yok.
-private struct KapakAcilisi: ViewModifier {
-    let etkin: Bool
-    @Environment(\.accessibilityReduceMotion) private var azHareket
-    @State private var p = 0.0
 
-    func body(content: Content) -> some View {
-        let oynar = etkin && !HareketAzaltildi.mi(azHareket, TemaDeposu.shared)
-        let t = oynar ? p : 1
-        content
-            .colorMultiply(Color(white: 0.45 + 0.55 * t))
-            .rotation3DEffect(.degrees(-51 * (1 - t)), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.4)
-            .opacity(0.35 + 0.65 * t)
-            .onAppear {
-                guard oynar, p == 0 else { return }
-                withAnimation(.timingCurve(0.22, 0.68, 0.18, 1, duration: 0.75)) { p = 1 }
-            }
+/// `.first:first-letter`: girişin ilk paragrafı 3,4 em büyük ilk harfle (#b27848, solda; metin harfin yanından akar,
+/// altından sürer). SwiftUI `Text` harfin çevresinden akamadığı için `UITextView` dışlama yoluyla.
+struct BuyukHarfliParagraf: UIViewRepresentable {
+    let harf: String
+    let metin: String
+    let font: UIFont
+    let harfFont: UIFont
+    /// Satır yüksekliği (pt)
+    let satir: CGFloat
+    let renk: UIColor
+    let harfRengi: UIColor
+
+    func makeUIView(context: Context) -> Gorunum { Gorunum() }
+
+    func updateUIView(_ v: Gorunum, context: Context) {
+        v.kur(self)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: Gorunum, context: Context) -> CGSize? {
+        let w = proposal.width ?? 320
+        guard w.isFinite, w > 0 else { return nil }
+        return CGSize(width: w, height: uiView.yukseklik(genislik: w))
+    }
+
+    final class Gorunum: UIView {
+        private let yazi = UITextView()
+        private let ilk = UILabel()
+        private var harfAlani = CGSize.zero
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            yazi.isScrollEnabled = false
+            yazi.isEditable = false
+            yazi.isSelectable = false
+            yazi.backgroundColor = .clear
+            yazi.textContainerInset = .zero
+            yazi.textContainer.lineFragmentPadding = 0
+            yazi.isUserInteractionEnabled = false
+            addSubview(yazi)
+            addSubview(ilk)
+            isAccessibilityElement = true
+            accessibilityTraits = .staticText
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        func kur(_ p: BuyukHarfliParagraf) {
+            let stil = NSMutableParagraphStyle()
+            stil.minimumLineHeight = p.satir
+            stil.maximumLineHeight = p.satir
+            let kayma = (p.satir - p.font.lineHeight) / 2
+            yazi.attributedText = NSAttributedString(string: p.metin, attributes: [
+                .font: p.font, .foregroundColor: p.renk, .paragraphStyle: stil, .baselineOffset: max(0, kayma) / 2,
+            ])
+            ilk.attributedText = NSAttributedString(string: p.harf, attributes: [
+                .font: p.harfFont, .foregroundColor: p.harfRengi,
+            ])
+            ilk.sizeToFit()
+            // Harf yaklaşık üç satır kaplar; sağında 8 pt boşluk
+            let satirSayisi = max(2, ceil((p.harfFont.capHeight + p.font.descender.magnitude) / p.satir))
+            harfAlani = CGSize(width: ceil(ilk.bounds.width) + 8, height: satirSayisi * p.satir)
+            accessibilityLabel = p.harf + p.metin
+            setNeedsLayout()
+            invalidateIntrinsicContentSize()
+        }
+
+        func yukseklik(genislik w: CGFloat) -> CGFloat {
+            yazi.textContainer.exclusionPaths = [UIBezierPath(rect: CGRect(origin: .zero, size: harfAlani))]
+            let h = yazi.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude)).height
+            return max(ceil(h), harfAlani.height)
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            yazi.frame = bounds
+            yazi.textContainer.exclusionPaths = [UIBezierPath(rect: CGRect(origin: .zero, size: harfAlani))]
+            // Harfin büyük harf yüksekliği ilk satırın tepesinden üçüncü satırın tabanına
+            let f = ilk.font ?? UIFont.systemFont(ofSize: 60)
+            let ust = -(f.ascender - f.capHeight) + 4
+            ilk.frame = CGRect(x: 0, y: ust, width: ilk.bounds.width, height: ilk.bounds.height)
+        }
     }
 }

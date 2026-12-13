@@ -202,19 +202,12 @@ struct HikayeMiniCalar: View {
 /// - `-hikayeDinle <paragraf>`: çalar o paragrafta, duraklatılmış açılır (`-hikayeSesli`: çalarak)
 /// - `-hikayeMini <id>`: çalar o yazıda açılır ve Bugün'e geçilir (küçük çalar)
 /// - `-hikayeTema gunduz`: Gündüz teması
-/// - Z4f: `-hikayeSuzgec tumu|donem|begendiklerim|sonraOku`: ana ekranın süzgeci
+/// - Z8: `-hikayeListe tumu|kaydedilenler|<raf>`: liste sayfası açılır (`-hikayeSuzgec` de Kaydedilenler'i açar)
+/// - Z8: `-hikayeAsagi`: ana ekran Hikâye dizileri'ne kayar
 /// - Z4e: `-hikayeCalar <id>`: çalar o yazıda (duraklatılmış, 2. bölümde) tam ekran açılır
 /// - Z4e: `-hikayeDevam`: Devam et ve Sonra oku dolu (Vermeer dinlemede, Rembrandt okumada yarım; Goya sonra oku,
 ///   Vermeer beğenildi)
 enum HikayeProva {
-    static var suzgec: HikayeAna.Suzgec {
-        switch NoraSanatApp.arguman("-hikayeSuzgec") {
-        case "begendiklerim": return .begendiklerim
-        case "sonraOku": return .sonraOku
-        default: return .raflar
-        }
-    }
-
     static func kaydir() -> String? {
         switch NoraSanatApp.arguman("-hikayeKaydir") {
         case "eser": return "e0-1"

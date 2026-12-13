@@ -1,16 +1,19 @@
+// Z8 · Hikâyeler yeni tasarımı (Atlas-Hikayeler-Claude paketi): dönem rafları paketin kitap rafıyla (`#books`, `.book`),
+// liste sayfaları ve Kaydedilenler paketin `aside` listesiyle (`.item` satırları).
 // Z4m · Hikâyeler'de dönem rafları ve liste sayfası. Tasarım: Gemini "Öneri A · Dönem Rafları & Tema Köprüleri"
 // (Emre seçti; dal claude/tasarim-hikayeler, tasarim/hikayeler-oneri.html): her dönem yana kayan bir raf, başlığın
 // yanında "Tümü (n) ›", rafın altında "Bu dönemin teması" köprüsü. Emre'nin eki: bütün hikâyeler için "Tümünü gör".
 import NoraCekirdek
 import SwiftUI
 
-/// Bir dönem rafı: başlık + "Tümü (n)", yana kayan hikâye kutuları, altında o dönemin tema bölümü
-/// Emre: rafta en çok 5 hikâye; 5'ten fazlaysa başlığın yanında "Tümünü göster", değilse bağlantı yok
+/// Bir dönem rafı: başlık ve alt satır, yana kayan kitaplar, altında o dönemin dizi bölümü
+/// Emre: rafta en çok 5 hikâye; 5'ten fazlaysa başlığın yanında "Tümü (n)", değilse bağlantı yok
 struct DonemRafi: View {
     static let enCok = 5
 
     let grup: HikayeRaflari.Grup<SanatciHikayesi, DiziBolumu>
-    let kartGenisligi: CGFloat
+    let kenar: CGFloat
+    let ekran: CGFloat
     let ac: (String) -> Void
     let tumunuAc: () -> Void
 
@@ -18,104 +21,74 @@ struct DonemRafi: View {
     @State private var depo = HikayeDeposu.shared
 
     var body: some View {
-        let c = HikayeRenk(r: tema.renkler)
+        let r = tema.renkler
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .lastTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(grup.raf.ad)
-                        .font(Yazi.serif(21, agirlik: 500))
-                        .foregroundStyle(c.yazi)
+                        .font(HikayeYazi.news(23, stil: .title2))
+                        .tracking(-0.5)
+                        .foregroundStyle(Color(r.murekkep))
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     Text(grup.raf.alt)
-                        .font(Yazi.sans(12.5))
-                        .foregroundStyle(c.yazi3)
-                        .lineLimit(1)
+                        .font(HikayeYazi.outfit(12.5))
+                        .foregroundStyle(Color(r.murekkep3))
+                        .lineLimit(2)
                 }
                 Spacer(minLength: 6)
                 if grup.hikayeler.count > Self.enCok {
-                Button(action: tumunuAc) {
-                    HStack(spacing: 3) {
-                        Text("Tümünü göster")
-                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                    }
-                    .font(Yazi.sans(13, agirlik: 600))
-                    .foregroundStyle(c.pirinc)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(grup.raf.ad): tümü, \(grup.hikayeler.count) hikâye")
-                .accessibilityIdentifier("raf-tumu-\(grup.raf.rawValue)")
+                    HikayeTumuDugmesi(yazi: "Tümü (\(grup.hikayeler.count))", eylem: tumunuAc)
+                        .accessibilityLabel("\(grup.raf.ad): tümü, \(grup.hikayeler.count) hikâye")
+                        .accessibilityIdentifier("raf-tumu-\(grup.raf.rawValue)")
                 }
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, kenar)
+            .padding(.top, 22)
 
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 14) {
-                    ForEach(grup.hikayeler.prefix(Self.enCok)) { h in
-                        HikayeKutusu(hikaye: h, ac: ac).frame(width: kartGenisligi)
-                    }
-                }
-                .scrollTargetLayout()
-                .padding(.horizontal, 22)
-            }
-            .scrollTargetBehavior(.viewAligned)
-            .scrollIndicators(.hidden)
-            .padding(.top, 10)
+            HikayeKitapRafi(hikayeler: Array(grup.hikayeler.prefix(Self.enCok)), kenar: kenar, ekran: ekran, ac: ac)
 
             if let b = grup.tema {
-                temaKoprusu(b, c)
-                    .padding(.horizontal, 22)
-                    .padding(.top, 16)
+                temaKoprusu(b)
+                    .padding(.horizontal, kenar)
+                    .padding(.bottom, 6)
             }
         }
-        .padding(.bottom, 30)
     }
 
-    /// "BU DÖNEMİN TEMASI · <TEMA>": bölüm başlığı, solda pirinç çizgi
-    private func temaKoprusu(_ b: DiziBolumu, _ c: HikayeRenk) -> some View {
-        let temaAdi = depo.dizi(b.dizi)?.ad ?? "Tema"
+    /// "BU DÖNEMİN DİZİSİ · <DİZİ>": bölüm başlığı, solda ince pirinç çizgi (`.plate div` gibi)
+    private func temaKoprusu(_ b: DiziBolumu) -> some View {
+        let r = tema.renkler
+        let diziAdi = depo.dizi(b.dizi)?.ad ?? "Dizi"
         return Button { ac(b.id) } label: {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("BU DÖNEMİN TEMASI · \(temaAdi.uppercased(with: Locale(identifier: "tr_TR")))")
-                        .font(Yazi.sans(10.5, agirlik: 600))
-                        .tracking(1.2)
-                        .foregroundStyle(c.pirinc)
+                VStack(alignment: .leading, spacing: 6) {
+                    HikayeKucukYazi(metin: "Bu dönemin dizisi · \(diziAdi)", boyut: 9.5, aralik: 1.6)
                         .lineLimit(1)
                     Text(b.baslik)
-                        .font(Yazi.serif(16, agirlik: 500))
-                        .foregroundStyle(c.yazi)
+                        .font(HikayeYazi.news(19, stil: .title3))
+                        .foregroundStyle(Color(r.murekkep))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(c.yazi3)
+                HikayeIkon(simge: .sag, boyut: 19, kalinlik: 1.55)
+                    .foregroundStyle(Color(r.murekkep2))
             }
-            .padding(.vertical, 13)
-            .padding(.leading, 16)
-            .padding(.trailing, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(c.yuzey))
-            .overlay(alignment: .leading) {
-                UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 12, style: .continuous)
-                    .fill(c.pirinc)
-                    .frame(width: 3)
-            }
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(c.kenar, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(.vertical, 6)
+            .padding(.leading, 13)
+            .overlay(alignment: .leading) { Rectangle().fill(HikayeBoya.bagCizgisi).frame(width: 1) }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HikayeBasma())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Tema bölümünü aç")
+        .accessibilityHint("Dizi bölümünü aç")
         .accessibilityIdentifier("raf-tema-\(grup.raf.rawValue)")
     }
 }
 
-/// Bir rafın tamamı ya da "Tümünü gör": iki sütunlu ızgara, istenirse dönem başlıklarıyla
+/// Bir rafın tamamı ya da "Sanatçı hikâyeleri › Tümü": `aside` listesi, istenirse dönem başlıklarıyla
 struct HikayeListeSayfasi: View {
     let baslik: String
     let ust: String
@@ -127,61 +100,112 @@ struct HikayeListeSayfasi: View {
     @State private var calar = HikayeCalari.shared
     @State private var depo = HikayeDeposu.shared
 
-    private let sutunlar = [GridItem(.flexible(), spacing: 14, alignment: .top),
-                            GridItem(.flexible(), spacing: 14, alignment: .top)]
-
-    private var ilk: SanatciHikayesi? { gruplar.first?.1.first }
-
     var body: some View {
-        let c = HikayeRenk(r: tema.renkler)
+        let r = tema.renkler
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(baslik)
-                    .font(Yazi.okuma(31, agirlik: 600, stil: .largeTitle))
-                    .tracking(-0.62)
-                    .foregroundStyle(c.yazi)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 64)
+            LazyVStack(alignment: .leading, spacing: 0) {
                 Text(ust)
-                    .font(Yazi.giris(15))
-                    .foregroundStyle(c.yazi2)
+                    .font(HikayeYazi.outfit(14))
+                    .foregroundStyle(Color(r.murekkep2))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
-                    .padding(.bottom, 18)
+                    .padding(.bottom, 8)
 
                 ForEach(Array(gruplar.enumerated()), id: \.offset) { _, g in
                     if let ad = g.0 {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(ad).font(Yazi.serif(19, agirlik: 500)).foregroundStyle(c.yazi)
+                        HStack(alignment: .lastTextBaseline) {
+                            Text(ad)
+                                .font(HikayeYazi.news(22, stil: .title2))
+                                .foregroundStyle(Color(r.murekkep))
                                 .accessibilityAddTraits(.isHeader)
                             Spacer(minLength: 8)
-                            Text("\(g.1.count)").font(Yazi.sans(12.5)).foregroundStyle(c.yazi3)
+                            HikayeKucukYazi(metin: "\(g.1.count)")
                         }
-                        .padding(.top, 14)
-                        .padding(.bottom, 12)
+                        .padding(.top, 26)
+                        .padding(.bottom, 2)
                     }
-                    LazyVGrid(columns: sutunlar, alignment: .leading, spacing: 22) {
-                        ForEach(g.1) { h in HikayeKutusu(hikaye: h, ac: ac) }
+                    ForEach(g.1) { h in
+                        let s = depo.satir(h)
+                        HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, ust: "\(s.sanatci) · \(s.okumaDk) dk",
+                                         baslik: h.baslik,
+                                         ilerleme: depo.yer(h.id).flatMap { $0.yarim ? $0.oran : nil },
+                                         kimlik: "hikaye-\(h.id)") { ac(h.id) }
                     }
-                    .padding(.bottom, 18)
                 }
-                Color.clear.frame(height: calar.acik ? 96 : 24)
+                Color.clear.frame(height: calar.acik ? 110 : 50)
             }
             .padding(.horizontal, 22)
         }
         .scrollIndicators(.hidden)
-        // Emre: öteki Hikâyeler sayfaları gibi hale ve dönem deseni (ilk hikâyenin kapağından ve döneminden)
-        .background(SayfaZemini(donem: ilk.flatMap { depo.donem($0.id) },
-                                tablo: ilk.flatMap { depo.kucukAdres($0.kapakQid, sanatci: $0.id, genislik: 400) },
-                                alan: .hikayeler))
-        .overlay(alignment: .topLeading) {
-            Button { kapat() } label: { HikayeIkon(simge: .geri, boyut: 20, kalinlik: 1.8) }
-                .buttonStyle(HikayeCamDugme())
-                .accessibilityLabel("Hikâyelere dön")
-                .padding(.horizontal, 14)
-                .padding(.top, 4)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HikayeSayfaBasi(baslik: baslik, geri: { kapat() }, geriEtiketi: "Hikâyelere dön")
         }
+        .background(Color(r.zemin).ignoresSafeArea())
         .accessibilityIdentifier("hikaye-liste")
+    }
+}
+
+/// Z8 · Kaydedilenler (`list(1)`): okurken sağ üstteki ayraçla kaydedilenler ("Sonra oku") ve sonundaki kalple
+/// beğenilenler
+struct HikayeKaydedilenler: View {
+    let ac: (String) -> Void
+
+    @Environment(TemaDeposu.self) private var tema
+    @Environment(\.dismiss) private var kapat
+    @State private var calar = HikayeCalari.shared
+    @State private var depo = HikayeDeposu.shared
+
+    var body: some View {
+        let r = tema.renkler
+        let kayitli = depo.sonraOkunacaklar
+        let begenilen = depo.begenilenler
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if kayitli.isEmpty && begenilen.isEmpty {
+                    Text("Okurken sağ üstteki ayraca dokunarak hikâyeyi buraya ekleyebilirsin.")
+                        .font(HikayeYazi.news(19, stil: .body))
+                        .foregroundStyle(Color(r.murekkep2))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 24)
+                }
+                if !kayitli.isEmpty {
+                    bolum("Sonra oku", kayitli)
+                }
+                if !begenilen.isEmpty {
+                    bolum("Beğendiklerim", begenilen)
+                }
+                Color.clear.frame(height: calar.acik ? 110 : 50)
+            }
+            .padding(.horizontal, 22)
+        }
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HikayeSayfaBasi(baslik: "Kaydedilenler", geri: { kapat() }, geriEtiketi: "Hikâyelere dön")
+        }
+        .background(Color(r.zemin).ignoresSafeArea())
+        .accessibilityIdentifier("hikaye-kaydedilenler-sayfasi")
+    }
+
+    @ViewBuilder
+    private func bolum(_ ad: String, _ l: [SanatciHikayesi]) -> some View {
+        HStack(alignment: .lastTextBaseline) {
+            Text(ad)
+                .font(HikayeYazi.news(22, stil: .title2))
+                .foregroundStyle(Color(tema.renkler.murekkep))
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            HikayeKucukYazi(metin: "\(l.count)")
+        }
+        .padding(.top, 22)
+        .padding(.bottom, 2)
+        ForEach(l) { h in
+            let s = depo.satir(h)
+            let ust = h.dizi != nil
+                ? "\(depo.diziAdi(h) ?? "Dizi") · \(h.bolumSirasi.map { "\($0). bölüm" } ?? s.sanatci)"
+                : "\(s.sanatci) · \(s.okumaDk) dk"
+            HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, ust: ust, baslik: h.baslik,
+                             ilerleme: depo.yer(h.id).flatMap { $0.yarim ? $0.oran : nil },
+                             kimlik: "kayitli-\(h.id)") { ac(h.id) }
+        }
     }
 }

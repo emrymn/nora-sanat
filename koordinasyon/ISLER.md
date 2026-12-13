@@ -219,6 +219,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z7b | Galeri › Zaman (Claude-Galeri 05-Zaman): yeşil sayfa, büyük yıl, "Aynı çağda" yaşam çizgileri, kırmızı işaret, bilinmeyen "?" | K | Z7a | 1 | birleşti (#119, 2026-12-13) |
 | Z7c | Galeri › Başyapıtlar (Claude-Galeri 03-Basyapitlar): öne çıkanlar vitrini, iki sütunlu ızgara, yerel arama + dönem, büyüyen ayrıntı | K | Z7b | 1 | birleşti (#120, 2026-12-13) |
 | Z7d | Galeri › Akımlar (Claude-Galeri 02-Akimlar): 28 sayfalık kitap, maskeli sayfa geçişi, ilk giriş açılışı, dizin (arama), sağ kenar kaydırıcısı | K | Z7c | 1 | sürüyor (Claude, 2026-12-13) |
+| Z8 | Hikâyeler yeni tasarım (Atlas-Hikayeler-Claude): kapak (%62, kaydırmalı, motifli), kâğıt rafları, kitaplar, dizi afişleri, Kaydedilenler; okuma (Newsreader/Outfit, kâğıt/gece, Aa, ilerleme çizgisi) | K | Z7d | 1 | sürüyor (Claude, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1539,6 +1540,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Ekran:** `AkimKitabiGorunumu.swift` (kitap, sayfa, açılış, kaydırıcı, dizin yaprağı) ve `AkimKitabiStili.swift` (24 özel görünüş: biçimler, çerçeveler, zeminler, yazı yüzleri). `konum` `Animatable` sahnede canlanır; görünür yalnız iki sayfa. Başlık kitabın içinde, kâğıdın karışık rengini alır; koyu temada başlık şeridi temanın zemini, sayfalar basılı kâğıt olarak açık kalır.
 - **Kaldırıldı:** `GaleriAna.swift` (Z3w kemer şeridi, ışık kılavuzu, "Bütün akımlar" çekmecesi). `KemerYayi` çekirdekte duruyor (yıllar ve kilit yazısı kullanılıyor). CI: ana Galeri ekranında OCR artık "Sonraki ak…" arar; `ana-dizin` dizin yaprağını açar.
 - **Görülmedi:** simülatör/telefon; Z7d-1…5. Özel görünüşler prototipin CSS'inden ölçüyle çevrildi; PDF ile yan yana bakılıp ince ayar gerekebilir.
+
+### Z8 · Hikâyeler yeni tasarımı (Claude)
+**Devir notu:** Claude, 2026-12-13 · dal `claude/ecstatic-faraday-ty842o`. Kaynak: Atlas-Hikayeler-Claude paketi (Claude.txt, Kaynak/Hikayeler.css, Kaynak/Hikayeler.js, Motifler/*.svg, 01-Ana-Sayfa.jpg, 02-Raf.jpg, 03-Okuma.jpg).
+- **Çekirdek** `Hikayeler/HikayeMotifi.swift` (motif çizimleri: Vermeer inci+deniz kabuğu, Van Gogh yıldızlı girdaplar, Rembrandt gravür paketin SVG'lerinden; öbür sanatçılar dönemine göre kemer, defne, kurdele, dalga, ışık; renkler paketten ya da kapak tablosundan) ve `HikayeTasarimi.swift` (başlığın eğik son sözcüğü, kapak/kitap ölçüleri, Aa 18–24, ilerleme, kitap adı, ilk harf, kâğıt renkleri). Testler `HikayeTasarimiTests` (motifler paketin SVG noktalarıyla karşılaştırılır).
+- **Ekran:** `HikayeTasarim.swift` (yazı, kâğıt teması `HikayeKagidi`, motif `Canvas`'ı, mürekkep geçişi, kâğıt zemini, kitap, raf, afiş, satır, sayfa başı). `HikayelerSekmesi` (kapak: 8 sn'de bir kayan, dokununca/Oku'yla açılan; Devam et, Sanatçı hikâyeleri rafı + Tümü, Hikâye dizileri, Dönemler), `DonemRaflari` (kitap rafları, liste sayfası, Kaydedilenler = Sonra oku + Beğendiklerim), `HikayeOkuma` (kâğıt, ay/güneş, Aa, ayraç = Sonra oku, 2 pt ilerleme, ilk harf, ✧ kuralları, eser künyesi + bağ notu; dinleme, kalınan yer, kaynaklar, bağlantılar, tam ekran görüntüleyici aynen). Hareket azaltılınca kapak/mürekkep geçişleri ve otomatik kayma yok.
+- **Kaldırıldı:** süzgeç hapları (`HikayeAna.Suzgec`) ve `HikayeKutusu` ızgarası; "Temalar" başlığı tasarımdaki gibi "Hikâye dizileri" oldu. CI: `-hikayeSuzgec` artık Kaydedilenler'i açar; yeni çekimler `ana-gunduz`, `ana-asagi`, `okuma-gunduz`, `kaydedilenler`.
+- **Görülmedi:** simülatör/telefon (ekranlar CI'da); ilk harfin satır hizası, kapakta Gündüz'de durum çubuğu rengi, uzun başlıklar küçük iPhone'da.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
