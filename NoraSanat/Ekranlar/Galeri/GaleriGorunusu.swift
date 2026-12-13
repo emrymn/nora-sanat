@@ -223,7 +223,7 @@ struct GaleriUst: View {
             // `#kitap header button`: 26px Bodoni, ardından 7 pt'lik ⌄
             Button(action: menu) {
                 HStack(spacing: 9) {
-                    Text(etkin.ad).font(Yazi.serif(28, stil: .title)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(etkin.ad).font(Yazi.serif(28, stil: .title1)).lineLimit(1).minimumScaleFactor(0.7)
                     GaleriIkon(simge: .asagi, boyut: 15, kalinlik: 1.3).offset(y: 2)
                 }
                 .foregroundStyle(Color(r.murekkep))
