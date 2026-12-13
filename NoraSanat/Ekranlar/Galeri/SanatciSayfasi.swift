@@ -46,6 +46,8 @@ private struct SanatciAkisi: View {
     @State private var karsilastirAcik = false
     /// Z5c: açık galeri odası (sayfanın üstünde; altındaki kaydırma yeri korunur)
     @State private var oda: OdaAcilisi?
+    /// Z5d: eser detayı (03-Eser): seçki, galeri odası ve kapaktaki eser tek dokunuşla açar; odanın üstünde tek örtü
+    @State private var detay: EserDetayAcilisi?
     @State private var hikayeDeposu = HikayeDeposu.shared
 
     private var resim: GaleriResim { GaleriResim(galeri: galeri, il: il) }
@@ -71,6 +73,14 @@ private struct SanatciAkisi: View {
         }
     }
 
+    /// Seçkideki eser bütün koleksiyonda kalıcı kimliğiyle bulunur; detay o eserden başlar
+    private func detayAc(_ e: Eser, _ kaynak: CGRect?) {
+        let tumu = galeri.eserler[s.id] ?? []
+        guard !tumu.isEmpty else { return }
+        let sira = EserDetayKurallari.sira(e, tumu: tumu) ?? 0
+        animasyonsuz { detay = EserDetayAcilisi(eserler: tumu, sira: sira, kaynak: kaynak) }
+    }
+
     var body: some View {
         let r = tema.renkler
         let eserler = galeri.eserler[s.id] ?? []
@@ -84,7 +94,8 @@ private struct SanatciAkisi: View {
                 SanatciKapagi(s: s, galeri: galeri, yukseklik: geo.size.height + geo.safeAreaInsets.top,
                               ustBosluk: geo.safeAreaInsets.top,
                               yedekGorsel: enBilinen.flatMap { resim.url($0, 1280) },
-                              geri: eylem.geri, isikDegistir: isikDegistir, hayati: { hayataIn(kaydir) })
+                              geri: eylem.geri, isikDegistir: isikDegistir, hayati: { hayataIn(kaydir) },
+                              resim: resim, kapakEseri: enBilinen, eserAc: detayAc)
                     .padding(.horizontal, -BenOlcu.yan)
                 SanatciBiyografisi(s: s, biyografi: galeri.biyografiler[s.id], dersSatirlari: dersSatirlari) {
                     eylem.git(.akim(s.akim))
@@ -103,7 +114,8 @@ private struct SanatciAkisi: View {
                                     if HareketAzaltildi.mi(sistemHareketi, tema) { oda = a } else {
                                         withAnimation(.easeOut(duration: 0.25)) { oda = a }
                                     }
-                                })
+                                },
+                                ac: detayAc)
                         .padding(.top, 6)
                         .birKezBelir(0.367, dy: 19, sure: 0.44)
                 }
@@ -181,11 +193,13 @@ private struct SanatciAkisi: View {
                             }
                         },
                         isikDegistir: isikDegistir,
-                        incele: { e in eylem.ac(eserler, eserler.firstIndex(of: e) ?? 0) })
+                        ac: detayAc)
                 .transition(.opacity)
                 .zIndex(1)
         }
         }
+        .eserDetayi($detay, sanatci: resim.bilinenAd(s.id), akim: s.akim, resim: resim, tema: tema,
+                    konuAc: { eylem.git(.konu($0)) })
         .task { await hikayeDeposu.yukle() }
         .background(SayfaZemini(donem: nil, ustHale: true, tablo: enBilinen.flatMap { resim.url($0, 400) }))
     }
