@@ -100,6 +100,8 @@ struct HikayeOkuma: View {
                 }
                 .scrollTargetLayout()
                 .padding(.horizontal, kenar)
+                // İçerik ekrandan geniş olamaz (kaydırma hedefi yana kaymasın)
+                .containerRelativeFrame(.horizontal)
                 .padding(.bottom, dinleme ? 140 : 70)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("okuma")) } action: { olcu.guncelle($0) }
             }
@@ -122,10 +124,17 @@ struct HikayeOkuma: View {
                 HikayeProva.okumaAcildi(hikaye)
                 #endif
                 try? await Task.sleep(for: .milliseconds(120))
+                // LazyVStack önce tahmini boylarla kayar; bloklar çizilince aynı hedefe yeniden
+                var yer: (String, UnitPoint)?
                 if dinleme, let p = calar.paragraf {
-                    kaydir.scrollTo("p\(p)", anchor: UnitPoint(x: 0.5, y: 0.24))
+                    yer = ("p\(p)", UnitPoint(x: 0.5, y: 0.24))
                 } else if let y = depo.yer(hikaye.id), y.yarim, y.paragraf > 0 {
-                    kaydir.scrollTo("p\(min(y.paragraf, hikaye.paragraflar.count - 1))", anchor: .top)
+                    yer = ("p\(min(y.paragraf, hikaye.paragraflar.count - 1))", .top)
+                }
+                if let yer {
+                    kaydir.scrollTo(yer.0, anchor: yer.1)
+                    try? await Task.sleep(for: .milliseconds(450))
+                    kaydir.scrollTo(yer.0, anchor: yer.1)
                 }
                 #if DEBUG
                 if let hedef = HikayeProva.kaydir() {
@@ -138,6 +147,8 @@ struct HikayeOkuma: View {
                         try? await Task.sleep(for: .milliseconds(500))
                         if hedef == "galeride" { kaydir.scrollTo(hedef, anchor: UnitPoint(x: 0.5, y: 0.08)) }
                     } else {
+                        kaydir.scrollTo(hedef, anchor: UnitPoint(x: 0.5, y: 0.12))
+                        try? await Task.sleep(for: .milliseconds(450))
                         kaydir.scrollTo(hedef, anchor: UnitPoint(x: 0.5, y: 0.12))
                     }
                     gorunen = hedef
@@ -806,7 +817,7 @@ struct GoruntuSecimi: Identifiable {
 
 
 /// `.first:first-letter`: girişin ilk paragrafı 3,4 em büyük ilk harfle (#b27848, solda; metin harfin yanından akar,
-/// altından sürer). SwiftUI `Text` harfin çevresinden akamadığı için `UITextView` dışlama yoluyla.
+/// altından sürer). SwiftUI `Text` harfin çevresinden akamadığı için TextKit dışlama yoluyla.
 struct BuyukHarfliParagraf: UIViewRepresentable {
     let harf: String
     let metin: String
@@ -829,21 +840,23 @@ struct BuyukHarfliParagraf: UIViewRepresentable {
         return CGSize(width: w, height: uiView.yukseklik(genislik: w))
     }
 
+    /// TextKit ile kendisi çizer: iç içe kaydırma görünümü (`UITextView`) dış kaydırmayı şaşırtmasın
     final class Gorunum: UIView {
-        private let yazi = UITextView()
+        private let depo = NSTextStorage()
+        private let yerlesim = NSLayoutManager()
+        private let kap = NSTextContainer(size: CGSize(width: 320, height: CGFloat.greatestFiniteMagnitude))
         private let ilk = UILabel()
         private var harfAlani = CGSize.zero
 
         override init(frame: CGRect) {
             super.init(frame: frame)
-            yazi.isScrollEnabled = false
-            yazi.isEditable = false
-            yazi.isSelectable = false
-            yazi.backgroundColor = .clear
-            yazi.textContainerInset = .zero
-            yazi.textContainer.lineFragmentPadding = 0
-            yazi.isUserInteractionEnabled = false
-            addSubview(yazi)
+            kap.lineFragmentPadding = 0
+            yerlesim.addTextContainer(kap)
+            depo.addLayoutManager(yerlesim)
+            backgroundColor = .clear
+            isOpaque = false
+            contentMode = .redraw
+            isUserInteractionEnabled = false
             addSubview(ilk)
             isAccessibilityElement = true
             accessibilityTraits = .staticText
@@ -856,9 +869,9 @@ struct BuyukHarfliParagraf: UIViewRepresentable {
             stil.minimumLineHeight = p.satir
             stil.maximumLineHeight = p.satir
             let kayma = (p.satir - p.font.lineHeight) / 2
-            yazi.attributedText = NSAttributedString(string: p.metin, attributes: [
+            depo.setAttributedString(NSAttributedString(string: p.metin, attributes: [
                 .font: p.font, .foregroundColor: p.renk, .paragraphStyle: stil, .baselineOffset: max(0, kayma) / 2,
-            ])
+            ]))
             ilk.attributedText = NSAttributedString(string: p.harf, attributes: [
                 .font: p.harfFont, .foregroundColor: p.harfRengi,
             ])
@@ -866,25 +879,33 @@ struct BuyukHarfliParagraf: UIViewRepresentable {
             // Harf yaklaşık üç satır kaplar; sağında 8 pt boşluk
             let satirSayisi = max(2, ceil((p.harfFont.capHeight + p.font.descender.magnitude) / p.satir))
             harfAlani = CGSize(width: ceil(ilk.bounds.width) + 8, height: satirSayisi * p.satir)
+            kap.exclusionPaths = [UIBezierPath(rect: CGRect(origin: .zero, size: harfAlani))]
             accessibilityLabel = p.harf + p.metin
             setNeedsLayout()
-            invalidateIntrinsicContentSize()
+            setNeedsDisplay()
         }
 
         func yukseklik(genislik w: CGFloat) -> CGFloat {
-            yazi.textContainer.exclusionPaths = [UIBezierPath(rect: CGRect(origin: .zero, size: harfAlani))]
-            let h = yazi.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude)).height
+            kap.size = CGSize(width: w, height: .greatestFiniteMagnitude)
+            yerlesim.ensureLayout(for: kap)
+            let h = yerlesim.usedRect(for: kap).height
             return max(ceil(h), harfAlani.height)
         }
 
         override func layoutSubviews() {
             super.layoutSubviews()
-            yazi.frame = bounds
-            yazi.textContainer.exclusionPaths = [UIBezierPath(rect: CGRect(origin: .zero, size: harfAlani))]
-            // Harfin büyük harf yüksekliği ilk satırın tepesinden üçüncü satırın tabanına
+            kap.size = CGSize(width: bounds.width, height: .greatestFiniteMagnitude)
+            // Harfin büyük harf yüksekliği ilk satırın tepesinden başlar
             let f = ilk.font ?? UIFont.systemFont(ofSize: 60)
             let ust = -(f.ascender - f.capHeight) + 4
             ilk.frame = CGRect(x: 0, y: ust, width: ilk.bounds.width, height: ilk.bounds.height)
+            setNeedsDisplay()
+        }
+
+        override func draw(_ rect: CGRect) {
+            let aralik = yerlesim.glyphRange(for: kap)
+            yerlesim.drawBackground(forGlyphRange: aralik, at: .zero)
+            yerlesim.drawGlyphs(forGlyphRange: aralik, at: .zero)
         }
     }
 }
