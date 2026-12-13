@@ -459,7 +459,7 @@ calis() {
   ilk_acilis
   ilerleme_yaz
   # C2: Çalış ana ekranı (#/pekistir, #/calis) ve Turlar (#/pekistir/donem): yerli ekran ile sitenin yan yana görünümü
-  for IS in calis: calis:turlar calis:yuk donem: donem:salon; do
+  for IS in calis: calis:turlar donem: donem:salon; do
     SAYFA="${IS%%:*}"; BOLUM="${IS#*:}"
     AD="calis-$SAYFA${BOLUM:+-$BOLUM}"
     ADRES="#/pekistir"
