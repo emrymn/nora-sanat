@@ -259,6 +259,14 @@ final class HikayeDeposu {
         h.ilgiliSanatcilar.lazy.compactMap(donem).first
     }
 
+    /// Z8: yazının motifi (Vermeer, Van Gogh, Rembrandt paketteki; öbürleri dönemden). Dizi bölümünde ilk sanatçı.
+    func motif(_ h: SanatciHikayesi) -> MotifTuru {
+        HikayeMotifi.tur(sanatci: h.ilgiliSanatcilar.first ?? h.id, donem: donem(h))
+    }
+
+    /// Z8: dizi afişinin motifi (dizinin dönem sanatçısının döneminden)
+    func motif(dizi d: Dizi) -> MotifTuru { HikayeMotifi.tur(sanatci: "", donem: diziDonem(d)) }
+
     func gorselAdresi(_ e: Eser, genislik: Int) -> URL? { katalog?.gorselAdresi(e, genislik: genislik, kotuler: kotuler) }
 
     #if DEBUG

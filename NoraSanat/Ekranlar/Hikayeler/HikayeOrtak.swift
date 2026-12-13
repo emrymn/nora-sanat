@@ -8,6 +8,8 @@ import SwiftUI
 /// Tasarımın çizgi simgeleri (24'lük viewBox)
 enum HikayeSimge: String {
     case ara, geri, kulaklik, ben, geri15, ileri15, kapat, ileri
+    /// Z8 (Atlas-Hikayeler paketi, Hikayeler.js `paths`): ayraç, ay, güneş, açık kitap, sağ ok
+    case kaydet, ay, gunes, kitap, sag
 
     var isaretleme: String {
         switch self {
@@ -20,6 +22,12 @@ enum HikayeSimge: String {
         case .geri15: return #"<path d="M9 5.5L5.5 8.5 9 11.5"/><path d="M6 8.5h7a5.5 5.5 0 1 1-4.8 8.2"/>"#
         case .ileri15: return #"<path d="M15 5.5l3.5 3-3.5 3"/><path d="M18 8.5h-7a5.5 5.5 0 1 0 4.8 8.2"/>"#
         case .kapat: return #"<path d="M6 6l12 12M18 6L6 18"/>"#
+        case .kaydet: return #"<path d="M6 3h12v18l-6-5-6 5z"/>"#
+        case .ay: return #"<path d="M20 16A9 9 0 0 1 8 4a9 9 0 1 0 12 12"/>"#
+        case .gunes:
+            return #"<path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>"#
+        case .kitap: return #"<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>"#
+        case .sag: return #"<path d="M4 12h16m-7-7 7 7-7 7"/>"#
         }
     }
 }
@@ -28,12 +36,17 @@ struct HikayeIkon: View {
     let simge: HikayeSimge
     var boyut: CGFloat = 20
     var kalinlik: CGFloat = 1.6
+    /// Z8: içi dolu (`icon(k, fill=true)`: kaydedilmiş ayraç)
+    var dolu = false
 
     var body: some View {
-        SimgeSekli(komutlar: SVGYolu.komutlar(isaretleme: simge.isaretleme))
-            .stroke(style: StrokeStyle(lineWidth: kalinlik, lineCap: .round, lineJoin: .round))
-            .frame(width: boyut, height: boyut)
-            .accessibilityHidden(true)
+        let sekil = SimgeSekli(komutlar: SVGYolu.komutlar(isaretleme: simge.isaretleme))
+        ZStack {
+            if dolu { sekil.fill() }
+            sekil.stroke(style: StrokeStyle(lineWidth: kalinlik, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: boyut, height: boyut)
+        .accessibilityHidden(true)
     }
 }
 
@@ -65,18 +78,24 @@ struct HikayeCamDugme: ButtonStyle {
 /// Z4b (Emre): Ben sekme değil; ana ekranların sağ üstündeki kişi düğmesi onu bulunduğun sekmenin üstünde sayfa olarak
 /// açar (`KabukDurumu.benOncesi`: geri oraya döner).
 struct BenDugmesi: View {
+    /// Z8: Hikâyeler'in koyu kapağının üstünde (`main header button`: koyu buzlu cam, ince açık kenar)
+    var kapakUstu = false
     @Environment(KabukDurumu.self) private var kabuk
 
     var body: some View {
-        Button {
+        let dugme = Button {
             Titresim.dokunus()
             kabuk.sec(.ben)
         } label: {
-            HikayeIkon(simge: .ben, boyut: 20, kalinlik: 1.5)
+            HikayeIkon(simge: .ben, boyut: kapakUstu ? 21 : 20, kalinlik: 1.5)
         }
-        .buttonStyle(HikayeCamDugme())
         .accessibilityLabel("Ben: ilerleme ve ayarlar")
         .accessibilityIdentifier("ben-dugmesi")
+        if kapakUstu {
+            dugme.buttonStyle(HikayeKapakDugmesi())
+        } else {
+            dugme.buttonStyle(HikayeCamDugme())
+        }
     }
 }
 
