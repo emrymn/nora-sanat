@@ -46,6 +46,10 @@ struct SanatciKapagi: View {
     let geri: () -> Void
     let isikDegistir: () -> Void
     let hayati: () -> Void
+    /// Z5d: küçük portre kapağında üstteki eser ve adresleri; dokununca eser detayı
+    var resim: GaleriResim? = nil
+    var kapakEseri: Eser? = nil
+    var eserAc: (Eser, CGRect?) -> Void = { _, _ in }
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketi
     @State private var aydin = false
@@ -57,11 +61,30 @@ struct SanatciKapagi: View {
         kayit?["portre"]?.doluMetin != nil ? SiteVerisi.site.appendingPathComponent("gorseller/portre/\(s.id).jpg") : nil
     }
 
+    /// Z5d (02-Portre): düşük çözünürlüklü ya da kötü kırpılmış portrede küçük portre kapağı; net portrelerde mevcut tam
+    /// ekran kapak aynen kalır. Karar veriden (görsel inmeden) verilir: kapak açılırken iki tasarım arasında zıplamaz.
     var body: some View {
+        if case .kucuk(let m) = duzen, let resim {
+            KucukPortreKapagi(s: s, galeri: galeri, resim: resim, madalyon: m, portre: portre, eser: kapakEseri,
+                              yukseklik: yukseklik, ustBosluk: ustBosluk, geri: geri, isikDegistir: isikDegistir,
+                              hayati: hayati, eserAc: eserAc)
+        } else {
+            tamEkran
+        }
+    }
+
+    private var duzen: PortreKapagi.Duzen {
+        PortreKapagi.duzen(sanatci: s.id, portreVar: portre != nil,
+                           portreEn: kayit?["portre_en"]?.sayi,
+                           hedef: (Double(UIScreen.main.bounds.width), Double(yukseklik)),
+                           olcek: Double(UIScreen.main.scale))
+    }
+
+    private var tamEkran: some View {
         let r = tema.renkler
         let p = galeri.katalog.adParcalari(s)
         let az = HareketAzaltildi.mi(sistemHareketi, tema)
-        ZStack(alignment: .bottom) {
+        return ZStack(alignment: .bottom) {
             Color(r.zemin)
             // Prototip: `.portre` object-position 50% 23%
             UzakGorsel(url: portre ?? yedekGorsel, icerik: .fill, odak: [50, 23])
@@ -188,6 +211,8 @@ struct SanatciImzasi: View {
     let id: String
     var enCok: CGFloat = 250
     var boy: CGFloat = 52
+    /// Z5d: düz renk (küçük portre kapağında mürekkep); nil ise altın geçiş
+    var renk: Color? = nil
     private static let altin: [Color] = ["#a8782a", "#f6dc8e", "#c9973a", "#fff1c4", "#c9973a", "#e8c46e", "#9a6b1f"]
         .map { Color(RGBA(css: $0)!) }
 
@@ -195,8 +220,14 @@ struct SanatciImzasi: View {
         AsyncImage(url: SiteVerisi.site.appendingPathComponent("gorseller/imza/\(id).png")) { faz in
             if let resim = faz.image {
                 resim.resizable().scaledToFit().opacity(0)
-                    .overlay(LinearGradient(colors: Self.altin, startPoint: .leading, endPoint: .trailing)
-                        .mask(resim.resizable().scaledToFit()))
+                    .overlay {
+                        if let renk {
+                            renk.mask(resim.resizable().scaledToFit())
+                        } else {
+                            LinearGradient(colors: Self.altin, startPoint: .leading, endPoint: .trailing)
+                                .mask(resim.resizable().scaledToFit())
+                        }
+                    }
             } else {
                 Color.clear
             }

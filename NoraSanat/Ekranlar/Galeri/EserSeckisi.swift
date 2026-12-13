@@ -1,6 +1,8 @@
 // Kaynak: Atlas-Sanatci paketi (Claude-Atlas-Sanatci.txt: `.vgakis` seçki, `.vgamb` arka ışık, `.vgasma` yaldızlı
 // çerçeve, `.vgiz` küçük resimler, `.vgarsiv` tüm eserler; Atlas-Sanatci-Referans.pdf s. 3–4). Sitede henüz yok; Z5b.
-// Z5c: çerçeve ve "Galeride gez" galeri odasını, Tümü'ndeki eser tam ekranı açar (GaleriOdasi.swift).
+// Z5c: "Galeride gez" galeri odasını açar (GaleriOdasi.swift).
+// Z5d (03-Eser): çerçeveye ve Tümü'ndeki esere tek dokunuş doğrudan eser detayını açar (EserDetayi.swift); aradaki siyah
+// tam ekran ve "Ayrıntılı incele" kalktı.
 // Kurallar (seçki, sayaç, arama, yıl sırası, büyük/ikili sıralar): NoraCekirdek `SeckiKurallari`.
 import NoraCekirdek
 import SwiftUI
@@ -45,9 +47,10 @@ struct EserSeckisi: View {
     let resim: GaleriResim
     /// Tümü ekranı
     let tumu: () -> Void
-    /// Galeri odası (Z5c): seçki (`eserler` içindeki sıralar), başlangıç ve dokunulan çerçevenin ekrandaki yeri. Çerçeveye
-    /// dokununca o eserden, "Galeride gez" seçili eserden açılır.
+    /// Galeri odası (Z5c): seçki (`eserler` içindeki sıralar) ve başlangıç; "Galeride gez" seçili eserden açar
     let gez: (OdaAcilisi) -> Void
+    /// Z5d: çerçeveye dokununca eser detayı (dokunulan çerçevenin ekrandaki yeriyle)
+    let ac: (Eser, CGRect?) -> Void
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketi
     @State private var secili: Int? = 0
@@ -89,7 +92,7 @@ struct EserSeckisi: View {
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 0) {
                         ForEach(Array(l.enumerated()), id: \.offset) { j, i in
-                            sayfa(j, eserler[i], toplam: l.count) { gez(OdaAcilisi(secki: l, baslangic: j, kaynak: $0)) }
+                            sayfa(j, eserler[i], toplam: l.count) { ac(eserler[i], $0) }
                                 .containerRelativeFrame(.horizontal)
                                 .id(j)
                         }
@@ -149,7 +152,7 @@ struct EserSeckisi: View {
                 }
                 .accessibilityElement()
                 .accessibilityLabel(e.gorunenAd)
-                .accessibilityHint("Galeri odasında açar")
+                .accessibilityHint("Eser detayını açar")
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { dokun(nil) }
             // `.vgsay`: iki yanında kısa çizgi
@@ -247,8 +250,8 @@ struct TumEserler: View {
     @State private var arama = ""
     @State private var yilaGore = false
     @FocusState private var odak: Bool
-    /// Z5c: esere dokununca tam ekran (630/480 ms); "Ayrıntılı incele" görüntüleyiciyi bu listeyle açar
-    @State private var tam: TamEkranAcilisi?
+    /// Z5d: esere dokununca eser detayı (tüm eserler, şimdiki sırayla)
+    @State private var detay: EserDetayAcilisi?
 
     var body: some View {
         let r = tema.renkler
@@ -288,12 +291,12 @@ struct TumEserler: View {
                 LazyVStack(alignment: .leading, spacing: 29) {
                     ForEach(SeckiKurallari.siralar(liste.count), id: \.self) { sira in
                         if sira.count == 1 && SeckiKurallari.buyuk(sira[0]) {
-                            buyukKart(siraliEserler[sira[0]], resim: resim) { tamAc(siraliEserler[sira[0]], $0) }
+                            buyukKart(siraliEserler[sira[0]], resim: resim) { detayAc(siraliEserler[sira[0]], eserler, $0) }
                                 .modifier(Bel(j: sira[0], sakin: sakin))
                         } else {
                             HStack(alignment: .center, spacing: 17) {
                                 ForEach(sira, id: \.self) { j in
-                                    kucukKart(siraliEserler[j], resim: resim) { tamAc(siraliEserler[j], $0) }
+                                    kucukKart(siraliEserler[j], resim: resim) { detayAc(siraliEserler[j], eserler, $0) }
                                         .modifier(Bel(j: j, sakin: sakin))
                                 }
                                 if sira.count == 1 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
@@ -310,15 +313,8 @@ struct TumEserler: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .top, spacing: 0) { ustCubuk(resim.bilinenAd(s.id)) }
-        .fullScreenCover(item: $tam) { t in
-            TamEkranEser(sanatci: resim.bilinenAd(s.id), eser: t.eser, resim: resim, kaynak: t.kaynak, kapat: { tamKapat() },
-                         incele: { e in
-                             tamKapat()
-                             eylem.ac(siraliEserler, siraliEserler.firstIndex(of: e) ?? 0)
-                         })
-                .environment(tema)
-                .presentationBackground(.clear)
-        }
+        .eserDetayi($detay, sanatci: resim.bilinenAd(s.id), akim: s.akim, resim: resim, tema: tema,
+                    konuAc: { eylem.git(.konu($0)) })
         .background {
             ZStack(alignment: .top) {
                 Color(r.zemin)
@@ -340,14 +336,11 @@ struct TumEserler: View {
 
     private var sakin: Bool { HareketAzaltildi.mi(sistemHareketi, tema) }
 
-    private func tamAc(_ e: Eser, _ kaynak: CGRect?) {
-        var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { tam = TamEkranAcilisi(eser: e, kaynak: kaynak) }
-    }
-
-    private func tamKapat() {
-        var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { tam = nil }
+    /// Eser tüm koleksiyonda kalıcı kimliğiyle bulunur; liste aramasız, şimdiki sırayla (önerilen ya da yıl)
+    private func detayAc(_ e: Eser, _ eserler: [Eser], _ kaynak: CGRect?) {
+        let tumu = SeckiKurallari.katalog(eserler, arama: "", yilaGore: yilaGore).map { eserler[$0] }
+        let sira = EserDetayKurallari.sira(e, tumu: tumu) ?? 0
+        animasyonsuz { detay = EserDetayAcilisi(eserler: tumu, sira: sira, kaynak: kaynak) }
     }
 
     /// `.vgust`: geri · SANATÇI ADI · ara (44 × 44), zemin renginde, kaydırınca üstte kalır
