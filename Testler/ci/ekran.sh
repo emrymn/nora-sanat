@@ -414,8 +414,9 @@ galeri() {
   ilk_acilis
   ilerleme_yaz
   # G2 + G2b + G3: her Galeri ekranı için solda site (-yalnizSite), sağda yerli ekran; yan yana galeri-yan-yana-*.png.
-  # AD|adres|bölüm: -galeriKaydir aynı bölüme kaydırır (dizin: "Bütün akımlar" açık). Yerli Galeri hazır olunca
-  # (veri ve görseller yüklendi, istendiyse kaydı) tmp/galeri-hazir yazar; ana ekranda OCR "Salona gir"i arar.
+  # AD|adres|bölüm: -galeriKaydir aynı bölüme kaydırır (dizin: Z7d'de "Akım dizini" yaprağı açık). Yerli Galeri hazır
+  # olunca (veri ve görseller yüklendi, istendiyse kaydı) tmp/galeri-hazir yazar; ana ekranda (Z7d akım kitabı) OCR
+  # sayfanın dibindeki "Sonraki akım"ı arar.
   ISLER=(
     "ana|#/gozat|" "ana-dizin|#/gozat|dizin" \
     "akim|#/akim/Gotik|" "akim-eserler|#/akim/Gotik|eserler" "akim-pekistir|#/akim/Gotik|pekistir" \
@@ -446,7 +447,7 @@ galeri() {
     test -f "$VERI/tmp/galeri-hazir" || echo "::warning::$AD: yerli Galeri hazır olmadı"
     sleep 2
     xcrun simctl io "$UDID" screenshot "ekranlar/galeri-$AD.png"
-    if [ "$AD" = ana ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/galeri-$AD.png" "Salona gir"; fi
+    if [ "$AD" = ana ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/galeri-$AD.png" "Sonraki ak"; fi
     xcrun simctl terminate "$UDID" "$PAKET"
     xcrun simctl launch "$UDID" "$PAKET" -yalnizSite -adres "$ADRES" "${KAYDIR[@]}"
     sleep 22

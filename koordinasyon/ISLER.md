@@ -217,7 +217,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z6b | Çalış kapağı: daha uzun (%42), resim kamera adasının altından başlar | K | Z6a | 1 | birleşti (#117, 2026-12-13) |
 | Z7a | Galeri bölüm menüsü (Claude-Galeri 01-Menu): başlık "Bölüm ⌄", üstten inen menü, sekmeye yeniden dokununca menü, her bölüm son konumunu korur | K | Z6b | 1 | birleşti (#118, 2026-12-13) |
 | Z7b | Galeri › Zaman (Claude-Galeri 05-Zaman): yeşil sayfa, büyük yıl, "Aynı çağda" yaşam çizgileri, kırmızı işaret, bilinmeyen "?" | K | Z7a | 1 | birleşti (#119, 2026-12-13) |
-| Z7c | Galeri › Başyapıtlar (Claude-Galeri 03-Basyapitlar): öne çıkanlar vitrini, iki sütunlu ızgara, yerel arama + dönem, büyüyen ayrıntı | K | Z7b | 1 | sürüyor (Claude, 2026-12-13) |
+| Z7c | Galeri › Başyapıtlar (Claude-Galeri 03-Basyapitlar): öne çıkanlar vitrini, iki sütunlu ızgara, yerel arama + dönem, büyüyen ayrıntı | K | Z7b | 1 | birleşti (#120, 2026-12-13) |
+| Z7d | Galeri › Akımlar (Claude-Galeri 02-Akimlar): 28 sayfalık kitap, maskeli sayfa geçişi, ilk giriş açılışı, dizin (arama), sağ kenar kaydırıcısı | K | Z7c | 1 | sürüyor (Claude, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1531,6 +1532,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Çekirdek** `BasyapitVitrini`: `duz` (Türkçe küçük, aksansız), `ara` (ad + özgün ad + sanatçı), `sirala` (eserin `sl`'i, kararlı), `baslik` ("Sonuçlar" / dönem / "Tüm Eserler"), `ortalanir` (4n+2, 4n+3), `not` (ilk "bak" ipucu, yoksa özetin ilk cümlesi), `adim` (sarmalı). Testler `BasyapitVitriniTests`.
 - **Ekran:** eski dönem hapları, dönem şeritleri ve büyük kart (`BasyapitSahnesi`) kalktı. Öne çıkanlar `BasyapitKurallari.oneCikanlar` (değişmedi); dönem filtresi `donem` bağı (`GaleriSekmesi`'nde, korunur). Başlıkta arama düğmesi yerel arama (`GaleriUst.ara` + `aramaEtiketi`), `ekGorunum` dönem menüsü. Ayrıntı katmanı `matchedGeometryEffect` (610 / 480 ms), "Yakından incele" → `.okuma`. DEBUG kaydırma kimlikleri ("serit", "donem") duruyor.
 - **Görülmedi:** simülatör/telefon; Z7c-1…4.
+
+### Z7d · Galeri › Akımlar: akımların kitabı (Claude)
+**Devir notu:** Claude, 2026-12-13 · dal `claude/Z7d-akimlar` (Z7c'nin üstünde). Kaynak: Claude-Galeri 02-Akimlar (Claude.txt, Atlas28.js, 28-Akim.pdf, Akis28.mp4, AkimlarGiris.mp4).
+- **Çekirdek** `Galeri/AkimKitabi.swift` (`AkimKitabiTests`): prototipin `layouts` + `artDirection` + `notes`'u akımın adına bağlı tablo (sıra değişse de tasarım korunur; tabloda olmayan akım sırasındaki temel düzeni alır, notu yerine kilit/sayı yazısı); öğe sırası (`parcalar`), başlık yüzü ve boyu, geçiş (`gecis`: %6 kayma, maske merkezi 1,14 − 1,28 × ilerleme, kenar %28; `sadeGecis`), kâğıt karışımı, bırakınca hedef (bir seferde bir sayfa), kaydırıcı, dizin araması (ad/yıl, yıl aralığı). Test tablodaki 28 adın verideki akımlar olduğunu da denetler.
+- **Ekran:** `AkimKitabiGorunumu.swift` (kitap, sayfa, açılış, kaydırıcı, dizin yaprağı) ve `AkimKitabiStili.swift` (24 özel görünüş: biçimler, çerçeveler, zeminler, yazı yüzleri). `konum` `Animatable` sahnede canlanır; görünür yalnız iki sayfa. Başlık kitabın içinde, kâğıdın karışık rengini alır; koyu temada başlık şeridi temanın zemini, sayfalar basılı kâğıt olarak açık kalır.
+- **Kaldırıldı:** `GaleriAna.swift` (Z3w kemer şeridi, ışık kılavuzu, "Bütün akımlar" çekmecesi). `KemerYayi` çekirdekte duruyor (yıllar ve kilit yazısı kullanılıyor). CI: ana Galeri ekranında OCR artık "Sonraki ak…" arar; `ana-dizin` dizin yaprağını açar.
+- **Görülmedi:** simülatör/telefon; Z7d-1…5. Özel görünüşler prototipin CSS'inden ölçüyle çevrildi; PDF ile yan yana bakılıp ince ayar gerekebilir.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
