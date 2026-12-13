@@ -119,6 +119,11 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z7d-3) İlk girişte (yalnız bir kez): Gotik'in tarih çizgisi aşağıdan yukarı uzar, resim soldan açılır ve renklenir, başlık, açıklama ve dip sırayla gelir (~1,4 sn). Dokununca ya da kaydırınca hemen biter, dokunuş geçerli olur.
 - [ ] (Z7d-4) Sayfaya dokununca akımın salonu açılır; kilitli akımda "Kilitli" yazar, dokunulmaz. Dipteki "Sonraki akım ↓" bir sonrakine geçer, son sayfada "Başa dön ↑".
 - [ ] (Z7d-5) Sağ kenardaki ince çizgide sürükleyince balonda akımın adı, yılları ve sırası; bırakınca oraya gider. Başlıktaki "Dizin": arama (ad ya da yıl, ör. "1650"), küçük kapaklı liste, bulunulan akım kırmızı italik.
+- [ ] (Z7e-1) Galeri › Konular: üstte "Aynı konuyu farklı sanatçıların gözünden keşfet.", ortada kemerli büyük kapak, iki yanda küçük komşuları; altında başlık (italik), "X'i nasıl resmettiler?", "N eseri incele →", ayraç, altı başlık yazısı ve "N konuyu görmek için sola kaydır".
+- [ ] (Z7e-2) Yan kapağa ya da bir başlık yazısına dokununca o başlık ortaya kayar; arka plan rengi ve çizimler (yapraklar, yıldızlar, aslan, deniz kabuğu ve güller, perdeler, kum saati) değişir ve yeniden çizilir. "N eseri incele" örnek konunun sayfasını açar.
+- [ ] (Z7e-3) Ortadaki kapağa, başlığa ya da alttaki oka dokununca, ya da sola sürükleyince başlığın albümü açılır: hale yayılır, başlık belirir, ayraç çizilir, ilk kart ortadan iki yana açılır, ötekiler sırayla gelir. Yavaş sürüklerken açılış parmağı izler; %24'ten az sürüklenirse kapağa döner.
+- [ ] (Z7e-4) Albümde ilk kart örnek konu (tam genişlikte), sonrakiler iki sütunda, son satırda tek kalan genişler; alternatif ad italik alt satırda. Karta dokununca konu sayfası açılır. "‹ Tüm başlıklar" ya da sağa sürükleme kapağa döndürür.
+- [ ] (Z7e-5) Büyüteç Konular'da "Konu ara" alanını açar; yazınca bütün konular (371) başlık başlık süzülür. Hareketi Azalt açıkken hareketsiz, doğrudan son görünüm.
 - [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Z6b-1) Çalış kapağı daha uzun; resim saatin/kamera adasının altından başlar, yüz kesilmez. Yakınlaşma sürerken de üst şerit koyu kalır.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.

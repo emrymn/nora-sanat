@@ -421,7 +421,7 @@ galeri() {
     "ana|#/gozat|" "ana-dizin|#/gozat|dizin" \
     "akim|#/akim/Gotik|" "akim-eserler|#/akim/Gotik|eserler" "akim-pekistir|#/akim/Gotik|pekistir" \
     "sanatci|#/sanatci/giotto-di-bondone|" "eserler|#/sanatci/giotto-di-bondone/eserler|" \
-    "konular|#/konular|" "konu|#/konu/annunciation|" "ara|#/ara|" "koleksiyon|#/koleksiyon|" \
+    "konular|#/konular|" "konular-ic|#/konular/mitoloji|" "konu|#/konu/annunciation|" "ara|#/ara|" "koleksiyon|#/koleksiyon|" \
     "karsilastir|#/karsilastir/giotto-di-bondone/duccio-di-buoninsegna|" \
     "akim-karsilastir|#/akim-karsilastir/Gotik/Erken%20R%C3%B6nesans|" \
     "basyapitlar|#/basyapitlar|" "basyapitlar-serit|#/basyapitlar|serit" "basyapitlar-donem|#/basyapitlar|donem" \

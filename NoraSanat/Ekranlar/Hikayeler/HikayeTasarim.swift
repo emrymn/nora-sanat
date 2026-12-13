@@ -86,19 +86,19 @@ enum HikayeKagidi {
 // MARK: Motif
 
 /// Motiflerin SwiftUI yolları (bir kez hesaplanır)
-private struct MotifYollari {
+private struct HikayeMotifYollari {
     let cizgiler: [(Path, [CGFloat]?)]
     let dolgu: Path
     let inciler: [CGRect]
 
-    static let hepsi: [MotifTuru: MotifYollari] = Dictionary(uniqueKeysWithValues: MotifTuru.allCases.map { t in
+    static let hepsi: [MotifTuru: HikayeMotifYollari] = Dictionary(uniqueKeysWithValues: MotifTuru.allCases.map { t in
         let m = HikayeMotifi.ciz(t)
         var dolgu = Path()
-        for d in m.dolgular { dolgu.addPath(MotifYollari.yol(d)) }
+        for d in m.dolgular { dolgu.addPath(HikayeMotifYollari.yol(d)) }
         let inciler = m.inciler.map { i in
             CGRect(x: i.merkez.x - i.yaricap, y: i.merkez.y - i.yaricap, width: 2 * i.yaricap, height: 2 * i.yaricap)
         }
-        return (t, MotifYollari(cizgiler: m.cizgiler.map { (MotifYollari.yol($0.komutlar), $0.kesik?.map { CGFloat($0) }) },
+        return (t, HikayeMotifYollari(cizgiler: m.cizgiler.map { (HikayeMotifYollari.yol($0.komutlar), $0.kesik?.map { CGFloat($0) }) },
                                 dolgu: dolgu, inciler: inciler))
     })
 
@@ -132,7 +132,7 @@ struct MotifCizim: View {
 
     var body: some View {
         Canvas { ctx, boyut in
-            guard let m = MotifYollari.hepsi[tur] else { return }
+            guard let m = HikayeMotifYollari.hepsi[tur] else { return }
             let o = boyut.width / HikayeMotifi.genislik
             ctx.scaleBy(x: o, y: o)
             for (p, kesik) in m.cizgiler {

@@ -301,10 +301,9 @@ struct GaleriSekmesi: View {
             BasyapitListesi(galeri: g, il: il, baglam: basyapitBaglami ?? BasyapitBaglami(), donem: $bsyDonem, eylem: eylem,
                             ust: { a, f in ust(.basyapitlar, g, il, ara: a, ekGorunum: f) })
         case .konular:
-            let salonlar = Kilit.akimDurumlari(g.katalog.akimlar, g.katalog.sanatcilar, islenen: il.islenenKume)
-            KonularSayfasi(galeri: g, il: il, grup: konularGrup,
-                           donem: salonlar.indices.contains(sayfa) ? GaleriDonem.akimin(g.katalog, salonlar[sayfa].ad) : nil,
-                           eylem: eylem, ust: ust(.konular, g, il))
+            // Z7e: konuların albümü (Claude-Galeri 04-Konular); arama düğmesi albümün kendi aramasını açar
+            KonuAlbumuGorunumu(galeri: g, il: il, grup: konularGrup, eylem: eylem,
+                               ust: { a in ust(.konular, g, il, ara: a) })
                 .id(konularGrup)
         case .zaman:
             ZamanEkrani(katalog: g.katalog, ilerleme: il, ust: ust(.zaman, g, il),
@@ -341,7 +340,7 @@ struct GaleriSekmesi: View {
                          ara: ara ?? { aramaKaynagi = kaynak; yol.append(.ara) }, koleksiyon: { yol.append(.koleksiyon) },
                          aramaKaynagi: kaynak, aramaAlani: aramaAlani, menu: { menuyuAc() },
                          ek: etkin == .akimlar ? GaleriUst.Ek(simge: "list.bullet", yazi: "Dizin", etiket: "Akım dizini", eylem: { dizinAcik = true }) : nil,
-                         ekGorunum: ekGorunum, aramaEtiketi: ara == nil ? "Sanatçı, eser, konu ara" : "Eser veya sanatçı ara",
+                         ekGorunum: ekGorunum, aramaEtiketi: ara == nil ? "Sanatçı, eser, konu ara" : (etkin == .konular ? "Konu ara" : "Eser veya sanatçı ara"),
                          cizgi: etkin == .akimlar || etkin == .zaman)
     }
 
