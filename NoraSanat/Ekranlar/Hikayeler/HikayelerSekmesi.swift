@@ -255,12 +255,17 @@ struct HikayeAna: View {
                         } else if args.contains("-hikayeDevam") {
                             hedef = ("devam", UnitPoint(x: 0.5, y: 0.3))
                         } else if args.contains("-hikayeAsagi") {
-                            hedef = ("diziler", UnitPoint(x: 0.5, y: 0.62))
+                            // Afişler ekrandan uzun: önce bölüme, çizilince başlığına (yapışkan çubuğun altında)
+                            hedef = ("diziler-basi", UnitPoint(x: 0.5, y: 0.16))
                         } else {
                             hedef = nil
                         }
                         guard let hedef else { return }
                         try? await Task.sleep(for: .milliseconds(900))
+                        if hedef.0 == "diziler-basi" {
+                            kaydir.scrollTo("diziler", anchor: .top)
+                            try? await Task.sleep(for: .milliseconds(500))
+                        }
                         withAnimation(.easeOut(duration: 0.25)) { kaydir.scrollTo(hedef.0, anchor: hedef.1) }
                     }
                     #endif
@@ -683,6 +688,7 @@ struct HikayeAna: View {
                     HikayeKucukYazi(metin: l.count == 1 ? "\(depo.diziIlerleme(l[0]).toplam) bölüm" : "\(l.count) dizi")
                         .padding(.bottom, 6)
                 }
+                .id("diziler-basi")
                 ForEach(l) { d in
                     HikayeDiziAfisi(dizi: d, ac: diziAc)
                 }
