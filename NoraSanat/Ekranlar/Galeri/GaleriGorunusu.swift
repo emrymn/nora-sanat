@@ -191,102 +191,87 @@ struct SayfaZemini: View {
 
 // MARK: Galeri üstü
 
-/// `gozAtUst(etkin)`: "Galeri" başlığı, cam arama hapı ve Koleksiyonum düğmesi; altında yazılı dört bölüm sekmesi.
-/// B1: sitede kalp; uygulamada eser koleksiyonu her yerde görüntüleyicideki yer imi (`KoleksiyonSimgesi`).
+/// Z7a (Claude-Galeri 01-Menu): bölümün adı ve ⌄ (dokununca bölüm menüsü), sağda bölüme özgü düğme (Akımlar: Dizin),
+/// arama ve Koleksiyonum. Eskiden "Galeri" başlığı, cam arama hapı ve altında dört bölüm sekmesi vardı (`gozAtUst`);
+/// sekmeler menüye taşındı. B1: koleksiyon simgesi yer imi (`KoleksiyonSimgesi`).
 struct GaleriUst: View {
-    enum Bolum: Int, CaseIterable { case akimlar, basyapitlar, konular, zaman
-        var ad: String { ["Akımlar", "Başyapıtlar", "Konular", "Zaman"][rawValue] }
-        /// `.bolumler a:nth-child(2) { flex-grow: 1.3 }`
-        var pay: CGFloat { self == .basyapitlar ? 1.3 : 1 }
+    typealias Bolum = GaleriBolumu
+    /// Bölüme özgü küçük düğme (simge + kısa yazı)
+    struct Ek {
+        let simge: String
+        let yazi: String
+        let etiket: String
+        let eylem: () -> Void
     }
     let etkin: Bolum
     let koleksiyonDolu: Bool
     let ara: () -> Void
     let koleksiyon: () -> Void
-    /// Z3j: arama sayfası bu haptan büyüyerek açılır (iOS 18)
+    /// Z3j: arama sayfası bu düğmeden büyüyerek açılır (iOS 18)
     var aramaKaynagi: String? = nil
     var aramaAlani: Namespace.ID? = nil
-    let sec: (Bolum) -> Void
+    /// Başlığa dokununca bölüm menüsü
+    let menu: () -> Void
+    var ek: Ek? = nil
+    /// Tasarımda Akımlar ve Zaman'da başlığın altında ince çizgi var
+    var cizgi = false
     @Environment(TemaDeposu.self) private var tema
 
     var body: some View {
         let r = tema.renkler
-        VStack(spacing: 14) {
-            // `.ust`: 52 yükseklik, 10 aralık; h1 400 32px/1 Bodoni
-            HStack(spacing: 10) {
-                Text("Galeri").font(Yazi.serif(32, stil: .largeTitle)).cssSatir(.serif, 32, 32)
-                    .foregroundStyle(Color(r.murekkep)).fixedSize()
-                    .accessibilityAddTraits(.isHeader)
-                Button(action: ara) {
-                    HStack(spacing: 8) {
-                        GaleriIkon(simge: .ara, boyut: 18, kalinlik: 1.6)
-                        Text("Sanatçı, eser ara").font(Yazi.sans(15, stil: .subheadline)).lineLimit(1)
-                    }
-                    .foregroundStyle(Color(r.murekkep2))
-                    .padding(.horizontal, 14)
-                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                    .background(Capsule().fill(.ultraThinMaterial).overlay(Capsule().fill(Color(r.ustDugme))))
-                    .overlay(Capsule().strokeBorder(Color(r.kenar), lineWidth: 1))
-                    .contentShape(Capsule())
+        HStack(spacing: 2) {
+            // `#kitap header button`: 26px Bodoni, ardından 7 pt'lik ⌄
+            Button(action: menu) {
+                HStack(spacing: 9) {
+                    Text(etkin.ad).font(Yazi.serif(28, stil: .title1)).lineLimit(1).minimumScaleFactor(0.7)
+                    GaleriIkon(simge: .asagi, boyut: 15, kalinlik: 1.3).offset(y: 2)
                 }
-                .buttonStyle(.plain)
-                .modifier(BuyuyerekAcilanKaynak(id: aramaKaynagi ?? "ara", alan: aramaKaynagi == nil ? nil : aramaAlani))
-                .accessibilityLabel("Sanatçı, eser, konu ara")
-                Button(action: koleksiyon) {
-                    KoleksiyonSimgesi(dolu: koleksiyonDolu, boyut: 19)
-                        .foregroundStyle(Color(koleksiyonDolu ? r.pirinc : r.murekkep2))
-                        .frame(width: 48, height: 48)
-                        .background(Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Color(r.ustDugme))))
-                        .overlay(Circle().strokeBorder(Color(r.kenar), lineWidth: 1))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(KoleksiyonSimgesi.sayfaAdi)
-                .accessibilityValue(koleksiyonDolu ? "" : "Boş")
+                .foregroundStyle(Color(r.murekkep))
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
             }
-            .frame(height: 52)
-            BolumHaplari(etkin: etkin, sec: sec)
+            .buttonStyle(.plain)
+            .accessibilityLabel(etkin.ad)
+            .accessibilityHint("Galeri bölümlerini açar")
+            .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let ek {
+                Button(action: ek.eylem) {
+                    HStack(spacing: 7) {
+                        Image(systemName: ek.simge).font(.system(size: 14, weight: .regular))
+                        Text(ek.yazi).font(Yazi.sans(14, stil: .subheadline)).lineLimit(1)
+                    }
+                    .foregroundStyle(Color(r.murekkep))
+                    .padding(.horizontal, 6)
+                    .frame(minHeight: 46)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(ek.etiket)
+            }
+            Button(action: ara) {
+                GaleriIkon(simge: .ara, boyut: 21, kalinlik: 1.5)
+                    .foregroundStyle(Color(r.murekkep))
+                    .frame(width: 44, height: 46)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .modifier(BuyuyerekAcilanKaynak(id: aramaKaynagi ?? "ara", alan: aramaKaynagi == nil ? nil : aramaAlani))
+            .accessibilityLabel("Sanatçı, eser, konu ara")
+            Button(action: koleksiyon) {
+                KoleksiyonSimgesi(dolu: koleksiyonDolu, boyut: 18)
+                    .foregroundStyle(Color(koleksiyonDolu ? r.pirinc : r.murekkep))
+                    .frame(width: 44, height: 46)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(KoleksiyonSimgesi.sayfaAdi)
+            .accessibilityValue(koleksiyonDolu ? "" : "Boş")
         }
+        .frame(minHeight: 62)
+        .padding(.trailing, -10)
+        .overlay(alignment: .bottom) { if cizgi { Ayrac() } }
         .padding(.bottom, 8)
-    }
-}
-
-/// `.bolumler`: 54 yükseklik, 4 iç boşluk, 2 aralık; seçili sekme `--ink` zemin, `--bg` yazı, 600 14px
-struct BolumHaplari: View {
-    let etkin: GaleriUst.Bolum
-    let sec: (GaleriUst.Bolum) -> Void
-    @Environment(TemaDeposu.self) private var tema
-    @Namespace private var hap
-
-    var body: some View {
-        let r = tema.renkler
-        GeometryReader { g in
-            let ic = g.size.width - 10 - 2 * 3
-            let birim = ic / GaleriUst.Bolum.allCases.reduce(0) { $0 + $1.pay }
-            HStack(spacing: 2) {
-                ForEach(GaleriUst.Bolum.allCases, id: \.self) { b in
-                    let acik = b == etkin
-                    Button { sec(b) } label: {
-                        Text(b.ad)
-                            .font(Yazi.sans(14, agirlik: acik ? 600 : 500, stil: .subheadline))
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                            .foregroundStyle(Color(acik ? r.zemin : r.murekkep2))
-                            .frame(width: birim * b.pay, height: 44)
-                            .background { if acik { Capsule().fill(Color(r.murekkep)).matchedGeometryEffect(id: "hap", in: hap) } }
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(acik ? .isSelected : [])
-                }
-            }
-            .padding(4)
-            .frame(width: g.size.width, height: 54)
-            .background(Capsule().fill(.ultraThinMaterial).overlay(Capsule().fill(Color(r.ustDugme))))
-            .overlay(Capsule().strokeBorder(Color(r.kenar), lineWidth: 1))
-        }
-        .frame(height: 54)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Galeri bölümleri")
     }
 }
 

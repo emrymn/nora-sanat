@@ -215,6 +215,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z6 | Çalış ana ekranı: 28 dönemin ders girişi (Claude-Calis-28: dönemin kapağı, rengi, mührü, süsü, geçişleri; Günlük tekrar · Dersler ve turlar yan yana, yaprakta arama ve dört tur) | K | Z5c | 1 | birleşti (#115, 2026-12-13) |
 | Z6a | Çalış kapağı: paketteki örnek olmayan eser eserin kendi odağından kırpılır (yüzler kesilmesin) | K | Z6 | 1 | birleşti (#116, 2026-12-13) |
 | Z6b | Çalış kapağı: daha uzun (%42), resim kamera adasının altından başlar | K | Z6a | 1 | birleşti (#117, 2026-12-13) |
+| Z7a | Galeri bölüm menüsü (Claude-Galeri 01-Menu): başlık "Bölüm ⌄", üstten inen menü, sekmeye yeniden dokununca menü, her bölüm son konumunu korur | K | Z6b | 1 | sürüyor (Claude, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1509,6 +1510,14 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Görülmedi:** dönem geçişleri, kaydırma ve yaprak telefonda denenmeli: Z6-1…Z6-5.
 - **Z6a (2026-12-13):** telefonda Raphael kapağı ortadan kırpılıp Meryem'in yüzü üstte kalıyordu. Paketteki örnek eser değilse odak artık `GorselOdaklari` (gorsel_odak.json, yüz bulma, elle işaretlenen), yoksa [50, 30]; yakınlaşmanın merkezi de bu. Yaprak kataloğu da aynı odağı kullanır.
 - **Z6b (2026-12-13):** telefonda yüz hâlâ kamera adasının altındaydı. Kapak boyu %36 → %42 (≥890: %44, <745: %36; 290…440 pt); resim durum çubuğunun altından başlar, üst şeritte aynı resmin bulanık koyu kopyası.
+### Z7a · Galeri bölüm menüsü (Claude)
+**Devir notu:** Claude, 2026-12-13 · dal `claude/Z7a-galeri-menu`. Kaynak: Emre'nin yüklediği `Claude-Galeri.zip` (Claude.txt; 01-Menu: Claude.txt, nav.js `openGallery`, nav.css `#switcher`, BolumSec.jpg, Menu.mp4; 04-Konular/ClaudeAlbum.txt menü açıklaması). Sitede yok. Z7 paketi beş parça: Z7a menü, sonra Zaman, Başyapıtlar, Akımlar (28 sayfa), Konular (albüm). 06-Sanatci Z5a–c'de yapıldı; tekrarlanmadı.
+- **Çekirdek** `Galeri/GaleriBolumu.swift` (`GaleriBolumuTests`): `GaleriBolumu` (dört bölüm, ad, menü alt satırı: Başyapıtlar gerçek yakın okuma sayısı, Konular "Aynı konu, farklı sanatçılar"), `GaleriMenuSecimi.karar` (dışarı/× kapatır; seçili satır kapatır, ayrıntıdaysa bölümün başına döner; başka satır geçer), `GaleriBolumHafizasi` (bölüm başına saklı yığın).
+- **`GaleriUst`:** "Galeri" + cam arama hapı + dört bölüm sekmesi (`BolumHaplari`, silindi) yerine bölüm adı + ⌄ (menü), Akımlar'da "Dizin" (eski cam çekmeceyi açar), arama, Koleksiyonum; Akımlar ve Zaman'da alt çizgi. Arama yine dokunulan yerden büyüyerek açılır.
+- **`GaleriMenusu` (yeni):** tam ekran örtü (sekme çubuğu da bulanır), panel 340 ms (.19,.7,.21,1) 26 pt yukarıdan; kapanış 200 ms. Kapaklar: Akımlar şimdiki salonun kapağı, Başyapıtlar açık sanatçının ilk yakın okuması, Konular ilk konunun kapağı, Zaman seçili yılda yaşayan ilk açık sanatçının küçük görseli.
+- **`GaleriSekmesi`:** dört bölümün kökü üst üste yaşar (bir kez açılan bölüm kaydırma yerini korur); `yol` yalnız ayrıntı sayfaları. `#/basyapitlar`, `#/konular/<tür>`, `#/zaman` adresleri ve sayfa içi bağlantılar bölüme geçer (`yoluAc`, `git`). Sekmeye yeniden dokunma artık köke dönmez, menüyü açar. Zaman'ın yılı Galeri'de (`ZamanEkrani` `@Binding yil`).
+- **Görülmedi:** menü açılışı ve bulanıklık simülatörde/telefonda; CI'daki `galeri-*` görüntüleri başlığı yeni biçimde gösterir (site karşılaştırması artık birebir değil). Telefonda deneme listesi Z7a-1…4.
+
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması
