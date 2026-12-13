@@ -53,4 +53,38 @@ public enum ZamanKadrani {
                          acik: liste.contains { islenen.contains($0.sanatci.konu ?? -1) })
         }
     }
+
+    // MARK: Aynı çağda (Z7b; Claude-Galeri 05-Zaman: Zaman.js `timeline`, Zaman.css `.lives`)
+
+    /// Yaşam çizgilerinin ortak ekseni: seçili yılın 25 yıl öncesi/sonrası ile bilinen doğum ve ölümleri kapsar,
+    /// onluk yıllara yuvarlanır (`Math.floor(min/10)*10`, `Math.ceil(max/10)*10`). Bilinmeyen tarih yerine seçili yıl.
+    public static func cagEkseni(_ liste: [Yasam], yil: Int) -> ClosedRange<Int> {
+        let bas = ([yil - 25] + liste.map { $0.sanatci.dogum ?? yil }).min() ?? yil - 25
+        let son = ([yil + 25] + liste.map { $0.sanatci.olum ?? yil }).max() ?? yil + 25
+        let alt = Int((Double(bas) / 10).rounded(.down)) * 10
+        let ust = Int((Double(son) / 10).rounded(.up)) * 10
+        return alt...max(ust, alt + 10)
+    }
+
+    /// Bir sanatçının çizgisi eksende 0…1 aralığında. Tarihler yalnız kayıttan: bilinmeyen doğum ya da ölüm
+    /// türetilmez; çizgi o uçta seçili yılda başlar/biter ve `tahmini` (solarak çizilir). `yilKonumu`: kırmızı işaret.
+    public struct Cizgi: Equatable, Sendable {
+        public let bas, son, yilKonumu: Double
+        public let dogumBilinmiyor, olumBilinmiyor: Bool
+        public var tahmini: Bool { dogumBilinmiyor || olumBilinmiyor }
+    }
+
+    public static func cizgi(_ s: Sanatci, yil: Int, eksen: ClosedRange<Int>) -> Cizgi {
+        let w = Double(max(1, eksen.upperBound - eksen.lowerBound))
+        func pay(_ v: Int) -> Double { max(0, min(1, Double(v - eksen.lowerBound) / w)) }
+        let bas = s.dogum.map(pay) ?? pay(yil)
+        let son = s.olum.map(pay) ?? pay(yil)
+        return Cizgi(bas: min(bas, son), son: max(bas, son), yilKonumu: pay(yil),
+                     dogumBilinmiyor: s.dogum == nil, olumBilinmiyor: s.olum == nil)
+    }
+
+    /// Sağdaki yıllar: "1370 – 1427", bilinmeyen "?" ("? – 1416")
+    public static func yillar(_ s: Sanatci) -> String {
+        (s.dogum.map { String($0) } ?? "?") + " – " + (s.olum.map { String($0) } ?? "?")
+    }
 }
