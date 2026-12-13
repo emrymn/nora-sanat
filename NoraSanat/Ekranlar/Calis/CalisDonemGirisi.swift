@@ -367,7 +367,9 @@ struct DerslerVeTurlarYapragi: View {
                 ZStack {
                     renk.dugme.opacity(0.35)
                     if let e = d.kapak {
-                        UzakGorsel(url: model.gorsel(e, 320), icerik: .fill, odak: ozel?.odak)
+                        UzakGorsel(url: model.gorsel(e, 320), icerik: .fill, odak: ozel?.odak ?? model.katalog.flatMap {
+                            GorselOdaklari.shared.odak(e, adresler: $0.gorsel, kotuler: model.ilerleme?.kotuGorseller ?? [:])
+                        })
                     }
                 }
                 .frame(height: boy)

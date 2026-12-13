@@ -213,6 +213,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z5b | Sanatçı sayfası yeni tasarım 2/3: eser seçkisi (yaldızlı çerçeve, kırpmasız, eşzamanlı küçük resimler, arka ışık, "Galeride gez") ve Tümü ekranı (büyük ve ikili sıralar, arama, yıla göre) | K | Z5a | 1 | birleşti (#113, 2026-12-12) |
 | Z5c | Sanatçı sayfası yeni tasarım 3/3: galeri odası (duvar, tablonun renklerinden haleler, ışık 1,25 sn, eser geçişleri) ve tam ekran (630/480 ms, "Ayrıntılı incele") | K | Z5b | 1 | birleşti (#114, 2026-12-12) |
 | Z6 | Çalış ana ekranı: 28 dönemin ders girişi (Claude-Calis-28: dönemin kapağı, rengi, mührü, süsü, geçişleri; Günlük tekrar · Dersler ve turlar yan yana, yaprakta arama ve dört tur) | K | Z5c | 1 | birleşti (#115, 2026-12-13) |
+| Z6a | Çalış kapağı: paketteki örnek olmayan eser eserin kendi odağından kırpılır (yüzler kesilmesin) | K | Z6 | 1 | sürüyor |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1505,6 +1506,7 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Kaldırılanlar:** hafıza ritmi (takvim), dönem yolu, derinleşmek istersen; `calis:yuk` ekran görüntüsü. Kilitli dönem: ipucunda kilit yazısı, düğme "Konuları gör" (`#/ilerleme`). Çekirdekteki eski ritim/yay işlevleri kaldı (kullanılmıyor).
 - **Kararlar:** Gece temasında başlık mavisi ve altın açılır, düğme koyu mavide kalır. Kapak eseri gerçek veriden (`dersKapakEseri`; kilitli derste akımın en bilinen eseri). Üst yazı büyük harf değil (uygulamanın üst yazıları gibi; OCR "Bugünün dersi").
 - **Görülmedi:** dönem geçişleri, kaydırma ve yaprak telefonda denenmeli: Z6-1…Z6-5.
+- **Z6a (2026-12-13):** telefonda Raphael kapağı ortadan kırpılıp Meryem'in yüzü üstte kalıyordu. Paketteki örnek eser değilse odak artık `GorselOdaklari` (gorsel_odak.json, yüz bulma, elle işaretlenen), yoksa [50, 30]; yakınlaşmanın merkezi de bu. Yaprak kataloğu da aynı odağı kullanır.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması
