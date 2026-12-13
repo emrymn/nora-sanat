@@ -447,7 +447,7 @@ galeri() {
     test -f "$VERI/tmp/galeri-hazir" || echo "::warning::$AD: yerli Galeri hazır olmadı"
     sleep 2
     xcrun simctl io "$UDID" screenshot "ekranlar/galeri-$AD.png"
-    if [ "$AD" = ana ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/galeri-$AD.png" "Sonraki ak"; fi
+    if [ "$AD" = ana ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/galeri-$AD.png" "Dizin"; fi
     xcrun simctl terminate "$UDID" "$PAKET"
     xcrun simctl launch "$UDID" "$PAKET" -yalnizSite -adres "$ADRES" "${KAYDIR[@]}"
     sleep 22
