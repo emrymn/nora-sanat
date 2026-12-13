@@ -219,6 +219,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z7b | Galeri › Zaman (Claude-Galeri 05-Zaman): yeşil sayfa, büyük yıl, "Aynı çağda" yaşam çizgileri, kırmızı işaret, bilinmeyen "?" | K | Z7a | 1 | sürüyor (Claude, 2026-12-13) |
 | Z7c | Galeri › Başyapıtlar (Claude-Galeri 03-Basyapitlar): öne çıkanlar vitrini, iki sütunlu ızgara, yerel arama + dönem, büyüyen ayrıntı | K | Z7b | 1 | sürüyor (Claude, 2026-12-13) |
 | Z7d | Galeri › Akımlar (Claude-Galeri 02-Akimlar): 28 sayfalık kitap, maskeli sayfa geçişi, ilk giriş açılışı, dizin (arama), sağ kenar kaydırıcısı | K | Z7c | 1 | sürüyor (Claude, 2026-12-13) |
+| Z7e | Galeri › Konular (Claude-Galeri 04-Konular): altı başlığın kemerli kapakları, başlığa özgü çizimler ve hareketleri, sola sürükleyince açılan albüm sayfası, 371 konuda arama | K | Z7d | 1 | sürüyor (Claude, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1539,6 +1540,14 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Ekran:** `AkimKitabiGorunumu.swift` (kitap, sayfa, açılış, kaydırıcı, dizin yaprağı) ve `AkimKitabiStili.swift` (24 özel görünüş: biçimler, çerçeveler, zeminler, yazı yüzleri). `konum` `Animatable` sahnede canlanır; görünür yalnız iki sayfa. Başlık kitabın içinde, kâğıdın karışık rengini alır; koyu temada başlık şeridi temanın zemini, sayfalar basılı kâğıt olarak açık kalır.
 - **Kaldırıldı:** `GaleriAna.swift` (Z3w kemer şeridi, ışık kılavuzu, "Bütün akımlar" çekmecesi). `KemerYayi` çekirdekte duruyor (yıllar ve kilit yazısı kullanılıyor). CI: ana Galeri ekranında OCR artık "Sonraki ak…" arar; `ana-dizin` dizin yaprağını açar.
 - **Görülmedi:** simülatör/telefon; Z7d-1…5. Özel görünüşler prototipin CSS'inden ölçüyle çevrildi; PDF ile yan yana bakılıp ince ayar gerekebilir.
+
+### Z7e · Galeri › Konular: konuların albümü (Claude)
+**Devir notu:** Claude, 2026-12-13 · dal `claude/Z7e-konular` (Z7d'nin üstünde). Kaynak: Claude-Galeri 04-Konular (ClaudeAlbum.txt, folio.js/css, gestures.js, motifs.js, SVG/, AtlasAlbum.jpg, AtlasAlbum.mp4).
+- **Çekirdek** `Galeri/KonuAlbumu.swift` (`KonuAlbumuTests`): altı başlığın örnek konusu (prototipteki sıra numaraları yerine konu kimliği: adam-and-eve, madonna-and-child, saint-jerome, birth-of-venus, shakespeare, dance-of-death), soru öznesi, kapak kırpımı, renkler; kapakların yeri (`kapak`), ad ve italik alt ad (`adParcalari`), sıralama (örnek başa), geniş kart ve satırlar, arama (başlık + konu adı, aksansız), sürükleme eşikleri (%24), CSS eğrisi (`bezier`, `asama`) ve süreler. `Galeri/SVGCizim.swift`: paketteki SVG'leri (viewBox, iç içe g dönüşümleri, M L H V C S Q T A Z) okuyan küçük okuyucu; `KonuMotifleri.swift` 18 çizimin (alt kenar, kemer, ayraç) metni. Test bütün çizimlerin okunduğunu ve yol sayılarını denetler.
+- **Ekran:** `KonuAlbumuGorunumu.swift` (kapak destesi, iç sayfa, arama) ve `KonuMotifi.swift` (çizimlerin Canvas'ta çizimi: `trimmedPath` ile çizgi çizme, grup kutusu çevresinde dönüş/ölçek/kayma; başlığa özgü hareketler `KonuMurekkebi`; hale lekeleri `Hale`). Hareketler tek bir saatle (`TimelineView`) zamandan hesaplanır; sürüklerken açılışın ilk 770 ms'si parmağa bağlı. Hareketi Azalt'ta doğrudan son görünüm. `#/konular/<tür>` albümü doğrudan o başlıkta açık getirir.
+- **Kaldırıldı:** `KonularSayfasi` ve `OneCikanlar` (site tasarımı Konular listesi). Tek konu sayfası (`KonuSayfasi`) aynen duruyor; `turAdi` ona taşındı. CI: `konular-ic` görüntüsü (`#/konular/mitoloji`) eklendi.
+- **Koyu tema:** tasarımda yok; Akımlar gibi sayfalar basılı kâğıt olarak açık kalır, başlık şeridi temanın zemini.
+- **Görülmedi:** simülatör/telefon; Z7e-1…5. Yerleşim prototipin CSS'inden ölçüyle çevrildi; video ve AtlasAlbum.jpg ile yan yana bakılıp ince ayar gerekebilir.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
