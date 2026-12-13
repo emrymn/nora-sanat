@@ -69,6 +69,15 @@ struct GaleriSekmesi: View {
     @State private var bsyDonem = ""
     /// Z3j: bölümler (Akımlar, Başyapıtlar, Konular, Zaman) arası geçiş kaymasız; içerik yükselerek belirir
     @State private var bolumGirisi = 0
+    /// Z7a: seçili bölüm. Dört bölümün kökü yığının altında yan yana yaşar (kaydırma yeri korunur); yığın (`yol`) yalnız
+    /// ayrıntı sayfalarıdır. Bölümden çıkarken yığın saklanır, dönünce geri gelir (`GaleriBolumHafizasi`).
+    @State private var bolum: GaleriBolumu = .akimlar
+    @State private var gorulen: Set<GaleriBolumu> = [.akimlar]
+    @State private var hafiza = GaleriBolumHafizasi<GaleriYolu>()
+    @State private var menuAcik = false
+    @State private var konularGrup = ""
+    /// Zaman'ın seçili yılı (bölümler arasında korunur)
+    @State private var zamanYili: Int?
     /// Z3j: arama, dokunulan haptan büyüyerek açılır (iOS 18)
     @Namespace private var aramaAlani
     @State private var aramaKaynagi: String?
@@ -79,7 +88,7 @@ struct GaleriSekmesi: View {
         NavigationStack(path: $yol) {
             Group {
                 if let g = galeri, let il = ilerleme {
-                    anaSayfa(g, il)
+                    bolumler(g, il)
                 } else if let hata {
                     VStack(spacing: 16) {
                         Text(hata).font(Yazi.sans(15)).foregroundStyle(Color(tema.renkler.murekkep2))
@@ -121,10 +130,11 @@ struct GaleriSekmesi: View {
                 galeri = g
                 dizin = d
                 ilerleme = il
+                if zamanYili == nil { zamanYili = ZamanKadrani.baslangic(k.sanatcilar, islenen: il.islenenKume) }
                 adresiAc()
                 #if DEBUG
                 let ilk = GaleriKarsilastirma.yerliHazirla()
-                if let y = ilk.yol { yol = y }
+                if let y = ilk.yol { yoluAc(y) }
                 if ilk.dizinAcik { dizinAcik = true }
                 if let d = ilk.donem { bsyDonem = d }
                 #endif
@@ -143,9 +153,10 @@ struct GaleriSekmesi: View {
                 dizin = yeni
             } catch { if !Task.isCancelled { yenilemeHatasi = true } }
         }
+        // Z7a: Galeri seçiliyken sekmeye yeniden dokunmak bölüm menüsünü açar (01-Menu/Claude.txt)
         .onChange(of: durum.yenidenDokunma[.galeri]) { _, _ in
-            yol = []
             dizinAcik = false
+            menuyuAc()
         }
         .onChange(of: durum.yerliAdres[.galeri]) { _, _ in adresiAc() }
         .fullScreenCover(item: $acilan, onDismiss: {
@@ -167,13 +178,144 @@ struct GaleriSekmesi: View {
 
     private func adresiAc() {
         guard galeri != nil, let a = durum.yerliAdres[.galeri] else { return }
-        yol = GaleriYolu(adres: a).map { [$0] } ?? []
+        yoluAc(GaleriYolu(adres: a).map { [$0] } ?? [])
         durum.adresIslendi(.galeri)
+    }
+
+    /// Adresle açılış: bölüm kökü o bölüme geçer; ayrıntı sayfası bulunulan bölümün yığınına tek sayfa olur; boşsa Akımlar.
+    private func yoluAc(_ l: [GaleriYolu]) {
+        guard let ilk = l.first else {
+            bolumeGec(.akimlar)
+            yol = []
+            return
+        }
+        if let b = Self.kok(ilk) {
+            bolumeGec(b)
+            if case .konular(let t) = ilk { konularGrup = t }
+            yol = []
+        } else {
+            yol = l
+        }
+    }
+
+    /// Bölüm köklerinin adresleri (`#/basyapitlar`, `#/konular/<tür>`, `#/zaman`)
+    private static func kok(_ h: GaleriYolu) -> GaleriBolumu? {
+        switch h {
+        case .basyapitlar: return .basyapitlar
+        case .konular: return .konular
+        case .zaman: return .zaman
+        default: return nil
+        }
+    }
+
+    /// Sayfa içi bağlantı: bölüm kökü o bölümün başına geçer (ör. konu sayfasındaki tür etiketi), öbürleri yığına eklenir
+    private func git(_ h: GaleriYolu) {
+        guard let b = Self.kok(h) else { yol.append(h); return }
+        if case .konular(let t) = h { konularGrup = t }
+        bolumeGec(b)
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { yol = [] }
+    }
+
+    /// Z7a: bölüm değişimi kaymasız (Z3j); yeni bölüm yerinde yükselerek belirir, son konumu geri gelir
+    private func bolumeGec(_ b: GaleriBolumu) {
+        guard b != bolum else { return }
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) {
+            yol = hafiza.gec(bolum, yol: yol, hedef: b)
+            gorulen.insert(b)
+            bolum = b
+        }
+        bolumGirisi += 1
+    }
+
+    private func menuyuAc() {
+        guard galeri != nil, !menuAcik else { return }
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { menuAcik = true }
+    }
+
+    /// Menüde dokunulan satır (nil: dışarı ya da ×)
+    private func menuSecimi(_ b: GaleriBolumu?) {
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { menuAcik = false }
+        switch GaleriMenuSecimi.karar(secili: bolum, dokunulan: b, derinlik: yol.count) {
+        case .kapat: break
+        case .basaDon: withTransaction(t) { yol = [] }
+        case .gec(let h): bolumeGec(h)
+        }
+    }
+
+    /// Menü satırları: kapaklar ve sayılar gerçek veriden. Akımlar şu anki salonun kapağı, Başyapıtlar açık sanatçının ilk
+    /// yakın okuması, Konular ilk konunun kapağı, Zaman seçili yılda yaşayan ilk açık sanatçının en bilinen eseri.
+    private func menuSatirlari(_ g: GaleriKatalogu, _ il: Ilerleme) -> [GaleriMenuSatiri] {
+        let r = GaleriResim(galeri: g, il: il)
+        let k = g.katalog
+        let islenen = il.islenenKume
+        let salonlar = Kilit.akimDurumlari(k.akimlar, k.sanatcilar, islenen: islenen)
+        let akimEseri = salonlar.indices.contains(sayfa) ? g.carkKapagi(salonlar[sayfa].ad, il) : nil
+        let acikMi: (String) -> Bool = { id in k.harita[id]?.konu.map(islenen.contains) ?? false }
+        let bsy = g.basyapitlar.first { acikMi($0.sanatci) } ?? g.basyapitlar.first
+        let bsyEseri = bsy.flatMap { BasyapitKurallari.eser(g.eserler[$0.sanatci] ?? [], $0) }
+        let konuEseri = g.konular.first.flatMap { g.konuKapagi(g.konuEserleri($0)) }
+        let yil = zamanYili ?? ZamanKadrani.baslangic(k.sanatcilar, islenen: islenen)
+        let yasayan = ZamanKadrani.yasayanlar(k.sanatcilar, yil: yil).first { acikMi($0.sanatci.id) }
+        func satir(_ b: GaleriBolumu, _ e: Eser?) -> GaleriMenuSatiri {
+            GaleriMenuSatiri(bolum: b, not: b.not(eserSayisi: g.basyapitlar.count),
+                             kapak: e.flatMap { r.url($0, 200) }, yedek: e.flatMap { r.yedek($0) })
+        }
+        return [satir(.akimlar, akimEseri), satir(.basyapitlar, bsyEseri), satir(.konular, konuEseri),
+                GaleriMenuSatiri(bolum: .zaman, not: GaleriBolumu.zaman.not(eserSayisi: 0),
+                                 kapak: yasayan.flatMap { k.kucukGorselAdresi($0.sanatci.id, genislik: 200, kotuler: il.kotuGorseller) })]
+    }
+
+    /// Dört bölümün kökü üst üste; yalnız seçili olan görünür ve dokunulur. Bir kez açılan bölüm yaşamaya devam eder.
+    private func bolumler(_ g: GaleriKatalogu, _ il: Ilerleme) -> some View {
+        ZStack {
+            ForEach(GaleriBolumu.allCases, id: \.self) { b in
+                if gorulen.contains(b) {
+                    bolumKoku(b, g, il)
+                        .opacity(bolum == b ? 1 : 0)
+                        .allowsHitTesting(bolum == b)
+                        .accessibilityHidden(bolum != b)
+                        .zIndex(bolum == b ? 1 : 0)
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $menuAcik) {
+            GaleriMenusu(secili: bolum, satirlar: menuSatirlari(g, il)) { menuSecimi($0) }
+                .environment(tema)
+                .presentationBackground(.clear)
+        }
+    }
+
+    @ViewBuilder private func bolumKoku(_ b: GaleriBolumu, _ g: GaleriKatalogu, _ il: Ilerleme) -> some View {
+        switch b {
+        case .akimlar:
+            anaSayfa(g, il)
+        case .basyapitlar:
+            BasyapitListesi(galeri: g, il: il, baglam: basyapitBaglami ?? BasyapitBaglami(), donem: $bsyDonem, eylem: eylem,
+                            ust: ust(.basyapitlar, g, il))
+        case .konular:
+            let salonlar = Kilit.akimDurumlari(g.katalog.akimlar, g.katalog.sanatcilar, islenen: il.islenenKume)
+            KonularSayfasi(galeri: g, il: il, grup: konularGrup,
+                           donem: salonlar.indices.contains(sayfa) ? GaleriDonem.akimin(g.katalog, salonlar[sayfa].ad) : nil,
+                           eylem: eylem, ust: ust(.konular, g, il))
+                .id(konularGrup)
+        case .zaman:
+            ZamanEkrani(katalog: g.katalog, ilerleme: il, ust: ust(.zaman, g, il),
+                        yil: Binding(get: { zamanYili ?? ZamanKadrani.baslangic(g.katalog.sanatcilar, islenen: il.islenenKume) },
+                                     set: { zamanYili = $0 })) { id in eylem.git(.sanatci(id)) }
+        }
     }
 
     private var eylem: GaleriEylemleri {
         GaleriEylemleri(
-            git: { yol.append($0) },
+            git: { git($0) },
             geri: { if !yol.isEmpty { yol.removeLast() } },
             ac: { l, i in
                 guard !l.isEmpty else { return }
@@ -190,27 +332,14 @@ struct GaleriSekmesi: View {
             goruntule: { e, incele, nokta in acilan = AcilanEserler(eserler: [e], sira: 0, incele: incele, nokta: nokta) })
     }
 
-    /// `gozAtUst`: bölüm sekmeleri (Zaman G5'te yerli)
-    private func ust(_ etkin: GaleriUst.Bolum, _ g: GaleriKatalogu, _ il: Ilerleme) -> GaleriUst {
+    /// Z7a: bölümün başlığı (dokununca menü), Akımlar'da Dizin, arama ve Koleksiyonum
+    private func ust(_ etkin: GaleriBolumu, _ g: GaleriKatalogu, _ il: Ilerleme) -> GaleriUst {
         let kaynak = "ara-\(etkin.rawValue)"
         return GaleriUst(etkin: etkin, koleksiyonDolu: !g.koleksiyon(il).isEmpty,
                          ara: { aramaKaynagi = kaynak; yol.append(.ara) }, koleksiyon: { yol.append(.koleksiyon) },
-                         aramaKaynagi: kaynak, aramaAlani: aramaAlani) { b in
-            guard b != etkin else { return }
-            // Z3j: sitede bölümler arası geçiş kaymaz (js/gecis.js 'bolum'); yeni bölüm yerinde yükselerek belirir.
-            // Önceden Akımlar'dan geçerken yeni sayfa yandan kayıyor, öbürleri arasında birden değişiyordu.
-            var t = Transaction()
-            t.disablesAnimations = true
-            withTransaction(t) {
-                switch b {
-                case .akimlar: yol = []
-                case .basyapitlar: yol = [.basyapitlar]
-                case .konular: yol = [.konular("")]
-                case .zaman: yol = [.zaman]
-                }
-            }
-            bolumGirisi += 1
-        }
+                         aramaKaynagi: kaynak, aramaAlani: aramaAlani, menu: { menuyuAc() },
+                         ek: etkin == .akimlar ? GaleriUst.Ek(simge: "list.bullet", yazi: "Dizin", etiket: "Akım dizini", eylem: { dizinAcik = true }) : nil,
+                         cizgi: etkin == .akimlar || etkin == .zaman)
     }
 
     /// Galeri'nin ana ekranı (`gozAt`): Galeri üstü, kemer salonları (Z3w), bütün akımlar çekmecesi. Zemin seçili akımın döneminin deseni.
@@ -268,11 +397,10 @@ struct GaleriSekmesi: View {
             }
         case .koleksiyon:
             KoleksiyonSayfasi(galeri: g, il: il, eylem: e)
-        case .konular(let tur):
-            let salonlar = Kilit.akimDurumlari(g.katalog.akimlar, g.katalog.sanatcilar, islenen: il.islenenKume)
-            KonularSayfasi(galeri: g, il: il, grup: tur,
-                           donem: salonlar.indices.contains(sayfa) ? GaleriDonem.akimin(g.katalog, salonlar[sayfa].ad) : nil,
-                           eylem: e, ust: ust(.konular, g, il))
+        case .konular, .zaman, .basyapitlar:
+            // Z7a: bölüm kökleri yığına girmez (`git`, `yoluAc`); buraya düşen olursa bölüme geçilir
+            Color(tema.renkler.zemin).ignoresSafeArea()
+                .onAppear { git(hedef) }
         case .konu(let id):
             if let k = g.konular.first(where: { $0.id == id }) {
                 // Z3m: gozat.js konuSayfasi: `ekranRengi(kapakSec(eserler), '#8A827A')`
@@ -288,11 +416,6 @@ struct GaleriSekmesi: View {
                             yedek: g.katalog.harita[a].map { r.akimRengi($0.akim) })
         case .ara:
             AramaSayfasi(galeri: g, il: il, dizin: dizin, sorgu: $sorgu, eylem: e)
-        case .zaman:
-            ZamanEkrani(katalog: g.katalog, ilerleme: il, ust: ust(.zaman, g, il)) { e.git(.sanatci($0)) }
-        case .basyapitlar:
-            BasyapitListesi(galeri: g, il: il, baglam: basyapitBaglami ?? BasyapitBaglami(), donem: $bsyDonem, eylem: e,
-                            ust: ust(.basyapitlar, g, il))
         case .okuma(let id), .okumaDers(let id):
             if let b = BasyapitKurallari.bul(g.basyapitlar, id) {
                 // Z3m: basyapit.js basyapitSayfasi: `ekranRengi(eser, akimRenk(s.akim))`

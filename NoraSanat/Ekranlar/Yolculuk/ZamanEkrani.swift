@@ -10,7 +10,8 @@ struct ZamanEkrani: View {
     let ilerleme: Ilerleme
     let ust: GaleriUst
     let sanatciAc: (String) -> Void
-    @State private var yil: Int
+    /// Z7a: seçili yıl Galeri'de tutulur; bölümler arasında gidip gelince korunur
+    @Binding var yil: Int
     @State private var suruklemeBasi: Int?
     /// Yıl girişi (Nora-Inceleme 10, sitede yok): yıla dokununca sayı klavyesiyle yıl yazılır
     @State private var yilGirisi = false
@@ -23,12 +24,12 @@ struct ZamanEkrani: View {
     private let px: CGFloat = 4
     private let cubukEnYuksek = 30.0
 
-    init(katalog: SiteKatalogu, ilerleme: Ilerleme, ust: GaleriUst, sanatciAc: @escaping (String) -> Void) {
+    init(katalog: SiteKatalogu, ilerleme: Ilerleme, ust: GaleriUst, yil: Binding<Int>, sanatciAc: @escaping (String) -> Void) {
         self.katalog = katalog
         self.ilerleme = ilerleme
         self.ust = ust
         self.sanatciAc = sanatciAc
-        _yil = State(initialValue: ZamanKadrani.baslangic(katalog.sanatcilar, islenen: ilerleme.islenenKume))
+        _yil = yil
         cubuklar = ZamanKadrani.yogunluk(katalog.sanatcilar, islenen: ilerleme.islenenKume)
     }
 

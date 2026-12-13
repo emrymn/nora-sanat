@@ -103,6 +103,10 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z6-3) Adımlara (Gör, Öğren, Ayırt et, Harita) dokun: ipucu ve düğme değişir; düğme o adımı açar. Biten adımda yeşil ✓; Harita ders bitmeden soluk ve kapalı. Gör'ü olmayan derste ilk adım Öğren.
 - [ ] (Z6-4) "Günlük tekrar" ile "Dersler ve turlar" yan yana; Günlük tekrar karışık turu açar, kart sayısı ve süre doğru.
 - [ ] (Z6-5) "Dersler ve turlar": Dönemler'de ara (ör. "monet", "barok"), bir döneme dokun → yaprak kapanır, o dönem gelir. Turlar'da dört tur (Döneme göre, Bölüm, Konu, Karşılaştır) mevcut ekranları açar.
+- [ ] (Z7a-1) Galeri'de sol üstteki bölüm adına (ör. "Akımlar ⌄") dokun: üstten "Galeri" menüsü iner, arka (sekme çubuğu dahil) bulanıklaşır. Dört satır: Akımlar, Başyapıtlar ("N eser"), Konular ("Aynı konu, farklı sanatçılar"), Zaman; kapaklar gerçek eserler, seçili satır renkli ve ✓.
+- [ ] (Z7a-2) Galeri seçiliyken alttaki Galeri sekmesine yeniden dokun: aynı menü açılır. Dışarıya, ×'e ya da seçili satıra dokununca kapanır; bir sanatçı sayfasındayken seçili satır bölümün başına döner.
+- [ ] (Z7a-3) Son konum: Akımlar'da bir sanatçıya gir, menüden Zaman'a geç, yılı değiştir, Başyapıtlar'da biraz kaydır; Akımlar'a dönünce sanatçı sayfası, Zaman'a dönünce aynı yıl, Başyapıtlar'a dönünce aynı kaydırma yeri.
+- [ ] (Z7a-4) Akımlar başlığındaki "Dizin" akım dizinini açar; arama ve yer imi (Koleksiyonum) her bölümde başlıkta. VoiceOver'da başlık "Akımlar, Galeri bölümlerini açar" der.
 - [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Z6b-1) Çalış kapağı daha uzun; resim saatin/kamera adasının altından başlar, yüz kesilmez. Yakınlaşma sürerken de üst şerit koyu kalır.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
