@@ -303,7 +303,12 @@ struct CalisAnaGorunumu: View {
     private func kapakResmi(_ eser: Eser, ozel: (odak: [Double], ipucu: String, tam: Bool)?, en: CGFloat, boy: CGFloat)
         -> some View {
         let url = model.gorsel(eser, 960)
-        let capa = UnitPoint(x: (ozel?.odak[0] ?? 50) / 100, y: (ozel?.odak[1] ?? 40) / 100)
+        // Odak: paketteki örnek eserse onun odağı; değilse eserin kendi odağı (`gorsel_odak.json`, yüz bulma, elle
+        // işaretlenen); o da yoksa üst-orta (tablolarda yüzler çoğu zaman üstte)
+        let odak = ozel?.odak ?? model.katalog.flatMap {
+            GorselOdaklari.shared.odak(eser, adresler: $0.gorsel, kotuler: model.ilerleme?.kotuGorseller ?? [:])
+        } ?? [50, 30]
+        let capa = UnitPoint(x: odak[0] / 100, y: odak[1] / 100)
         if ozel?.tam == true {
             // `.art.full`: resim kırpılmaz; arkada bulanık ve kararmış kopyası
             ZStack {
@@ -317,7 +322,8 @@ struct CalisAnaGorunumu: View {
             }
             .task(id: eser.anahtar) { ZeminTablosu.shared.son[.calis] = url }
         } else {
-            UzakGorsel(url: url, icerik: .fill, odak: ozel?.odak)
+            UzakGorsel(url: url, icerik: .fill, odak: odak)
+                .task { await GorselOdaklari.shared.yukle() }
                 // Z3c: Çalış'ın zemini bu tablonun renklerinden
                 .task(id: eser.anahtar) { ZeminTablosu.shared.son[.calis] = url }
                 .frame(width: en, height: boy)

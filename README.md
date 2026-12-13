@@ -103,6 +103,7 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z6-3) Adımlara (Gör, Öğren, Ayırt et, Harita) dokun: ipucu ve düğme değişir; düğme o adımı açar. Biten adımda yeşil ✓; Harita ders bitmeden soluk ve kapalı. Gör'ü olmayan derste ilk adım Öğren.
 - [ ] (Z6-4) "Günlük tekrar" ile "Dersler ve turlar" yan yana; Günlük tekrar karışık turu açar, kart sayısı ve süre doğru.
 - [ ] (Z6-5) "Dersler ve turlar": Dönemler'de ara (ör. "monet", "barok"), bir döneme dokun → yaprak kapanır, o dönem gelir. Turlar'da dört tur (Döneme göre, Bölüm, Konu, Karşılaştır) mevcut ekranları açar.
+- [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
 - [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
 - [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.
