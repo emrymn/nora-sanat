@@ -213,6 +213,9 @@ struct GaleriUst: View {
     /// Başlığa dokununca bölüm menüsü
     let menu: () -> Void
     var ek: Ek? = nil
+    /// Z7c: bölümün kendi kurduğu düğme (Başyapıtlar: dönem menüsü)
+    var ekGorunum: AnyView? = nil
+    var aramaEtiketi = "Sanatçı, eser, konu ara"
     /// Tasarımda Akımlar ve Zaman'da başlığın altında ince çizgi var
     var cizgi = false
     @Environment(TemaDeposu.self) private var tema
@@ -257,7 +260,8 @@ struct GaleriUst: View {
             }
             .buttonStyle(.plain)
             .modifier(BuyuyerekAcilanKaynak(id: aramaKaynagi ?? "ara", alan: aramaKaynagi == nil ? nil : aramaAlani))
-            .accessibilityLabel("Sanatçı, eser, konu ara")
+            .accessibilityLabel(aramaEtiketi)
+            if let ekGorunum { ekGorunum }
             Button(action: koleksiyon) {
                 KoleksiyonSimgesi(dolu: koleksiyonDolu, boyut: 18)
                     .foregroundStyle(Color(koleksiyonDolu ? r.pirinc : r.murekkep))

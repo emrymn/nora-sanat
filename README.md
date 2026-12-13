@@ -110,6 +110,10 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z7b-1) Galeri › Zaman: sayfa açık yeşil (koyu temada koyu), büyük yeşil yıl, yanlarda yuvarlak ‹ › (±10 yıl), "N sanatçı hayatta", cetvelin işareti kırmızı. Panel artık sayfayla birlikte kayar.
 - [ ] (Z7b-2) "Aynı çağda": her sanatçının yaşam çizgisi aynı ölçekte (üstte iki uçta yıllar), kırmızı işaret seçili yılda; yılı değiştirince çizgiler soldan açılır. Doğumu bilinmeyen (ör. Limbourg kardeşler) "? – 1416" ve çizgisi seçili yıldan solarak başlar.
 - [ ] (Z7b-3) Satıra dokununca sanatçı sayfası; kilitli sanatçıda kilit ve "Konu N'de açılır", dokunulmaz. VoiceOver satırı ad, yıllar ve yaşla okur.
+- [ ] (Z7c-1) Galeri › Başyapıtlar: üstte "Öne çıkanlar" (tam genişlik resim, kenarları yumuşak), italik ad, "Sanatçı · yıl", altta ‹ ›; sola/sağa kaydırınca da değişir. İlk girişte resim ortadan açılır, yazılar sırayla gelir; geri dönünce yeniden oynamaz.
+- [ ] (Z7c-2) "Tüm Eserler · n eser": iki sütun, görseller kırpılmadan; dörtlü öbekte 2. ve 3. eser satırında ortada. Kursta olmayanda "Henüz kursta yok", hikâye/inceleme rozetleri duruyor.
+- [ ] (Z7c-3) Başlıkta 🔍 yerel aramayı açar (eser, özgün ad, sanatçı; Türkçe harf duyarsız) → "Sonuçlar"; ayar düğmesi dönem seçer (sayılarıyla), seçili dönemde düğme vurgulu.
+- [ ] (Z7c-4) Esere dokununca görsel ayrıntıya büyür (yazılar arkadan gelir): akım, italik ad, sanatçı · yıl, ✦, kısa not; "Yakından incele →" yakın okumayı açar, "← Başyapıtlar" geri büyüterek döner.
 - [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Z6b-1) Çalış kapağı daha uzun; resim saatin/kamera adasının altından başlar, yüz kesilmez. Yakınlaşma sürerken de üst şerit koyu kalır.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
