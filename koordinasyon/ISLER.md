@@ -221,7 +221,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z7c | Galeri › Başyapıtlar (Claude-Galeri 03-Basyapitlar): öne çıkanlar vitrini, iki sütunlu ızgara, yerel arama + dönem, büyüyen ayrıntı | K | Z7b | 1 | birleşti (#120, 2026-12-13) |
 | Z7d | Galeri › Akımlar (Claude-Galeri 02-Akimlar): 28 sayfalık kitap, maskeli sayfa geçişi, ilk giriş açılışı, dizin (arama), sağ kenar kaydırıcısı | K | Z7c | 1 | birleşti (#121, 2026-12-13) |
 | Z7e | Galeri › Konular (Claude-Galeri 04-Konular): altı başlığın kemerli kapakları, başlığa özgü çizimler ve hareketleri, sola sürükleyince açılan albüm sayfası, 371 konuda arama | K | Z7d | 1 | birleşti (#122, 2026-12-13) |
-| Z8 | Hikâyeler yeni tasarım (Atlas-Hikayeler-Claude): kapak (%62, kaydırmalı, motifli), kâğıt rafları, kitaplar, dizi afişleri, Kaydedilenler; okuma (Newsreader/Outfit, kâğıt/gece, Aa, ilerleme çizgisi) | K | Z7e | 1 | sürüyor (Claude, 2026-12-13) |
+| Z8 | Hikâyeler yeni tasarım (Atlas-Hikayeler-Claude): kapak (%62, kaydırmalı, motifli), kâğıt rafları, kitaplar, dizi afişleri, Kaydedilenler; okuma (Newsreader/Outfit, kâğıt/gece, Aa, ilerleme çizgisi) | K | Z7e | 1 | birleşti (#125, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
