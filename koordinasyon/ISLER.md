@@ -212,7 +212,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z5a | Sanatçı sayfası yeni tasarım 1/3 (Atlas-Sanatci paketi): tam ekran portre, ad · telaffuz · imza, "Hayatı ve eserleri", biyografi özeti ve tam metin, kitap kapaklı hikâye kartı, sayfaya özel ışık | K | — | 1 | birleşti (#112, 2026-12-12) |
 | Z5b | Sanatçı sayfası yeni tasarım 2/3: eser seçkisi (yaldızlı çerçeve, kırpmasız, eşzamanlı küçük resimler, arka ışık, "Galeride gez") ve Tümü ekranı (büyük ve ikili sıralar, arama, yıla göre) | K | Z5a | 1 | birleşti (#113, 2026-12-12) |
 | Z5c | Sanatçı sayfası yeni tasarım 3/3: galeri odası (duvar, tablonun renklerinden haleler, ışık 1,25 sn, eser geçişleri) ve tam ekran (630/480 ms, "Ayrıntılı incele") | K | Z5b | 1 | birleşti (#114, 2026-12-12) |
-| Z6 | Çalış ana ekranı: 28 dönemin ders girişi (Claude-Calis-28: dönemin kapağı, rengi, mührü, süsü, geçişleri; Günlük tekrar · Dersler ve turlar yan yana, yaprakta arama ve dört tur) | K | Z5c | 1 | sürüyor |
+| Z6 | Çalış ana ekranı: 28 dönemin ders girişi (Claude-Calis-28: dönemin kapağı, rengi, mührü, süsü, geçişleri; Günlük tekrar · Dersler ve turlar yan yana, yaprakta arama ve dört tur) | K | Z5c | 1 | birleşti (#115, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
