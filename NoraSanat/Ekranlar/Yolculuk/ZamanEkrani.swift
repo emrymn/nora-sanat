@@ -1,6 +1,8 @@
 // Kaynak: sanat-atlasi js/ekranlar/zaman.js (zamanSayfasi, cetvelHtml, guncelle, satirHtml, olaylariBagla),
 // js/zaman.js (akimlaraAyir), css/app.css (.zm-panel, .zm-okur, .zm-adim, .zm-yil, .zm-cetvel, .zm-olcek, .zm-cubuklar,
 // .zm-centik*, .zm-ibre, .zm-ipucu, .zm-grup, .zm-akim, .zm-nokta, .zm-satir*, .zm-kare, .zm-hayat, .zm-bos) @ a866b86
+// Z7b: Claude-Galeri 05-Zaman (zm.png, year.png, Zaman.js `timeline`, Zaman.css `.lives`): yeşil sayfa, büyük yıl,
+// yapışmayan panel, akım grupları yerine "Aynı çağda" yaşam çizgileri (aynı ölçek, kırmızı yıl işareti, bilinmeyen "?").
 // Sitede Zaman Galeri'nin dördüncü sekmesidir (`gozAtUst('zaman')`); burada da GaleriSekmesi'nin `GaleriYolu.zaman`'ı açar.
 import SwiftUI
 import NoraCekirdek
@@ -17,6 +19,9 @@ struct ZamanEkrani: View {
     @State private var yilGirisi = false
     @State private var girilen = ""
     @State private var gecersiz = false
+    /// Çizgilerin açılışı her yıl değişiminde yeniden oynar (Zaman.js: `render` → `play(b, clipPath…)`)
+    @State private var cizgiTuru = 0
+    @Environment(\.accessibilityReduceMotion) private var sistemHareketAz
     private let cubuklar: [ZamanKadrani.Cubuk]
     @Environment(TemaDeposu.self) private var tema
 
@@ -35,34 +40,35 @@ struct ZamanEkrani: View {
 
     private var r: TemaRenkleri { tema.renkler }
 
+    /// Zaman'ın yeşil sayfası (Zaman.css): açık temada kâğıt yeşili, koyu temada temanın zemininden
+    private var z: ZamanRenkleri { ZamanRenkleri(r) }
+    private var sakin: Bool { HareketAzaltildi.mi(sistemHareketAz, tema) }
+
     var body: some View {
         let liste = ZamanKadrani.yasayanlar(katalog.sanatcilar, yil: yil)
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+            VStack(alignment: .leading, spacing: 0) {
                 ust.padding(.horizontal, BenOlcu.yan).padding(.top, 12)
-                Section {
-                    VStack(alignment: .leading, spacing: 0) {
-                        // `.zm-ipucu`: 13px/1.45, --ink-3, 12 4 0
-                        Text("Cetveli kaydır, dokun ya da yıla dokunup yaz: o yıl hayatta olanlar aşağıda.")
-                            .font(Yazi.sans(13)).lineSpacing(5.85 - 13 * 0.2).foregroundStyle(Color(r.murekkep3))
-                            .padding(.top, 12).padding(.horizontal, 4)
-                        if liste.isEmpty {
-                            Text("Bu yıl için kayıtlı sanatçı yok. Cetveli biraz kaydır.")
-                                .font(Yazi.sans(15)).foregroundStyle(Color(r.murekkep2))
-                                .multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                                .padding(.vertical, 28).padding(.horizontal, 4)
-                        }
-                        // `.zm-liste`: margin-top 8; her grup margin-top 24
-                        ForEach(gruplar(liste), id: \.ad) { g in grup(g.ad, g.l).padding(.top, 24) }
+                // `.zm-panel { position: relative }`: panel yapışmaz, sayfayla kayar
+                panel(liste.count)
+                VStack(alignment: .leading, spacing: 0) {
+                    if liste.isEmpty {
+                        Text("Bu yıl için kayıtlı sanatçı yok. Cetveli biraz kaydır.")
+                            .font(Yazi.sans(15)).foregroundStyle(Color(z.ikincil))
+                            .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                            .padding(.vertical, 28).padding(.horizontal, 4)
+                    } else {
+                        ayniCagda(liste)
                     }
-                    .padding(.top, 0).padding(.bottom, 24)
-                    .padding(.horizontal, BenOlcu.yan)
-                } header: { panel(liste.count) }
+                }
+                .padding(.bottom, 24)
+                .padding(.horizontal, BenOlcu.yan)
             }
         }
         .scrollIndicators(.hidden)
-        .background(Color(r.zemin).ignoresSafeArea())
-        .foregroundStyle(Color(r.murekkep))
+        .background(Color(z.zemin).ignoresSafeArea())
+        .foregroundStyle(Color(z.metin))
+        .onChange(of: yil) { _, _ in cizgiTuru += 1 }
         #if DEBUG && targetEnvironment(simulator)
         .task {
             if YolculukProva.ad == "zaman" {
@@ -73,50 +79,64 @@ struct ZamanEkrani: View {
         #endif
     }
 
-    /// `akimlaraAyir(liste, d.akimlar)`: akımın sırasına göre (bilinmeyen akım sona)
-    private func gruplar(_ liste: [ZamanKadrani.Yasam]) -> [(ad: String, l: [ZamanKadrani.Yasam])] {
-        var sira = [String: Double]()
-        for a in katalog.akimlar { sira[a.ad] = a.sira }
-        var adlar = [String]()
-        var harita = [String: [ZamanKadrani.Yasam]]()
-        for x in liste {
-            if harita[x.sanatci.akim] == nil { adlar.append(x.sanatci.akim) }
-            harita[x.sanatci.akim, default: []].append(x)
+    // MARK: Aynı çağda
+
+    /// `.lives`: italik başlık (26), açıklama (12/1.45), eksenin iki ucu (12), sonra her sanatçının satırı
+    private func ayniCagda(_ liste: [ZamanKadrani.Yasam]) -> some View {
+        let eksen = ZamanKadrani.cagEkseni(liste, yil: yil)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("Aynı çağda").font(Yazi.serif(28, italik: true, stil: .title2))
+                .foregroundStyle(Color(z.metin))
+                .padding(.top, 22).padding(.bottom, 14)
+                .accessibilityAddTraits(.isHeader)
+            Text("Çizgiler yaşam sürelerini, kırmızı işaret seçtiğin yılı gösterir.")
+                .font(Yazi.sans(12.5, stil: .footnote)).lineSpacing(3)
+                .foregroundStyle(Color(z.ikincil))
+                .padding(.bottom, 15)
+            HStack {
+                Text(String(eksen.lowerBound))
+                Spacer()
+                Text(String(eksen.upperBound))
+            }
+            .font(Yazi.sans(12, stil: .caption1)).monospacedDigit()
+            .foregroundStyle(Color(z.yesil))
+            .padding(.bottom, 6)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Ölçek \(eksen.lowerBound) ile \(eksen.upperBound) arası")
+            ForEach(Array(liste.enumerated()), id: \.element.id) { i, x in
+                satir(x, ZamanKadrani.cizgi(x.sanatci, yil: yil, eksen: eksen), sira: i)
+            }
         }
-        let sirali = adlar.enumerated().sorted { a, b in
-            let sa = sira[a.element] ?? 999, sb = sira[b.element] ?? 999
-            return sa == sb ? a.offset < b.offset : sa < sb
-        }
-        return sirali.map { ($0.element, harita[$0.element] ?? []) }
     }
 
-    // MARK: Panel (`.zm-panel`: yapışkan, %86 zemin + bulanık, alt çizgi)
+    // MARK: Panel (Z7b: `.zm-panel` yapışmaz, sayfanın zemininde; alt çizgi)
 
     private func panel(_ sayi: Int) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 adim(-10)
-                // `.zm-yil`: etiket (vurgu), 52px/0.95 Bodoni yıl, 13px "n sanatçı hayatta" (sayı pirinç, kalın); 6 aralık
-                VStack(spacing: 6) {
-                    VurguEtiket(ZamanKadrani.evre(yil))
+                // Z7b `.zm-yil b`: yeşil, min(19vw, 9svh) Bodoni yıl (≈ 76); etiket ve sayı yeşil tonlarda
+                VStack(spacing: 8) {
+                    VurguEtiket(ZamanKadrani.evre(yil), renk: z.yesil)
                     Button {
                         girilen = ""
                         yilGirisi = true
                     } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(String(yil)).font(Yazi.serif(52)).monospacedDigit().cssSatir(.serif, 52, 49.4)
-                                .foregroundStyle(Color(r.murekkep))
+                            Text(String(yil)).font(Yazi.serif(76, stil: .largeTitle)).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                                .foregroundStyle(Color(z.yesil))
                                 .contentTransition(.numericText())
                             Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(Color(r.murekkep3))
+                                .foregroundStyle(Color(z.ikincil))
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Yıl \(yil)")
                     .accessibilityHint("Yıl yazmak için dokun")
-                    (Text("\(sayi)").font(Yazi.sans(13, agirlik: 700)).foregroundColor(Color(r.pirinc))
-                     + Text(" sanatçı hayatta").font(Yazi.sans(13)).foregroundColor(Color(r.murekkep2)))
+                    (Text("\(sayi)").font(Yazi.sans(13, agirlik: 700)).foregroundColor(Color(z.yesil))
+                     + Text(" sanatçı hayatta").font(Yazi.sans(13)).foregroundColor(Color(z.ikincil)))
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .contain)
@@ -125,7 +145,7 @@ struct ZamanEkrani: View {
             .padding(.horizontal, BenOlcu.yan)
             cetvel.padding(.top, 10)
         }
-        .padding(.top, 8)
+        .padding(.top, 14).padding(.bottom, 4)
         .alert("Yıl gir", isPresented: $yilGirisi) {
             TextField("Örneğin 1656", text: $girilen).keyboardType(.numberPad)
             Button("Git") { yilaGit() }
@@ -139,14 +159,7 @@ struct ZamanEkrani: View {
         } message: {
             Text("Zaman cetveli \(ZamanKadrani.aralik.lowerBound) ile \(ZamanKadrani.aralik.upperBound) arasını kapsar.")
         }
-        .background {
-            ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(Color(r.zemin).opacity(0.86))
-            }
-            .ignoresSafeArea(edges: .top)
-        }
-        .overlay(alignment: .bottom) { Ayrac() }
+        .overlay(alignment: .bottom) { Rectangle().fill(Color(z.cizgi)).frame(height: 1) }
     }
 
     /// `.zm-olcek` (64 yükseklik): çubuklar alttan 30'da, çentik çizgisi alttan 30'da (22 + 8), yüzyıl yazıları altında;
@@ -188,8 +201,9 @@ struct ZamanEkrani: View {
                 // ibre: alttan 22, 40 boy; elmas üst ucunda
                 let x = g.size.width / 2
                 ZStack {
-                    Rectangle().fill(Color(r.pirinc)).frame(width: 1, height: 40).position(x: x + 0.5, y: 64 - 22 - 20)
-                    Rectangle().fill(Color(r.pirinc)).frame(width: 11, height: 11).rotationEffect(.degrees(45))
+                    // Z7b: işaret kırmızı (zm.png), yaşam çizgilerindeki işaretle aynı renk
+                    Rectangle().fill(Color(z.isaret)).frame(width: 1, height: 40).position(x: x + 0.5, y: 64 - 22 - 20)
+                    Rectangle().fill(Color(z.isaret)).frame(width: 11, height: 11).rotationEffect(.degrees(45))
                         .position(x: x + 0.5, y: 64 - 22 - 40 + 0.5)
                 }
                 .allowsHitTesting(false)
@@ -229,12 +243,13 @@ struct ZamanEkrani: View {
         } label: {
             // Nora-Inceleme 10: okun adımı yazılı ("−10 yıl" / "+10 yıl")
             VStack(spacing: 4) {
-                GaleriIkon(simge: fark < 0 ? .geri : .ileri, boyut: 22, kalinlik: 1.6)
-                    .foregroundStyle(Color(r.murekkep))
-                    .frame(width: 44, height: 44)
-                    .overlay(Circle().strokeBorder(Color(r.kenar), lineWidth: 1))
+                // Z7b `.zm-adim`: 54 pt daire, yeşilimsi kenar (#274b40 %33)
+                GaleriIkon(simge: fark < 0 ? .geri : .ileri, boyut: 22, kalinlik: 1.5)
+                    .foregroundStyle(Color(z.yesil))
+                    .frame(width: 54, height: 54)
+                    .overlay(Circle().strokeBorder(Color(z.yesil, 0.33), lineWidth: 1))
                 Text(fark < 0 ? "−\(-fark) yıl" : "+\(fark) yıl")
-                    .font(Yazi.sans(11, agirlik: 500)).monospacedDigit().foregroundStyle(Color(r.murekkep3))
+                    .font(Yazi.sans(11, agirlik: 500)).monospacedDigit().foregroundStyle(Color(z.ikincil))
             }
             .contentShape(Rectangle())
         }
@@ -242,71 +257,131 @@ struct ZamanEkrani: View {
         .accessibilityLabel(fark < 0 ? "10 yıl geri" : "10 yıl ileri")
     }
 
-    // MARK: Liste
+    // MARK: Satır
 
-    /// `.zm-grup`: başlık (8 pt akım noktası, 500 21px Bodoni, sağda sayı 13px --ink-3), üst çizgili liste
-    private func grup(_ ad: String, _ uyeler: [ZamanKadrani.Yasam]) -> some View {
-        let renk = GaleriRenk.akim(katalog, ad)
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Circle().fill(Color(renk)).frame(width: 8, height: 8).offset(y: -2)
-                Text(ad).font(Yazi.serif(21, agirlik: 500)).foregroundStyle(Color(r.murekkep))
-                Spacer(minLength: 0)
-                Text("\(uyeler.count)").font(Yazi.sans(13, agirlik: 500)).monospacedDigit().foregroundStyle(Color(r.murekkep3))
-            }
-            .padding(.horizontal, 4).padding(.bottom, 8)
-            .accessibilityAddTraits(.isHeader)
-            Ayrac()
-            ForEach(uyeler) { x in satir(x, renk) }
-        }
-    }
-
-    /// `satirHtml`: 48 kare (en bilinen eser), 18px Newsreader ad, 13px yaş · yıllar (kilitliyse kilit + "Konu n'de açılır"),
-    /// 3 pt hayat çizgisi (akım rengi, ucunda nokta); açıksa sağda ileri. En az 72 yükseklik, 10 4 iç boşluk.
-    private func satir(_ x: ZamanKadrani.Yasam, _ renk: RGBA) -> some View {
+    /// `.life`: yuvarlak 34 pt görsel, ad (21 Bodoni), sağda yıllar (11, "?" bilinmeyen); altında 5 pt iz, dolu çizgi
+    /// (bilinmeyen uç solarak) ve seçili yılda 2 × 11 kırmızı işaret. Açık sanatçıya dokununca profil; kilitliyse
+    /// görsel boş, yıllar yerine "Konu n'de açılır", çizgi soluk.
+    private func satir(_ x: ZamanKadrani.Yasam, _ c: ZamanKadrani.Cizgi, sira: Int) -> some View {
         let s = x.sanatci
         let acik = ilerleme.islenenKume.contains(s.konu ?? -1)
-        let govde = HStack(spacing: 14) {
-            RoundedRectangle(cornerRadius: 4).fill(Color(r.yuzey))
-                .overlay {
-                    if acik { UzakGorsel(url: katalog.kucukGorselAdresi(s.id, genislik: 200, kotuler: ilerleme.kotuGorseller), icerik: .fill) }
-                }
-                .frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: 4))
-                .opacity(acik ? 1 : 0.5)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(katalog.bilinenAd(s.id) ?? s.ad).font(Yazi.okuma(18)).lineLimit(1)
-                    .foregroundStyle(Color(acik ? r.murekkep : r.murekkep3))
-                HStack(spacing: 4) {
-                    Text(x.yas(yil) + " ·")
-                    if acik {
-                        Text(SiteYazisi.yillarYaz(dogum: s.dogum, olum: s.olum))
-                    } else {
-                        GaleriIkon(simge: .kilit, boyut: 12, kalinlik: 1.8).padding(.trailing, 2)
-                        Text("Konu \(SiteYazisi.bulunmaEki(s.konu ?? 0)) açılır")
+        let govde = VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Circle().fill(Color(r.yuzey))
+                    .overlay {
+                        if acik { UzakGorsel(url: katalog.kucukGorselAdresi(s.id, genislik: 200, kotuler: ilerleme.kotuGorseller), icerik: .fill) }
                     }
-                }
-                .font(Yazi.sans(13)).foregroundStyle(Color(r.murekkep2)).lineLimit(1)
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color(r.kenar))
-                        Capsule().fill(Color(renk)).frame(width: g.size.width * x.pay(yil)).opacity(acik ? 1 : 0.35)
-                        Circle().fill(Color(r.murekkep)).frame(width: 7, height: 7)
-                            .offset(x: g.size.width * x.pay(yil) - 3.5)
+                    .frame(width: 40, height: 40).clipShape(Circle())
+                    .opacity(acik ? 1 : 0.5)
+                    .accessibilityHidden(true)
+                Text(katalog.bilinenAd(s.id) ?? s.ad).font(Yazi.serif(21, stil: .title3)).lineLimit(1).minimumScaleFactor(0.8)
+                    .foregroundStyle(Color(acik ? z.metin : z.ikincil))
+                Spacer(minLength: 8)
+                if acik {
+                    Text(ZamanKadrani.yillar(s)).font(Yazi.sans(12, stil: .caption1)).monospacedDigit().lineLimit(1)
+                        .foregroundStyle(Color(z.ikincil))
+                } else {
+                    HStack(spacing: 4) {
+                        GaleriIkon(simge: .kilit, boyut: 12, kalinlik: 1.8)
+                        Text("Konu \(SiteYazisi.bulunmaEki(s.konu ?? 0)) açılır").lineLimit(1)
                     }
+                    .font(Yazi.sans(12, stil: .caption1)).foregroundStyle(Color(z.ikincil))
                 }
-                .frame(height: 3).padding(.top, 2)
             }
-            if acik { GaleriIkon(simge: .ileri, boyut: 18, kalinlik: 1.6).foregroundStyle(Color(r.murekkep3)) }
+            YasamCizgisi(cizgi: c, renkler: z, soluk: !acik, gecikme: Double(min(sira, 7)) * 0.04,
+                         oynat: !sakin && sira < 7, tur: cizgiTuru)
+                .frame(height: 11)
         }
-        .padding(.vertical, 10).padding(.horizontal, 4)
-        .frame(minHeight: 72)
-        .overlay(alignment: .bottom) { Ayrac() }
+        .padding(.top, 12).padding(.bottom, 12)
+        .overlay(alignment: .top) { Rectangle().fill(Color(z.cizgi)).frame(height: 1) }
         return Group {
             if acik {
-                Button { sanatciAc(s.id) } label: { govde.contentShape(Rectangle()) }.buttonStyle(.plain)
+                Button { sanatciAc(s.id) } label: { govde.contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(katalog.bilinenAd(s.id) ?? s.ad)
+                    .accessibilityValue(erisimYillari(s) + ", " + x.yas(yil))
+                    .accessibilityAddTraits(.isButton)
             } else {
                 govde.accessibilityElement(children: .combine)
             }
         }
+    }
+
+    /// VoiceOver: "doğumu bilinmiyor – 1416" yerine okunur biçim
+    private func erisimYillari(_ s: Sanatci) -> String {
+        (s.dogum.map { "\($0)" } ?? "doğum yılı bilinmiyor") + " – " + (s.olum.map { "\($0)" } ?? "ölüm yılı bilinmiyor")
+    }
+}
+
+/// Zaman'ın renkleri (Zaman.css): yeşil yazı, çizgi #317364, iz #cddbd4, işaret #8c3f2b. Koyu temada aynı tonların açığı.
+struct ZamanRenkleri {
+    let zemin, metin, yesil, ikincil, dolgu, iz, isaret, cizgi: RGBA
+    init(_ r: TemaRenkleri) {
+        if r.koyu {
+            zemin = GaleriRenk.karis(RGBA(0x31 / 255.0, 0x73 / 255.0, 0x64 / 255.0), r.zemin, 0.08)
+            metin = r.murekkep
+            yesil = RGBA(0xa9 / 255.0, 0xd3 / 255.0, 0xc3 / 255.0)
+            ikincil = r.murekkep2
+            dolgu = RGBA(0x5f / 255.0, 0xa8 / 255.0, 0x92 / 255.0)
+            iz = RGBA(1, 1, 1, 0.12)
+            isaret = RGBA(0xd9 / 255.0, 0x80 / 255.0, 0x6a / 255.0)
+            cizgi = RGBA(1, 1, 1, 0.09)
+        } else {
+            zemin = RGBA(0xe7 / 255.0, 0xee / 255.0, 0xe9 / 255.0)
+            metin = RGBA(0x21 / 255.0, 0x3d / 255.0, 0x35 / 255.0)
+            yesil = RGBA(0x23 / 255.0, 0x4a / 255.0, 0x40 / 255.0)
+            ikincil = RGBA(0x45 / 255.0, 0x66 / 255.0, 0x5d / 255.0)
+            dolgu = RGBA(0x31 / 255.0, 0x73 / 255.0, 0x64 / 255.0)
+            iz = RGBA(0xcd / 255.0, 0xdb / 255.0, 0xd4 / 255.0)
+            isaret = RGBA(0x8c / 255.0, 0x3f / 255.0, 0x2b / 255.0)
+            cizgi = RGBA(0x1f / 255.0, 0x39 / 255.0, 0x30 / 255.0, 0.11)
+        }
+    }
+}
+
+/// `.life .bar`: 5 pt iz, çizgi (bilinmeyen uçta `.guess` gibi solarak), seçili yılda kırmızı işaret.
+/// Açılışta çizgi soldan açılır (450 ms, sıraya göre 40 ms arayla); hareket azaltılmışsa hemen.
+private struct YasamCizgisi: View {
+    let cizgi: ZamanKadrani.Cizgi
+    let renkler: ZamanRenkleri
+    let soluk: Bool
+    let gecikme: Double
+    let oynat: Bool
+    let tur: Int
+    @State private var acilma: CGFloat = 1
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            let x0 = w * cizgi.bas, x1 = w * cizgi.son
+            let dolgu = Color(renkler.dolgu)
+            ZStack(alignment: .topLeading) {
+                Rectangle().fill(Color(renkler.iz)).frame(height: 5).offset(y: 3)
+                Rectangle()
+                    .fill(LinearGradient(colors: [cizgi.dogumBilinmiyor ? dolgu.opacity(0) : dolgu,
+                                                  cizgi.olumBilinmiyor ? dolgu.opacity(0) : dolgu],
+                                         startPoint: .leading, endPoint: .trailing))
+                    .frame(width: max(cizgi.tahmini ? 18 : 2, x1 - x0), height: 5)
+                    // `clip-path: inset(0 100% 0 0)` → 0: çizgi kendi sol ucundan açılır
+                    .frame(width: max(cizgi.tahmini ? 18 : 2, x1 - x0) * acilma, alignment: .leading)
+                    .clipped()
+                    .offset(x: cizgi.olumBilinmiyor ? x0 : max(0, min(x0, x1 - 18)), y: 3)
+                    .opacity(soluk ? 0.35 : 1)
+                Rectangle().fill(Color(renkler.isaret)).frame(width: 2, height: 11)
+                    .offset(x: w * cizgi.yilKonumu - 1)
+            }
+        }
+        .accessibilityHidden(true)
+        .onAppear { oyna() }
+        .onChange(of: tur) { _, _ in oyna() }
+    }
+
+    private func oyna() {
+        guard oynat else { acilma = 1; return }
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { acilma = 0 }
+        withAnimation(.timingCurve(0.22, 0.72, 0.18, 1, duration: 0.45).delay(gecikme)) { acilma = 1 }
     }
 }

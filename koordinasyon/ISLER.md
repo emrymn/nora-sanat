@@ -216,6 +216,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z6a | Çalış kapağı: paketteki örnek olmayan eser eserin kendi odağından kırpılır (yüzler kesilmesin) | K | Z6 | 1 | birleşti (#116, 2026-12-13) |
 | Z6b | Çalış kapağı: daha uzun (%42), resim kamera adasının altından başlar | K | Z6a | 1 | birleşti (#117, 2026-12-13) |
 | Z7a | Galeri bölüm menüsü (Claude-Galeri 01-Menu): başlık "Bölüm ⌄", üstten inen menü, sekmeye yeniden dokununca menü, her bölüm son konumunu korur | K | Z6b | 1 | sürüyor (Claude, 2026-12-13) |
+| Z7b | Galeri › Zaman (Claude-Galeri 05-Zaman): yeşil sayfa, büyük yıl, "Aynı çağda" yaşam çizgileri, kırmızı işaret, bilinmeyen "?" | K | Z7a | 1 | sürüyor (Claude, 2026-12-13) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1517,6 +1518,12 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **`GaleriMenusu` (yeni):** tam ekran örtü (sekme çubuğu da bulanır), panel 340 ms (.19,.7,.21,1) 26 pt yukarıdan; kapanış 200 ms. Kapaklar: Akımlar şimdiki salonun kapağı, Başyapıtlar açık sanatçının ilk yakın okuması, Konular ilk konunun kapağı, Zaman seçili yılda yaşayan ilk açık sanatçının küçük görseli.
 - **`GaleriSekmesi`:** dört bölümün kökü üst üste yaşar (bir kez açılan bölüm kaydırma yerini korur); `yol` yalnız ayrıntı sayfaları. `#/basyapitlar`, `#/konular/<tür>`, `#/zaman` adresleri ve sayfa içi bağlantılar bölüme geçer (`yoluAc`, `git`). Sekmeye yeniden dokunma artık köke dönmez, menüyü açar. Zaman'ın yılı Galeri'de (`ZamanEkrani` `@Binding yil`).
 - **Görülmedi:** menü açılışı ve bulanıklık simülatörde/telefonda; CI'daki `galeri-*` görüntüleri başlığı yeni biçimde gösterir (site karşılaştırması artık birebir değil). Telefonda deneme listesi Z7a-1…4.
+
+### Z7b · Galeri › Zaman: Aynı çağda (Claude)
+**Devir notu:** Claude, 2026-12-13 · dal `claude/Z7b-zaman` (Z7a'nın üstünde). Kaynak: Claude-Galeri 05-Zaman (Claude.txt, zm.png, year.png, Zaman.js `timeline`, Zaman.css `.lives`, `.zm-*` üzerine yazılanlar).
+- **Çekirdek** `ZamanKadrani.cagEkseni` (yılın ±25'i ve bilinen doğum/ölümler, onluk yuvarlama), `cizgi` (0…1; bilinmeyen uç türetilmez, seçili yılda başlar/biter, `tahmini`), `yillar` ("? – 1416"). Testler `ZamanCagiTests` (zm.png'deki dört sanatçı → 1370…1480). Listeye kimin gireceği (`yasayanlar`) sitedeki kural olarak değişmedi.
+- **Ekran:** akım grupları yerine "Aynı çağda" (başlık, açıklama, eksen uçları, satırlar: 40 pt yuvarlak görsel, Bodoni ad, yıllar, 5 pt iz + çizgi + 2 × 11 kırmızı işaret). Çizgiler yıl değişince ilk yedisi 40 ms arayla 450 ms'de soldan açılır. Panel yapışmaz; yıl 76 Bodoni yeşil, oklar 54 pt, cetvel işareti kırmızı. Renkler `ZamanRenkleri` (açık tema Zaman.css; koyu tema aynı tonların açığı). İpucu satırı kalktı (`.zm-ipucu{display:none}`); yıl girişi ve "±10 yıl" yazıları duruyor (Nora-İnceleme 10).
+- **Görülmedi:** simülatör/telefon; Z7b-1…3.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)

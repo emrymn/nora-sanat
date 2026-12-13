@@ -107,6 +107,9 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z7a-2) Galeri seçiliyken alttaki Galeri sekmesine yeniden dokun: aynı menü açılır. Dışarıya, ×'e ya da seçili satıra dokununca kapanır; bir sanatçı sayfasındayken seçili satır bölümün başına döner.
 - [ ] (Z7a-3) Son konum: Akımlar'da bir sanatçıya gir, menüden Zaman'a geç, yılı değiştir, Başyapıtlar'da biraz kaydır; Akımlar'a dönünce sanatçı sayfası, Zaman'a dönünce aynı yıl, Başyapıtlar'a dönünce aynı kaydırma yeri.
 - [ ] (Z7a-4) Akımlar başlığındaki "Dizin" akım dizinini açar; arama ve yer imi (Koleksiyonum) her bölümde başlıkta. VoiceOver'da başlık "Akımlar, Galeri bölümlerini açar" der.
+- [ ] (Z7b-1) Galeri › Zaman: sayfa açık yeşil (koyu temada koyu), büyük yeşil yıl, yanlarda yuvarlak ‹ › (±10 yıl), "N sanatçı hayatta", cetvelin işareti kırmızı. Panel artık sayfayla birlikte kayar.
+- [ ] (Z7b-2) "Aynı çağda": her sanatçının yaşam çizgisi aynı ölçekte (üstte iki uçta yıllar), kırmızı işaret seçili yılda; yılı değiştirince çizgiler soldan açılır. Doğumu bilinmeyen (ör. Limbourg kardeşler) "? – 1416" ve çizgisi seçili yıldan solarak başlar.
+- [ ] (Z7b-3) Satıra dokununca sanatçı sayfası; kilitli sanatçıda kilit ve "Konu N'de açılır", dokunulmaz. VoiceOver satırı ad, yıllar ve yaşla okur.
 - [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Z6b-1) Çalış kapağı daha uzun; resim saatin/kamera adasının altından başlar, yüz kesilmez. Yakınlaşma sürerken de üst şerit koyu kalır.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
