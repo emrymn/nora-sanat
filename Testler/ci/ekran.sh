@@ -454,7 +454,7 @@ galeri() {
     test -f "$VERI/tmp/galeri-hazir" || echo "::warning::$AD: yerli Galeri hazır olmadı"
     sleep 2
     xcrun simctl io "$UDID" screenshot "ekranlar/galeri-$AD.png"
-    if [ "$AD" = ana ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/galeri-$AD.png" "Sonraki ak"; fi
+    if [ "$AD" = ana ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/galeri-$AD.png" "Dizin"; fi
     xcrun simctl terminate "$UDID" "$PAKET"
     xcrun simctl launch "$UDID" "$PAKET" -yalnizSite -adres "$ADRES" "${KAYDIR[@]}"
     sleep 22
@@ -586,11 +586,15 @@ yolculuk() {
 # başka sekmede küçük çalar, arşiv, tam ekran çalar (Z4e); sonra ses: dizin yokken telefonun sesi (AVSpeech), R2'yle Fola (yalnız yazdırılır).
 hikayeler() {
   ilk_acilis
-  # Z4f: ana ekran bütün hikâyelerin ızgarası (süzgeç: dönem, beğendiklerim); tam ekran çalar (büyük eser + altyazı). Okuma yeri ve beğeni yazan çekimler
-  # (-hikayeDevam, -hikayeCalar) en sonda: öncekiler temiz telefonla (Vermeer baştan açılsın).
-  for IS in "ana|Temalar|-adres #/hikayeler" \
-            "okuma|1632|-adres #/hikaye/johannes-vermeer" \
-            "okuma-eser|nemle ba|-adres #/hikaye/johannes-vermeer -hikayeKaydir eser" \
+  # Z8: ana ekran (kapak + kâğıt rafları, Gece ve Gündüz), okuma (kâğıt, dinleme, eserler), raflar, listeler, Kaydedilenler;
+  # tam ekran çalar. Okuma yeri ve beğeni yazan çekimler (-hikayeDevam, -hikayeCalar) en sonda: öncekiler temiz telefonla
+  # (Vermeer baştan açılsın).
+  for IS in "ana|Oku|-adres #/hikayeler" \
+            "ana-gunduz|Oku|-adres #/hikayeler -hikayeTema gunduz" \
+            "ana-asagi|dizileri|-adres #/hikayeler -hikayeAsagi" \
+            "okuma|dk okuma|-adres #/hikaye/johannes-vermeer" \
+            "okuma-gunduz|dk okuma|-adres #/hikaye/johannes-vermeer -hikayeTema gunduz" \
+            "okuma-eser|dk okuma|-adres #/hikaye/johannes-vermeer -hikayeKaydir eser" \
             "dinleme|1653|-adres #/hikaye/johannes-vermeer -hikayeDinle 5" \
             "dinleme-gunduz|1653|-adres #/hikaye/johannes-vermeer -hikayeDinle 5 -hikayeTema gunduz" \
             "son|Daha fazla|-adres #/hikaye/johannes-vermeer -hikayeKaydir son" \
@@ -599,7 +603,7 @@ hikayeler() {
             "raf-tumu|Leonardo|-adres #/hikayeler -hikayeListe yuksek-kuzey" \
             "tumunu-gor|Cimabue|-adres #/hikayeler -hikayeListe tumu" \
             "ana-devam|Devam et|-adres #/hikayeler -hikayeDevam" \
-            "begendiklerim|Vermeer|-adres #/hikayeler -hikayeSuzgec begendiklerim" \
+            "kaydedilenler|Vermeer|-adres #/hikayeler -hikayeDevam -hikayeListe kaydedilenler" \
             "calar|Bölümler|-adres #/hikayeler -hikayeCalar johannes-vermeer" \
             "calar-gunduz|Bölümler|-adres #/hikayeler -hikayeCalar johannes-vermeer -hikayeTema gunduz" \
             "kopru-sanatci|eserleri|-adres #/sanatci/johannes-vermeer" \
