@@ -16,302 +16,534 @@ struct BasyapitBaglami {
     func ayrinti(_ e: Eser?) -> AyrintiKaydi? { AyrintiKurallari.eserinAyrintisi(ayrintilar, eser: e) }
 }
 
-/// `basyapitListesi()`: Galeri üstü (Başyapıtlar seçili), yapışkan dönem sekmeleri; öne çıkan dört eserin büyük kartı;
-/// "Hepsi"de her dönemin ilk altı eseri yana kayan şeritte ("Hepsine bak" okuyla), bir dönem seçilince o dönemin
-/// akımları ve bütün eserleri iki sütunda (beşte bir geniş kart).
+/// Z7c (Claude-Galeri 03-Basyapitlar, folioTemplate `draw()`): başlık (Başyapıtlar ⌄ · ara · dönem), öne çıkanlar
+/// (tam genişlik resim, "ÖNE ÇIKANLAR", italik ad, sanatçı · yıl, ‹ ›, ✦ çizgisi), "Tüm Eserler · n eser" ve iki sütunlu
+/// ızgara (dörtlü öbekte 2. ve 3. eser satırında ortada). Esere dokununca aynı görsel ayrıntıya büyür (610 ms; dönüş
+/// 480 ms); ayrıntıdan yakın okumaya geçilir. Arama ve dönem filtresi listeyi süzer; liste konumu ve filtre korunur.
+/// İlk girişte açılış (opening.js Başyapıtlar): resim ortadan yumuşak kenarlı maskeyle açılır, yazılar sırayla gelir;
+/// filtrede ya da geri dönüşte yeniden oynamaz. Eski dönem sekmeleri, dönem şeritleri ve büyük kart kalktı.
 struct BasyapitListesi: View {
     let galeri: GaleriKatalogu
     let il: Ilerleme
     let baglam: BasyapitBaglami
     @Binding var donem: String
     let eylem: GaleriEylemleri
-    let ust: GaleriUst
+    /// Başlık: arama düğmesi yerel aramayı açar; ek düğme dönem menüsü
+    let ust: (_ ara: @escaping () -> Void, _ filtre: AnyView) -> GaleriUst
     @Environment(TemaDeposu.self) private var tema
+    @Environment(\.accessibilityReduceMotion) private var sistemHareketAz
     @State private var zeminTablo: URL?
+    @State private var aramaAcik = false
+    @State private var sorgu = ""
+    @FocusState private var aramaOdak: Bool
+    /// Öne çıkanlarda görünen eser ve son adımın yönü (geçişin yönü)
+    @State private var one = 0
+    @State private var yon: CGFloat = 1
+    /// Ayrıntı: açık eser ve görselin geldiği yer (eşleşen görsel kimliği)
+    @State private var ayrinti: Basyapit?
+    @State private var ayrintiKaynak = ""
+    @State private var ayrintiYazisi = false
+    @Namespace private var ns
+    /// Açılış: bir kez (bölüm yaşadıkça); `acilisKimligi` dokununca sonucu hemen kurar
+    @State private var acilis = false
+    @State private var acilisKimligi = 0
 
-    private static let seritSayi = 6
     private var resim: GaleriResim { GaleriResim(galeri: galeri, il: il) }
     private var k: SiteKatalogu { galeri.katalog }
+    private var sakin: Bool { HareketAzaltildi.mi(sistemHareketAz, tema) }
+    private func eser(_ b: Basyapit) -> Eser? { BasyapitKurallari.eser(galeri.eserler[b.sanatci] ?? [], b) }
+    private func sanatciAdi(_ id: String) -> String { k.bilinenAd(id) ?? k.harita[id]?.ad ?? "" }
 
     var body: some View {
-        let liste = galeri.basyapitlar
-        let gruplar = BasyapitKurallari.gruplar(liste, katalog: k)
+        let gruplar = BasyapitKurallari.gruplar(galeri.basyapitlar, katalog: k)
         let secili = gruplar.first { $0.bolge.id == donem }
+        let kaynak = secili?.eserler ?? galeri.basyapitlar
         let islenen = il.islenenKume
-        let one = BasyapitKurallari.oneCikanlar(secili?.eserler ?? liste, hikayeli: baglam.hikayeli) { b in
+        let picks = BasyapitKurallari.oneCikanlar(kaynak, hikayeli: baglam.hikayeli) { b in
             k.harita[b.sanatci]?.konu.map(islenen.contains) ?? false
         }
-        let zemin = secili?.bolge.id ?? one.first.flatMap { k.harita[$0.sanatci] }.map { Donem.akimin(k, $0.akim).id }
-        ScrollViewReader { kaydir in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                    ust.padding(.horizontal, BenOlcu.yan).padding(.top, 12).id("bas")
-                    Section {
-                        VStack(alignment: .leading, spacing: 0) {
-                            if liste.isEmpty {
-                                Text("Henüz yakın okuma yok.").font(Yazi.sans(15)).foregroundStyle(Color(tema.renkler.murekkep2))
-                                    .padding(.top, 16)
-                            }
-                            if !one.isEmpty {
-                                BasyapitSahnesi(eserler: one, galeri: galeri, baglam: baglam, resim: resim,
-                                                ac: { eylem.git(.okuma($0)) }, secildi: zemineAl)
-                                    .padding(.top, 8)
-                                    .id("sahne-" + donem)
-                            }
-                            if let secili {
-                                donemGorunumu(secili)
-                            } else {
-                                ForEach(gruplar, id: \.bolge.id) { g in seritBolumu(g).id(g.bolge.id == gruplar.first?.bolge.id ? "serit" : g.bolge.id) }
-                            }
+        let liste = BasyapitVitrini.ara(BasyapitVitrini.sirala(kaynak) { eser($0)?.sl ?? 0 }, sorgu, sanatciAdi: sanatciAdi)
+        let aramada = !sorgu.trimmingCharacters(in: .whitespaces).isEmpty
+        let zemin = secili?.bolge.id ?? picks.first.flatMap { k.harita[$0.sanatci] }.map { Donem.akimin(k, $0.akim).id }
+        ZStack {
+            ScrollViewReader { kaydir in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ust({ aramaDegistir() }, AnyView(filtre(gruplar, secili)))
+                            .padding(.horizontal, BenOlcu.yan).padding(.top, 12).id("bas")
+                        if aramaAcik { aramaSatiri }
+                        if galeri.basyapitlar.isEmpty {
+                            Text("Henüz yakın okuma yok.").font(Yazi.sans(15)).foregroundStyle(Color(tema.renkler.murekkep2))
+                                .padding(.top, 16).padding(.horizontal, 23)
                         }
-                        .padding(.horizontal, BenOlcu.yan)
-                        .padding(.bottom, 32)
-                    } header: {
-                        sekmeler(liste.count, gruplar, kaydir)
+                        if !aramada && !picks.isEmpty {
+                            vitrin(picks).id("vitrin-\(donem)-\(acilisKimligi)")
+                        }
+                        meta(BasyapitVitrini.baslik(sorgu: sorgu, donemAdi: secili?.bolge.ad), liste.count)
+                            .id(donem.isEmpty ? "serit" : "donem")
+                        izgara(liste)
                     }
+                    .padding(.bottom, 32)
                 }
+                .scrollIndicators(.hidden)
+                .scrollDismissesKeyboard(.immediately)
+                .onChange(of: donem) { _, _ in
+                    one = 0
+                    kaydir.scrollTo("bas", anchor: .top)
+                }
+                #if DEBUG
+                .task { for id in ["serit", "donem"] { await GaleriKarsilastirma.kaydir(kaydir, id) } }
+                #endif
             }
-            .scrollIndicators(.hidden)
-            #if DEBUG
-            .task { for id in ["serit", "donem"] { await GaleriKarsilastirma.kaydir(kaydir, id) } }
-            #endif
+            .accessibilityHidden(ayrinti != nil)
+            if let b = ayrinti {
+                ayrintiSayfasi(b).zIndex(2)
+            }
         }
         .background(SayfaZemini(donem: zemin, tablo: zeminTablo))
-    }
-
-    /// Z3c: zeminin iki rengi öne çıkan kartta görünen tablodan
-    private func zemineAl(_ b: Basyapit) {
-        zeminTablo = BasyapitKurallari.eser(galeri.eserler[b.sanatci] ?? [], b).flatMap { resim.url($0, 400) }
-    }
-
-    // MARK: Dönem sekmeleri
-
-    /// `.by-haplar`: yana kayan yazılı sekmeler; seçilinin altında 2 px pirinç çizgi, yanında sayı. Seçim değişince sayfa
-    /// sekmelerin hizasına gelir (sekmeler yapışkan, yerinde kalır).
-    private func sekmeler(_ toplam: Int, _ g: [BasyapitGrubu], _ kaydir: ScrollViewProxy) -> some View {
-        let r = tema.renkler
-        let l: [(String, String, Int)] = [("", "Hepsi", toplam)] + g.map { ($0.bolge.id, $0.bolge.ad, $0.eserler.count) }
-        return ScrollViewReader { yatay in
-            ScrollView(.horizontal) {
-                HStack(spacing: 20) {
-                    ForEach(l.indices, id: \.self) { i in
-                        let id = l[i].0, ad = l[i].1, n = l[i].2
-                        let acik = id == donem
-                        Button {
-                            donem = id
-                            kaydir.scrollTo("bas", anchor: .top)
-                        } label: {
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(ad).font(Yazi.sans(15, agirlik: acik ? 600 : 500, stil: .subheadline))
-                                    .foregroundStyle(Color(acik ? r.murekkep : r.murekkep2))
-                                Text("\(n)").font(Yazi.sans(13, stil: .footnote)).foregroundStyle(Color(r.murekkep2))
-                            }
-                            .frame(height: 44)
-                            .overlay(alignment: .bottom) {
-                                if acik { Rectangle().fill(Color(r.pirinc)).frame(height: 2) }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .id(id)
-                        .accessibilityAddTraits(acik ? .isSelected : [])
-                    }
-                }
-                .padding(.horizontal, BenOlcu.yan)
-                .padding(.vertical, 8)
-            }
-            .scrollIndicators(.hidden)
-            .background(Color(r.zemin, 0.84).background(.ultraThinMaterial))
-            .onChange(of: donem) { _, t in withAnimation { yatay.scrollTo(t, anchor: .leading) } }
-            .onAppear { yatay.scrollTo(donem, anchor: .leading) }
-        }
-        .accessibilityLabel("Dönemler")
-    }
-
-    // MARK: Hepsi: dönem şeritleri
-
-    /// `.by-bolum` + `.by-bas`: 26 px Bodoni dönem adı, altında yüzyıl; sağda "n eser ›"; ilk altı eser şeritte
-    private func seritBolumu(_ g: BasyapitGrubu) -> some View {
-        let r = tema.renkler
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(g.bolge.ad).font(Yazi.serif(26, agirlik: 500, stil: .title1)).tracking(-0.26).cssSatir(.serif, 26, 29.9)
-                        .foregroundStyle(Color(r.murekkep))
-                    Text(g.bolge.yuzyil).font(Yazi.sans(13, stil: .footnote)).cssSatir(.sans, 13, 16.9)
-                        .foregroundStyle(Color(r.murekkep2))
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                if g.eserler.count > 2 {
-                    Button { donem = g.bolge.id } label: {
-                        HStack(spacing: 4) {
-                            Text("\(g.eserler.count) eser")
-                            GaleriIkon(simge: .ileri, boyut: 16, kalinlik: 1.8)
-                        }
-                        .font(Yazi.sans(14, agirlik: 600, stil: .subheadline))
-                        .foregroundStyle(Color(r.murekkep2))
-                        .frame(height: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(g.bolge.ad): \(g.eserler.count) eserin hepsi")
-                }
-            }
-            .padding(.bottom, 14)
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(Array(g.eserler.prefix(Self.seritSayi))) { b in kart(b).frame(width: 148.5) }
-                    if g.eserler.count > Self.seritSayi {
-                        // `hepsineBak`
-                        Button { donem = g.bolge.id } label: {
-                            VStack(spacing: 8) {
-                                GaleriIkon(simge: .ileri, boyut: 22, kalinlik: 1.6)
-                                    .frame(width: 52, height: 52)
-                                    .overlay(Circle().strokeBorder(Color(r.kenar), lineWidth: 1))
-                                Text("Hepsine bak").font(Yazi.sans(14, agirlik: 600, stil: .subheadline))
-                                Text("\(g.eserler.count) eser").font(Yazi.sans(12, stil: .caption1)).foregroundStyle(Color(r.murekkep2))
-                            }
-                            .foregroundStyle(Color(r.murekkep))
-                            .frame(width: 112, height: 185.6)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(g.bolge.ad): \(g.eserler.count) eserin hepsi")
-                    }
-                }
-                .padding(.horizontal, BenOlcu.yan)
-                .padding(.bottom, 4)
-                .scrollTargetLayout()
-            }
-            .scrollTargetBehavior(.viewAligned)
-            .scrollIndicators(.hidden)
-            .padding(.horizontal, -BenOlcu.yan)
-        }
-        .padding(.top, 30)
-    }
-
-    // MARK: Bir dönem: akımlar ve ızgara
-
-    /// `.by-bas-donem` (28 üstte) ve akım bölümleri (`.by-akim`: noktalı küçük büyük harfli ad ve sayı; `.ritim` ızgara)
-    private func donemGorunumu(_ g: BasyapitGrubu) -> some View {
-        let r = tema.renkler
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(g.bolge.ad).font(Yazi.serif(26, agirlik: 500, stil: .title1)).tracking(-0.26).cssSatir(.serif, 26, 29.9)
-                        .foregroundStyle(Color(r.murekkep))
-                    Text(g.bolge.yuzyil).font(Yazi.sans(13, stil: .footnote)).cssSatir(.sans, 13, 16.9)
-                        .foregroundStyle(Color(r.murekkep2))
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Text("\(g.eserler.count) eser").font(Yazi.sans(13, stil: .footnote)).cssSatir(.sans, 13, 16.9)
-                    .foregroundStyle(Color(r.murekkep2))
-            }
-            .padding(.top, 28).padding(.bottom, 14)
-            .id("donem")
-            ForEach(Array(g.akimlar.enumerated()), id: \.offset) { i, x in
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 8) {
-                        Circle().fill(Color(GaleriRenk.akim(k, x.ad))).frame(width: 7, height: 7)
-                        Text(x.ad.uppercased(with: Locale(identifier: "tr_TR")))
-                            .foregroundStyle(Color(r.murekkep2))
-                        Text("\(x.eserler.count)").foregroundStyle(Color(r.murekkep3))
-                    }
-                    .font(Yazi.sans(12, agirlik: 600, stil: .caption1)).tracking(1.68)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, 12)
-                    ritim(x.eserler)
-                }
-                .padding(.top, i == 0 ? 18 : 30)
-            }
-        }
-    }
-
-    /// `.by-duvar.ritim`: iki sütun (12 / 20 aralık); 5n+1. kart iki sütun genişliğinde, 16:10 kapakla
-    private func ritim(_ l: [Basyapit]) -> some View {
-        // satırlar: [0] geniş, [1, 2], [3, 4], [5] geniş, …
-        let satirlar = Self.ritimSatirlari(l)
-        return VStack(alignment: .leading, spacing: 20) {
-            ForEach(Array(satirlar.enumerated()), id: \.offset) { _, s in
-                if l.firstIndex(of: s[0]).map({ $0 % 5 == 0 }) == true {
-                    kart(s[0], genis: true, akimYok: true)
-                } else {
-                    HStack(alignment: .top, spacing: 12) {
-                        ForEach(s) { b in kart(b, akimYok: true).frame(maxWidth: .infinity, alignment: .leading) }
-                        if s.count == 1 { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
-                    }
-                }
-            }
-        }
-    }
-
-    /// Beşli öbekler: ilki tek (geniş), kalan dördü ikişer
-    private static func ritimSatirlari(_ l: [Basyapit]) -> [[Basyapit]] {
-        var satirlar: [[Basyapit]] = []
-        var i = 0
-        while i < l.count {
-            let oge = l[i]
-            if i % 5 == 0 {
-                satirlar.append([oge])
-                i += 1
+        .onAppear {
+            guard !acilis else { return }
+            if sakin {
+                acilis = true
             } else {
-                let son: Int = min(i + 2, l.count, (i / 5 + 1) * 5)
-                satirlar.append(Array(l[i..<son]))
-                i = son
+                DispatchQueue.main.async { acilis = true }
             }
         }
-        return satirlar
+        .onChange(of: picks.map(\.anahtar)) { _, l in
+            if one >= l.count { one = 0 }
+        }
     }
 
-    // MARK: Kart
+    /// Açılış sürerken bir öğeye dokunulursa açılış sonuç durumuna atlar
+    private func acilisiBitir() {
+        guard acilis, acilisKimligi == 0, !sakin else { return }
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { acilisKimligi += 1 }
+    }
 
-    /// `bsyKart(b)` (`.by-kart`): 4:5 kapak (geniş kartta 16:10; 4 px köşe), kursta değilse "Henüz kursta yok",
-    /// sol altta hikâye ve inceleme rozetleri; 17 px Newsreader ad (en çok iki satır), "Sanatçı · tarih", akımın küçük adı
-    private func kart(_ b: Basyapit, genis: Bool = false, akimYok: Bool = false) -> some View {
+    /// Bir kez belirme: saydamdan `dy` aşağıdan (opening.js `lift`, 510 ms, .22,.65,.22,1)
+    private func kalk<V: View>(_ v: V, _ gecikme: Double, dy: CGFloat = 7, sure: Double = 0.51) -> some View {
+        let acik = acilis || acilisKimligi > 0
+        return v.opacity(acik ? 1 : 0).offset(y: acik ? 0 : dy)
+            .animation(sakin || acilisKimligi > 0 ? nil : .timingCurve(0.22, 0.65, 0.22, 1, duration: sure).delay(gecikme), value: acilis)
+    }
+
+    // MARK: Arama ve dönem
+
+    private func aramaDegistir() {
+        acilisiBitir()
+        if aramaAcik {
+            aramaAcik = false
+            sorgu = ""
+            aramaOdak = false
+        } else {
+            aramaAcik = true
+            aramaOdak = true
+        }
+    }
+
+    /// `.tools input`: alt çizgili arama alanı (48 yükseklik)
+    private var aramaSatiri: some View {
+        let r = tema.renkler
+        return HStack(spacing: 8) {
+            TextField("Eser veya sanatçı ara", text: $sorgu)
+                .font(Yazi.sans(16))
+                .foregroundStyle(Color(r.murekkep))
+                .focused($aramaOdak)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+            if !sorgu.isEmpty {
+                Button { sorgu = "" } label: {
+                    GaleriIkon(simge: .kapat, boyut: 16, kalinlik: 1.6).foregroundStyle(Color(r.murekkep2))
+                        .frame(width: 36, height: 36).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Aramayı temizle")
+            }
+        }
+        .padding(.vertical, 4)
+        .overlay(alignment: .bottom) { Rectangle().fill(Color(r.vurgu, 0.23)).frame(height: 1) }
+        .frame(minHeight: 48)
+        .padding(.horizontal, 23)
+    }
+
+    /// Başlıktaki dönem düğmesi: "Tüm dönemler" ve dokuz dönem (eser sayılarıyla); seçili dönem işaretli
+    private func filtre(_ gruplar: [BasyapitGrubu], _ secili: BasyapitGrubu?) -> some View {
+        let r = tema.renkler
+        return Menu {
+            Picker("Dönem", selection: $donem) {
+                Text("Tüm dönemler").tag("")
+                ForEach(gruplar, id: \.bolge.id) { g in
+                    Text("\(g.bolge.ad) · \(g.eserler.count)").tag(g.bolge.id)
+                }
+            }
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 18, weight: .light))
+                .foregroundStyle(Color(donem.isEmpty ? r.murekkep : r.vurgu))
+                .frame(width: 44, height: 46)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Dönem")
+        .accessibilityValue(secili?.bolge.ad ?? "Tüm dönemler")
+    }
+
+    // MARK: Öne çıkanlar
+
+    /// `.hero`: `.fresco` (genişliğin %65'i, üst ve alt kenar yumuşak), "ÖNE ÇIKANLAR", Bodoni italik ad, "Sanatçı · yıl",
+    /// altta iki yanda ‹ ›; sonra ✦ çizgisi. Değişim 620 ms: eski 10 pt kayıp söner, yeni 12 pt'ten gelir.
+    private func vitrin(_ l: [Basyapit]) -> some View {
+        let r = tema.renkler
+        let i = min(one, l.count - 1)
+        let b = l[i]
+        let gecis = AnyTransition.asymmetric(insertion: .opacity.combined(with: .offset(x: 12 * yon)),
+                                             removal: .opacity.combined(with: .offset(x: -10 * yon)))
+        return VStack(spacing: 0) {
+            ZStack(alignment: .bottom) {
+                Button {
+                    acilisiBitir()
+                    ac(b, kaynak: "")
+                } label: {
+                    VStack(spacing: 0) {
+                        Color.clear
+                            .aspectRatio(1 / 0.65, contentMode: .fit)
+                            .frame(maxWidth: .infinity)
+                            .overlay {
+                                ZStack {
+                                    if let e = eser(b) {
+                                        resim.odakli(e, 900).id(b.anahtar).transition(gecis)
+                                    }
+                                }
+                            }
+                            .clipped()
+                            .mask {
+                                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.11),
+                                                       .init(color: .black, location: 0.73), .init(color: .clear, location: 1)],
+                                               startPoint: .top, endPoint: .bottom)
+                            }
+                            .modifier(OrtadanAcilis(acik: acilis || acilisKimligi > 0, sakin: sakin || acilisKimligi > 0))
+                        kalk(VurguEtiket("Öne çıkanlar", boyut: 10, aralik: 0.215, renk: r.vurgu), 0.23, dy: 3)
+                            .padding(.top, -9)
+                        kalk(ZStack {
+                            Text(b.gorunenBaslik)
+                                .font(Yazi.serif(36, italik: true, stil: .largeTitle)).tracking(-1.3)
+                                .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.75)
+                                .foregroundStyle(Color(r.murekkep))
+                                .id(b.anahtar).transition(.opacity)
+                        }, 0.32, dy: 9)
+                        .padding(.horizontal, 48).padding(.top, 2).padding(.bottom, 8)
+                        kalk(ZStack {
+                            sanatciSatiri(b).id(b.anahtar).transition(.opacity)
+                        }, 0.415, dy: 5)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Öne çıkan: \(b.gorunenBaslik), \(sanatciAdi(b.sanatci))")
+                .accessibilityHint("Ayrıntıyı açar")
+                .accessibilityAdjustableAction { y in adimAt(y == .increment ? 1 : -1, l.count) }
+                if l.count > 1 {
+                    HStack {
+                        okDugmesi(-1, l.count)
+                        Spacer()
+                        okDugmesi(1, l.count)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.bottom, 4)
+                    .opacity(acilis || acilisKimligi > 0 ? 1 : 0)
+                    .animation(sakin || acilisKimligi > 0 ? nil : .easeOut(duration: 0.4).delay(0.555), value: acilis)
+                }
+            }
+            SusCizgisi(acik: acilis || acilisKimligi > 0, sakin: sakin || acilisKimligi > 0)
+                .padding(.horizontal, 24).padding(.top, 16)
+        }
+        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in
+            let dx = v.translation.width
+            guard abs(dx) > 50, abs(dx) > abs(v.translation.height) else { return }
+            acilisiBitir()
+            adimAt(dx < 0 ? 1 : -1, l.count)
+        })
+    }
+
+    private func sanatciSatiri(_ b: Basyapit) -> some View {
+        let r = tema.renkler
+        let tarih = b.tarih.trimmingCharacters(in: .whitespaces)
+        return (Text(sanatciAdi(b.sanatci)).font(Yazi.okuma(17))
+                + Text(tarih.isEmpty ? "" : "  ·  ").font(Yazi.okuma(17))
+                + Text(tarih).font(Yazi.okuma(16, italik: true)))
+            .foregroundStyle(Color(r.murekkep2))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 48)
+    }
+
+    /// `.step`: 43 × 45, ok 25 pt ince
+    private func okDugmesi(_ fark: Int, _ adet: Int) -> some View {
+        Button {
+            acilisiBitir()
+            adimAt(fark, adet)
+        } label: {
+            Image(systemName: fark < 0 ? "arrow.left" : "arrow.right")
+                .font(.system(size: 21, weight: .ultraLight))
+                .foregroundStyle(Color(tema.renkler.vurgu))
+                .frame(width: 44, height: 46)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(fark < 0 ? "Önceki" : "Sonraki")
+    }
+
+    private func adimAt(_ fark: Int, _ adet: Int) {
+        guard adet > 1 else { return }
+        yon = CGFloat(fark)
+        withAnimation(sakin ? nil : .timingCurve(0.33, 0.03, 0.15, 1, duration: 0.62)) {
+            one = BasyapitVitrini.adim(one, fark, adet: adet)
+        }
+    }
+
+    // MARK: Izgara
+
+    /// `.meta`: 25 px Bodoni başlık, sağda "n eser"
+    private func meta(_ baslik: String, _ n: Int) -> some View {
+        let r = tema.renkler
+        return kalk(HStack(alignment: .firstTextBaseline) {
+            Text(baslik).font(Yazi.serif(28, stil: .title2)).tracking(-0.9)
+                .foregroundStyle(Color(r.murekkep))
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            Text("\(n) eser").font(Yazi.sans(14, stil: .footnote)).foregroundStyle(Color(r.murekkep2))
+        }
+        .padding(.horizontal, 23).padding(.top, 22).padding(.bottom, 16), 0.52)
+    }
+
+    /// `.gallery`: iki sütun (23 / 16 aralık), görseller kırpılmadan; dörtlü öbekte 2. ve 3. eser satırında ortada
+    private func izgara(_ l: [Basyapit]) -> some View {
+        let satirlar = stride(from: 0, to: l.count, by: 2).map { Array(l[$0..<min($0 + 2, l.count)]) }
+        return ForEach(Array(satirlar.enumerated()), id: \.element[0].anahtar) { si, s in
+            HStack(alignment: .top, spacing: 16) {
+                ForEach(0..<2, id: \.self) { j in
+                    let i = si * 2 + j
+                    if j < s.count {
+                        let orta = BasyapitVitrini.ortalanir(i)
+                        kalk(kart(s[j]), 0.6 + Double(min(i, 3)) * 0.07, dy: 12)
+                            .frame(maxWidth: .infinity, maxHeight: orta ? CGFloat.infinity : nil, alignment: orta ? .center : .top)
+                    } else {
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 23)
+            .padding(.bottom, 23)
+        }
+    }
+
+    /// `.gallery a`: görsel (gölgeli, kursta değilse "Henüz kursta yok", hikâye/inceleme rozetleri), 18 px ad,
+    /// italik sanatçı adı
+    private func kart(_ b: Basyapit) -> some View {
         let r = tema.renkler
         let s = k.harita[b.sanatci]
-        let e = BasyapitKurallari.eser(galeri.eserler[b.sanatci] ?? [], b)
+        let e = eser(b)
         let acik = s?.konu.map(il.islenenKume.contains) ?? false
-        return Button { eylem.git(.okuma(b.anahtar)) } label: {
-            VStack(alignment: .leading, spacing: 9) {
-                Color(r.yuzey)
-                    .aspectRatio(genis ? 16.0 / 10 : 4.0 / 5, contentMode: .fit)
-                    .overlay { if let e { resim.odakli(e, genis ? 800 : 500) } }
-                    .overlay(alignment: .topLeading) {
-                        if !acik {
-                            Text("HENÜZ KURSTA YOK").font(Yazi.sans(9.5, agirlik: 600, stil: .caption2)).tracking(0.95)
-                                .foregroundStyle(Color(RGBA(css: "#f3eee4")!))
-                                .padding(.horizontal, 8).padding(.vertical, 5)
-                                .background(Capsule().fill(Color(RGBA(css: "#0c0b0a")!, 0.72)))
-                                .padding(8)
-                        }
-                    }
-                    .overlay(alignment: .bottomLeading) { EserRozetleri(hikaye: baglam.hikaye(e) != nil, ayrinti: baglam.ayrinti(e)).padding(6) }
-                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(b.baslik).font(Yazi.okuma(17)).cssSatir(.okuma, 17, 20.4)
-                        .foregroundStyle(Color(r.murekkep)).lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                    Text(BasyapitSatiri.sanatci(b, k)).font(Yazi.sans(13, stil: .footnote)).cssSatir(.sans, 13, 16.9)
-                        .foregroundStyle(Color(r.murekkep2)).lineLimit(2)
-                    if !akimYok, let s {
-                        HStack(spacing: 6) {
-                            Circle().fill(Color(GaleriRenk.akim(k, s.akim))).frame(width: 7, height: 7)
-                            Text(s.akim.uppercased(with: Locale(identifier: "tr_TR")))
-                                .font(Yazi.sans(9.5, agirlik: 600, stil: .caption2)).tracking(1.33)
-                                .foregroundStyle(Color(r.murekkep3)).lineLimit(1)
-                        }
-                        .padding(.top, 2)
+        let id = "k-" + b.anahtar
+        let oran = e.flatMap(resim.oran) ?? 0.8
+        return Button {
+            acilisiBitir()
+            ac(b, kaynak: id)
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack {
+                    if !(ayrinti?.anahtar == b.anahtar && ayrintiKaynak == id), let e {
+                        UzakGorsel(url: resim.url(e, 800), icerik: .fill, yedek: resim.yedek(e))
+                            .matchedGeometryEffect(id: id, in: ns)
                     }
                 }
+                .aspectRatio(oran, contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .background(Color(r.yuzey))
+                .overlay(alignment: .topLeading) {
+                    if !acik {
+                        Text("HENÜZ KURSTA YOK").font(Yazi.sans(9.5, agirlik: 600, stil: .caption2)).tracking(0.95)
+                            .foregroundStyle(Color(RGBA(css: "#f3eee4")!))
+                            .padding(.horizontal, 8).padding(.vertical, 5)
+                            .background(Capsule().fill(Color(RGBA(css: "#0c0b0a")!, 0.72)))
+                            .padding(6)
+                    }
+                }
+                .overlay(alignment: .bottomLeading) { EserRozetleri(hikaye: baglam.hikaye(e) != nil, ayrinti: baglam.ayrinti(e)).padding(6) }
+                .shadow(color: Color(red: 0x44 / 255, green: 0x2e / 255, blue: 0x14 / 255).opacity(0.09), radius: 3.5, y: 3)
+                Text(b.gorunenBaslik).font(Yazi.okuma(18, stil: .body))
+                    .foregroundStyle(Color(r.murekkep))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(3)
+                    .padding(.top, 11).padding(.bottom, 4)
+                Text(sanatciAdi(b.sanatci)).font(Yazi.okuma(15, italik: true, stil: .subheadline))
+                    .foregroundStyle(Color(r.murekkep2))
+                    .lineLimit(1)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Ayrıntı
+
+    private func ac(_ b: Basyapit, kaynak: String) {
+        zemineAl(b)
+        ayrintiYazisi = false
+        ayrintiKaynak = kaynak
+        withAnimation(sakin ? nil : .timingCurve(0.33, 0.03, 0.15, 1, duration: 0.61)) { ayrinti = b }
+        withAnimation(sakin ? nil : .timingCurve(0.33, 0.03, 0.15, 1, duration: 0.41).delay(0.285)) { ayrintiYazisi = true }
+    }
+
+    private func kapat() {
+        withAnimation(sakin ? nil : .timingCurve(0.33, 0.03, 0.15, 1, duration: 0.48)) {
+            ayrinti = nil
+            ayrintiYazisi = false
+        }
+    }
+
+    /// `.sheet` (detail.jpg): "← Başyapıtlar", kırpılmamış eser (en çok ekranın %51'i, gölgeli), akım, italik ad,
+    /// "Sanatçı · yıl", ✦ çizgisi, kısa not (yakın okumanın "bak" ipucu), "Yakından incele →" (yakın okuma sayfası)
+    private func ayrintiSayfasi(_ b: Basyapit) -> some View {
+        let r = tema.renkler
+        let e = eser(b)
+        let oran = e.flatMap(resim.oran) ?? 0.8
+        let id = ayrintiKaynak.isEmpty ? "a-" + b.anahtar : ayrintiKaynak
+        let akim = k.harita[b.sanatci]?.akim ?? ""
+        return GeometryReader { g in
+            ZStack(alignment: .top) {
+                RadialGradient(colors: [Color(GaleriRenk.karis(r.murekkep, r.zemin, r.koyu ? 0.1 : 0.06)), Color(r.zemin)],
+                               center: .top, startRadius: 0, endRadius: g.size.height * 0.8)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                ScrollView {
+                    VStack(spacing: 0) {
+                        HStack {
+                            Button { kapat() } label: {
+                                HStack(spacing: 9) {
+                                    Image(systemName: "arrow.left").font(.system(size: 17, weight: .light))
+                                    Text("Başyapıtlar").font(Yazi.okuma(17, italik: true, stil: .body))
+                                }
+                                .foregroundStyle(Color(r.vurgu))
+                                .frame(minHeight: 60)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Başyapıtlar'a dön")
+                            Spacer()
+                        }
+                        .opacity(ayrintiYazisi ? 1 : 0)
+                        ZStack {
+                            if let e {
+                                UzakGorsel(url: resim.url(e, 800), icerik: .fill, yedek: resim.yedek(e))
+                                    .matchedGeometryEffect(id: id, in: ns)
+                            }
+                        }
+                        .aspectRatio(oran, contentMode: .fit)
+                        .frame(maxHeight: g.size.height * 0.51)
+                        .shadow(color: Color(red: 0x3b / 255, green: 0x28 / 255, blue: 0x1b / 255).opacity(0.13), radius: 11, y: 6)
+                        .transition(ayrintiKaynak.isEmpty ? .opacity.combined(with: .scale(scale: 0.96)) : .identity)
+                        .accessibilityHidden(true)
+                        VStack(spacing: 0) {
+                            if !akim.isEmpty {
+                                VurguEtiket(akim, boyut: 10, aralik: 0.215, renk: r.vurgu).padding(.top, 28)
+                            }
+                            Text(b.gorunenBaslik).font(Yazi.serif(32, italik: true, stil: .title1)).tracking(-1)
+                                .multilineTextAlignment(.center)
+                                .foregroundStyle(Color(r.murekkep))
+                                .padding(.vertical, 12)
+                                .accessibilityAddTraits(.isHeader)
+                            Text([sanatciAdi(b.sanatci), b.tarih].filter { !$0.isEmpty }.joined(separator: " · "))
+                                .font(Yazi.okuma(18)).foregroundStyle(Color(r.murekkep2))
+                            SusCizgisi(acik: true, sakin: true).padding(.horizontal, 30).padding(.top, 14)
+                            if let not = BasyapitVitrini.not(b) {
+                                Text(not).font(Yazi.okuma(18)).lineSpacing(6)
+                                    .foregroundStyle(Color(r.murekkep2))
+                                    .multilineTextAlignment(.center)
+                                    .frame(maxWidth: 330)
+                                    .padding(.top, 18)
+                            }
+                            Button {
+                                kapat()
+                                eylem.git(.okuma(b.anahtar))
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Text("Yakından incele").font(Yazi.okuma(17, italik: true))
+                                    Image(systemName: "arrow.right").font(.system(size: 17, weight: .light))
+                                }
+                                .foregroundStyle(Color(r.vurgu))
+                                .padding(.vertical, 9)
+                                .overlay(alignment: .bottom) { Rectangle().fill(Color(r.vurgu, 0.23)).frame(height: 1) }
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.top, 18)
+                        }
+                        .opacity(ayrintiYazisi ? 1 : 0)
+                        .offset(y: ayrintiYazisi ? 0 : 10)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 45)
+                }
+                .scrollIndicators(.hidden)
+            }
+        }
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { kapat() }
+    }
+
+    /// Z3c: zeminin iki rengi görünen tablodan
+    private func zemineAl(_ b: Basyapit) {
+        zeminTablo = eser(b).flatMap { resim.url($0, 400) }
+    }
+}
+
+/// opening.js: resmin üstünde simetrik yumuşak kenarlı maske ortadan açılır (%5 → %134, 1030 ms, .4,.07,.2,1); kadraj sabit
+private struct OrtadanAcilis: ViewModifier {
+    let acik: Bool
+    let sakin: Bool
+    func body(content: Content) -> some View {
+        content
+            .mask {
+                GeometryReader { g in
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
+                                           .init(color: .black, location: 0.88), .init(color: .clear, location: 1)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: g.size.width * (acik ? 1.34 : 0.05))
+                        .position(x: g.size.width / 2, y: g.size.height / 2)
+                }
+            }
+            .opacity(acik ? 1 : 0)
+            .animation(sakin ? nil : .timingCurve(0.4, 0.07, 0.2, 1, duration: 1.03), value: acik)
+    }
+}
+
+/// `.line`: iki yanda solan çizgi, ortada ✦; açılışta ortadan iki yana açılır (600 ms, 440 ms gecikme)
+struct SusCizgisi: View {
+    let acik: Bool
+    let sakin: Bool
+    @Environment(TemaDeposu.self) private var tema
+
+    var body: some View {
+        let renk = Color(tema.renkler.pirinc)
+        HStack(spacing: 13) {
+            LinearGradient(colors: [renk.opacity(0), renk.opacity(0.66)], startPoint: .leading, endPoint: .trailing).frame(height: 1)
+            Image(systemName: "sparkle").font(.system(size: 13, weight: .light)).foregroundStyle(renk)
+            LinearGradient(colors: [renk.opacity(0.66), renk.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(height: 1)
+        }
+        .frame(height: 18)
+        .mask {
+            GeometryReader { g in
+                Rectangle().frame(width: acik ? g.size.width : 0).position(x: g.size.width / 2, y: g.size.height / 2)
+            }
+        }
+        .opacity(acik ? 1 : 0)
+        .animation(sakin ? nil : .timingCurve(0.22, 0.65, 0.22, 1, duration: 0.6).delay(0.44), value: acik)
+        .accessibilityHidden(true)
     }
 }
 
@@ -349,90 +581,5 @@ struct EserRozetleri: View {
         .frame(minWidth: 24, minHeight: uzun ? 28 : 24)
         .background(Capsule().fill(Color(RGBA(css: "#121110")!, 0.74)))
         .accessibilityLabel(etiket)
-    }
-}
-
-/// `bsySahne(one)` (`.by-sahne`): 372 px, 28 px köşeli büyük kart; resim, alttan gölge, sol üstte rozetler,
-/// "Öne çıkan · akım", 32 px Bodoni ad, "Sanatçı · tarih"; altta noktalar. "Tam" harekette 6 sn'de bir kendiliğinden
-/// değişir; kaydırınca ya da noktaya dokununca elle.
-struct BasyapitSahnesi: View {
-    let eserler: [Basyapit]
-    let galeri: GaleriKatalogu
-    let baglam: BasyapitBaglami
-    let resim: GaleriResim
-    let ac: (String) -> Void
-    /// Görünen kart değişince (zeminin rengi için)
-    var secildi: ((Basyapit) -> Void)? = nil
-    @Environment(TemaDeposu.self) private var tema
-    @Environment(\.accessibilityReduceMotion) private var hareketAz
-    @State private var secili = 0
-    @State private var elle = false
-
-    var body: some View {
-        let yazi = RGBA(css: "#f3eee4")!
-        let k = galeri.katalog
-        ZStack(alignment: .bottomLeading) {
-            TabView(selection: $secili) {
-                ForEach(Array(eserler.enumerated()), id: \.offset) { i, b in
-                    let e = BasyapitKurallari.eser(galeri.eserler[b.sanatci] ?? [], b)
-                    Button { ac(b.anahtar) } label: {
-                        ZStack(alignment: .bottomLeading) {
-                            Color(tema.renkler.yuzey)
-                            if let e { resim.odakli(e, 900) }
-                            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.35), .init(color: .black.opacity(0.75), location: 1)],
-                                           startPoint: .top, endPoint: .bottom)
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text("Öne çıkan · \(k.harita[b.sanatci]?.akim ?? "")").font(Yazi.sans(13, agirlik: 600, stil: .footnote))
-                                    .foregroundStyle(Color(RGBA(css: "#e6e0d6")!))
-                                Text(b.gorunenBaslik).font(Yazi.serif(32, agirlik: 500, stil: .title1)).tracking(-0.32).cssSatir(.serif, 32, 37.76)
-                                    .foregroundStyle(Color(yazi)).lineLimit(2)
-                                Text(BasyapitSatiri.sanatci(b, k)).font(Yazi.sans(15, stil: .subheadline))
-                                    .foregroundStyle(Color(yazi, 0.84))
-                            }
-                            .multilineTextAlignment(.leading)
-                            .padding(.horizontal, 18).padding(.bottom, 44)
-                        }
-                        .overlay(alignment: .topLeading) {
-                            EserRozetleri(hikaye: baglam.hikaye(e) != nil, ayrinti: baglam.ayrinti(e), uzun: true).padding(14)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .tag(i)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            if eserler.count > 1 {
-                HStack(spacing: 10) {
-                    ForEach(eserler.indices, id: \.self) { i in
-                        Button { elle = true; withAnimation { secili = i } } label: {
-                            // `by-nok-*`: seçili nokta pirinç, öbürleri soluk
-                            Capsule().fill(i == secili ? Color(tema.renkler.pirinc) : Color(RGBA(css: "#f3eee4")!, 0.42))
-                                .frame(width: i == secili ? 20 : 6, height: 6)
-                                .frame(width: 20, height: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(i + 1). öne çıkan eser")
-                    }
-                }
-                .padding(.leading, 18 - 7)
-            }
-        }
-        .frame(height: 372)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .shadow(color: .black.opacity(0.4), radius: 25, y: 24)
-        .onChange(of: eserler.map(\.anahtar)) { _, _ in secili = 0; eserler.first.map { secildi?($0) } }
-        .onChange(of: secili, initial: true) { _, i in if eserler.indices.contains(i) { secildi?(eserler[i]) } }
-        .task(id: eserler.map(\.anahtar)) {
-            guard !hareketAz, !tema.ayar.hareketAzaltilmis, tema.ayar.hareket == "tam", eserler.count > 1 else { return }
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 6_000_000_000)
-                guard !Task.isCancelled, !elle else { return }
-                withAnimation(.easeInOut(duration: 0.6)) { secili = (secili + 1) % eserler.count }
-            }
-        }
-        .simultaneousGesture(DragGesture(minimumDistance: 20).onChanged { _ in elle = true })
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Öne çıkan eserler")
     }
 }

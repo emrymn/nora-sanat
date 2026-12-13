@@ -299,7 +299,7 @@ struct GaleriSekmesi: View {
             anaSayfa(g, il)
         case .basyapitlar:
             BasyapitListesi(galeri: g, il: il, baglam: basyapitBaglami ?? BasyapitBaglami(), donem: $bsyDonem, eylem: eylem,
-                            ust: ust(.basyapitlar, g, il))
+                            ust: { a, f in ust(.basyapitlar, g, il, ara: a, ekGorunum: f) })
         case .konular:
             let salonlar = Kilit.akimDurumlari(g.katalog.akimlar, g.katalog.sanatcilar, islenen: il.islenenKume)
             KonularSayfasi(galeri: g, il: il, grup: konularGrup,
@@ -333,12 +333,15 @@ struct GaleriSekmesi: View {
     }
 
     /// Z7a: bölümün başlığı (dokununca menü), Akımlar'da Dizin, arama ve Koleksiyonum
-    private func ust(_ etkin: GaleriBolumu, _ g: GaleriKatalogu, _ il: Ilerleme) -> GaleriUst {
+    /// Z7c: `ara` verilirse arama düğmesi bölümün kendi aramasını açar (Başyapıtlar); `ekGorunum` bölümün düğmesi
+    private func ust(_ etkin: GaleriBolumu, _ g: GaleriKatalogu, _ il: Ilerleme, ara: (() -> Void)? = nil,
+                     ekGorunum: AnyView? = nil) -> GaleriUst {
         let kaynak = "ara-\(etkin.rawValue)"
         return GaleriUst(etkin: etkin, koleksiyonDolu: !g.koleksiyon(il).isEmpty,
-                         ara: { aramaKaynagi = kaynak; yol.append(.ara) }, koleksiyon: { yol.append(.koleksiyon) },
+                         ara: ara ?? { aramaKaynagi = kaynak; yol.append(.ara) }, koleksiyon: { yol.append(.koleksiyon) },
                          aramaKaynagi: kaynak, aramaAlani: aramaAlani, menu: { menuyuAc() },
                          ek: etkin == .akimlar ? GaleriUst.Ek(simge: "list.bullet", yazi: "Dizin", etiket: "Akım dizini", eylem: { dizinAcik = true }) : nil,
+                         ekGorunum: ekGorunum, aramaEtiketi: ara == nil ? "Sanatçı, eser, konu ara" : "Eser veya sanatçı ara",
                          cizgi: etkin == .akimlar || etkin == .zaman)
     }
 
