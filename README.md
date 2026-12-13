@@ -114,6 +114,11 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z7c-2) "Tüm Eserler · n eser": iki sütun, görseller kırpılmadan; dörtlü öbekte 2. ve 3. eser satırında ortada. Kursta olmayanda "Henüz kursta yok", hikâye/inceleme rozetleri duruyor.
 - [ ] (Z7c-3) Başlıkta 🔍 yerel aramayı açar (eser, özgün ad, sanatçı; Türkçe harf duyarsız) → "Sonuçlar"; ayar düğmesi dönem seçer (sayılarıyla), seçili dönemde düğme vurgulu.
 - [ ] (Z7c-4) Esere dokununca görsel ayrıntıya büyür (yazılar arkadan gelir): akım, italik ad, sanatçı · yıl, ✦, kısa not; "Yakından incele →" yakın okumayı açar, "← Başyapıtlar" geri büyüterek döner.
+- [ ] (Z7d-1) Galeri › Akımlar artık bir kitap: her akım bir sayfa (28), her sayfanın kendi düzeni ve kâğıt rengi (28-Akim.pdf). Romantizm'de tablo başlıkla açıklama arasında bütünüyle, ortada.
+- [ ] (Z7d-2) Yukarı/aşağı kaydırınca iki sayfa üst üste durur, az kayar; yeni sayfa alttan yükselen yumuşak kenarla açılır. Hızlı fiske bir sayfa geçer; geri kaydırınca tersine. Hareketi Azalt açıkken düz sayfalama.
+- [ ] (Z7d-3) İlk girişte (yalnız bir kez): Gotik'in tarih çizgisi aşağıdan yukarı uzar, resim soldan açılır ve renklenir, başlık, açıklama ve dip sırayla gelir (~1,4 sn). Dokununca ya da kaydırınca hemen biter, dokunuş geçerli olur.
+- [ ] (Z7d-4) Sayfaya dokununca akımın salonu açılır; kilitli akımda "Kilitli" yazar, dokunulmaz. Dipteki "Sonraki akım ↓" bir sonrakine geçer, son sayfada "Başa dön ↑".
+- [ ] (Z7d-5) Sağ kenardaki ince çizgide sürükleyince balonda akımın adı, yılları ve sırası; bırakınca oraya gider. Başlıktaki "Dizin": arama (ad ya da yıl, ör. "1650"), küçük kapaklı liste, bulunulan akım kırmızı italik.
 - [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Z6b-1) Çalış kapağı daha uzun; resim saatin/kamera adasının altından başlar, yüz kesilmez. Yakınlaşma sürerken de üst şerit koyu kalır.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
