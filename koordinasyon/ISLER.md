@@ -224,7 +224,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z8 | Hikâyeler yeni tasarım (Atlas-Hikayeler-Claude): kapak (%62, kaydırmalı, motifli), kâğıt rafları, kitaplar, dizi afişleri, Kaydedilenler; okuma (Newsreader/Outfit, kâğıt/gece, Aa, ilerleme çizgisi) | K | Z7e | 1 | birleşti (#125, 2026-12-13) |
 | Z10a | Kod incelemesi 1 (Emre: "bütün kodu incele"): arka plan süresi bitiş işleyicili, hatırlatma kurulumları sırayla ve kapanışta beklenir, ad dinleyince müziğin kısık kalması, iki derleyici uyarısı | K | Z9a | 1 | PR açık (#131) |
 | Z7f | Galeri düzeltmeleri (Emre, telefonda): Konular'da kapaklar yana kaydırılınca başlık değişir; Akımlar sayfası ölçüleri sayfa yüksekliğinden, alt yazılar sekme çubuğunun üstünde | K | Z7e | 1 | birleşti (#128, 2026-12-14) |
-| Z9a | Yolculuk dersi 1/2 (Atlas-Ders-Eser-Claude 01-Ders): sanatçı tanıtımı (kırpılmamış tablo, çizilen dallar, küçük görseller, kayan seçim çerçevesi, "Teste geç") ve tablodan doğrudan ortak eser detayı; detayda yanıtı gizleyen kip | K | Z7f | 1 | sürüyor (Claude, 2026-12-14) |
+| Z9a | Yolculuk dersi 1/2 (Atlas-Ders-Eser-Claude 01-Ders): sanatçı tanıtımı (kırpılmamış tablo, çizilen dallar, küçük görseller, kayan seçim çerçevesi, "Teste geç") ve tablodan doğrudan ortak eser detayı; detayda yanıtı gizleyen kip | K | Z7f | 1 | birleşti (#129, 2026-12-14) |
+| Z9b | Yolculuk dersi 2/2 (01-Ders): soru ve cevap ekranı (kemerli dört şık, portreler, mühür, sallanma, kazanan portrenin biyografi kemerine geçişi, "Bilmiyorum"); tablodan yanıt öncesi gizli eser detayı | K | Z9a | 1 | sürüyor (Claude, 2026-12-14) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1568,6 +1569,16 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Konular:** kapakların üstünde başlayan yatay sürükleme artık başlıklar arasında gezer (sola sonraki, sağa önceki, uçlarda sarar); kapaklar parmağı yarı hızla izler, bırakınca genişliğin %18'i ya da hızlı itiş yeterli (`KonuAlbumu.kapakAdimi`, `sonraki`, `kapakKaymasi`, testli). Kapakların dışında sola sürükleme eskisi gibi albümü açar, albümde sağa sürükleme kapağa döner. Dikey hareket (`yonu`) kaydırmaya kalır; dokunmalar 7 pt'den kısa olduğu için düğmelere gider. Kapak alanı sahnenin adlı koordinatında ölçülür (`onGeometryChange`). "Dönemler" kapak şeridi diye okundu; konu sayfasındaki "Aynı hikâye, n kez" şeridi zaten kendi yatay kaydırmasıyla duruyor.
 - **Akımlar:** `AkimKitabi.olcu(sayfaYuksekligi:)` (testli): `vh` = sayfa yüksekliği / 80 (prototipte sayfa ekranın %80'i), 676 pt'den kısa sayfada bütün `vh`/`vw` ölçüleri birlikte küçülür (en çok 0,8), dip satırı 34…42 ve içeriğin dibe bıraktığı pay yükseklikten (eski sabit 168, 52, 48, 42 kalktı). `cubukTasmasi`: sayfa alanının altı sekme çubuğunun üstüne taşarsa alan kısalır (çubuğun yeri `SekmeCubugu.Yerlesim` kuralı). Sayfa basılı düzen olduğu için yazı boyu `.large`'da sınırlı (dizin ve VoiceOver etkilenmez).
 - **Görülmedi:** telefonda; Z7f-1…2.
+
+### Z9b · Yolculuk dersi: soru ve cevap ekranı (Claude)
+**Devir notu:** Claude, 2026-12-14 · dal `claude/Z9b-ders-sorusu`. Kaynak: aynı paket (`Atlas-Ders-Eser-Claude.zip`, 01-Ders: Ders.js soru/cevap aşamaları, Kemerler.jpg).
+- `NoraSanat/Ekranlar/Yolculuk/DersSorusu.swift`: Yolculuk'ta `ters == nil` kartlar bunu kullanır. Çalış'ın `BolumSoruKarti`'na dokunulmadı.
+- Şık portreleri `kunye.json` → `kunye[id].portre` (`DersPortreleri.shared`); portre yoksa baş harf. Uzun adlar kemerin altında üç satıra kadar iner, gerekirse biraz küçülür.
+- Cevap sırası tasarımdaki gibi: 275 ms mühür, 475 ms sallanma/sönme, 220 ms sonra kazanan portre biyografi kemerine geçer (matchedGeometry). Hareketi Azalt'ta geçişler kapalı.
+- Tabloya dokunmak ortak `EserDetayi`'ni açar; yanıt verilmeden `gizli` kipte (ad ve açıklama saklı), sonra tam.
+- "Ayrıntılar" (Leitner kutusu, seviye, kaynak) ve karşılaştırma şeridi `BolumSoruKarti`'nın mantığından kopyalandı; ikisi değişirse birlikte güncellenmeli.
+- Akım sorusu ("Hangi akım?") aynı ekranda ikinci soru olarak gelir.
+- **Görülmedi:** simülatör/telefon; Z9b-1…5.
 
 ### Z9a · Yolculuk dersi: sanatçı tanıtımı ve eser detayı (Claude)
 **Devir notu:** Claude, 2026-12-14 · dal `claude/Z9a-ders-tanitimi`. Kaynak: Emre'nin yüklediği `Atlas-Ders-Eser-Claude.zip` (BASLA.txt; 01-Ders: Ders.js, Ders.css, Tanitim.jpg, Tanitim.mp4, Kemerler.jpg; 02-Eser/Galeri-Referansi.txt ortak görüntüleyici için). Sitede yok. Paket iki parça: Z9a tanıtım + eser detayı bağlantısı, Z9b soru ve cevap ekranı. 02-Eser'in detay tasarımı Z5d'de yapılmıştı (`EserDetayi`); tekrarlanmadı, derse bağlandı.
