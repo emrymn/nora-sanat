@@ -26,6 +26,21 @@ final class KonuAlbumuTests: XCTestCase {
         XCTAssertEqual(KonuAlbumu.kapak(1, secili: 0).fark, 1)
     }
 
+    func testKapakSeridindeYanaKaydirma() {
+        // 390 pt: eşik 70,2
+        XCTAssertEqual(KonuAlbumu.kapakAdimi(fark: -90, tahmini: -90, genislik: 390), 1)
+        XCTAssertEqual(KonuAlbumu.kapakAdimi(fark: 90, tahmini: 90, genislik: 390), -1)
+        XCTAssertEqual(KonuAlbumu.kapakAdimi(fark: -30, tahmini: -40, genislik: 390), 0)
+        // Kısa, hızlı itiş: tahmini bitiş eşiği geçer
+        XCTAssertEqual(KonuAlbumu.kapakAdimi(fark: -30, tahmini: -160, genislik: 390), 1)
+        XCTAssertEqual(KonuAlbumu.kapakAdimi(fark: 10, tahmini: 0, genislik: 0), 0)
+        XCTAssertEqual(KonuAlbumu.sonraki(5, adim: 1), 0)
+        XCTAssertEqual(KonuAlbumu.sonraki(0, adim: -1), 5)
+        XCTAssertEqual(KonuAlbumu.sonraki(3, adim: 1), 4)
+        XCTAssertEqual(KonuAlbumu.kapakKaymasi(fark: -100, genislik: 390), -60, accuracy: 1e-9)
+        XCTAssertEqual(KonuAlbumu.kapakKaymasi(fark: 1000, genislik: 390), 195, accuracy: 1e-9)
+    }
+
     func testAdParcalari() {
         XCTAssertEqual(KonuAlbumu.adParcalari("Herkül (Herakles)").ad, "Herkül")
         XCTAssertEqual(KonuAlbumu.adParcalari("Herkül (Herakles)").diger, "Herakles")

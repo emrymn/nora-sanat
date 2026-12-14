@@ -25,6 +25,11 @@ struct KonuAlbumuGorunumu: View {
     /// Sürüklerken parmağa bağlı yer (nil değilse `konum`un yerine)
     @State private var surukleme: Double?
     @State private var yatay: Bool?
+    /// Z7f: kapakların üstünde başlayan yana kaydırma başlıklar arasında gezer (albümü açmaz); parmağı izleyen kayma
+    @State private var kapakSurukleme: Bool?
+    @State private var kapakKaymasi: CGFloat = 0
+    /// Kapak şeridinin sahnedeki yeri (sürüklemenin nerede başladığını ayırmak için)
+    @State private var kapakAlani: CGRect = .zero
     /// Hareket saatleri: kapakların ilk gelişi, başlık seçiminin çizimleri, iç sayfanın açılışı, kapağa dönüş
     @State private var giris: Saat?
     @State private var murekkep: Saat?
@@ -148,6 +153,7 @@ struct KonuAlbumuGorunumu: View {
         }
         .frame(width: boy.width, height: boy.height, alignment: .topLeading)
         .clipped()
+        .coordinateSpace(name: Self.sahneAlani)
         .simultaneousGesture(surukle(w))
     }
 
@@ -198,22 +204,45 @@ struct KonuAlbumuGorunumu: View {
         }
     }
 
+    static let sahneAlani = "konuAlbumuSahnesi"
+
+    /// Yatay sürükleme: kapakların üstünde başlarsa başlıklar arasında gezer (sola sonraki, sağa önceki); başka yerde
+    /// kapaktan sola sürükleme albümü açar, içeriden sağa sürükleme kapağa döner. Dikey hareket kaydırmaya kalır.
     private func surukle(_ w: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 7)
+        DragGesture(minimumDistance: 7, coordinateSpace: .named(Self.sahneAlani))
             .onChanged { v in
                 let dx = -Double(v.translation.width), dy = -Double(v.translation.height)
                 if yatay == nil {
                     guard let y = KonuAlbumu.yonu(dx: dx, dy: dy) else { return }
                     yatay = y
+                    kapakSurukleme = y && !acik && kapakAlani.contains(v.startLocation)
                 }
                 guard yatay == true else { return }
                 var t = Transaction()
                 t.disablesAnimations = true
+                if kapakSurukleme == true {
+                    guard !az else { return }
+                    withTransaction(t) {
+                        kapakKaymasi = CGFloat(KonuAlbumu.kapakKaymasi(fark: Double(v.translation.width), genislik: Double(w)))
+                    }
+                    return
+                }
                 withTransaction(t) { surukleme = KonuAlbumu.ilerleme(acik: acik, fark: dx, genislik: Double(w)) }
             }
-            .onEnded { _ in
-                defer { yatay = nil }
-                guard yatay == true, let p = surukleme else { return }
+            .onEnded { v in
+                defer {
+                    yatay = nil
+                    kapakSurukleme = nil
+                }
+                guard yatay == true else { return }
+                if kapakSurukleme == true {
+                    let adim = KonuAlbumu.kapakAdimi(fark: Double(v.translation.width),
+                                                     tahmini: Double(v.predictedEndTranslation.width), genislik: Double(w))
+                    withAnimation(az ? nil : .timingCurve(0.2, 0.65, 0.18, 1, duration: 0.42)) { kapakKaymasi = 0 }
+                    if adim != 0 { sec(KonuAlbumu.sonraki(secili, adim: adim)) }
+                    return
+                }
+                guard let p = surukleme else { return }
                 cevir(KonuAlbumu.acilsinMi(acik: acik, ilerleme: p))
             }
     }
@@ -386,8 +415,9 @@ struct KonuAlbumuGorunumu: View {
             }
         }
         .frame(width: w, height: boy)
-        .offset(x: surukle)
+        .offset(x: surukle + kapakKaymasi)
         .animation(az ? nil : .timingCurve(0.2, 0.65, 0.18, 1, duration: 0.64), value: secili)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.sahneAlani)) } action: { kapakAlani = $0 }
     }
 
     private func kemerKapak(_ i: Int, secili s: Bool) -> some View {
