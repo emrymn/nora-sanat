@@ -222,7 +222,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z7d | Galeri › Akımlar (Claude-Galeri 02-Akimlar): 28 sayfalık kitap, maskeli sayfa geçişi, ilk giriş açılışı, dizin (arama), sağ kenar kaydırıcısı | K | Z7c | 1 | birleşti (#121, 2026-12-13) |
 | Z7e | Galeri › Konular (Claude-Galeri 04-Konular): altı başlığın kemerli kapakları, başlığa özgü çizimler ve hareketleri, sola sürükleyince açılan albüm sayfası, 371 konuda arama | K | Z7d | 1 | birleşti (#122, 2026-12-13) |
 | Z8 | Hikâyeler yeni tasarım (Atlas-Hikayeler-Claude): kapak (%62, kaydırmalı, motifli), kâğıt rafları, kitaplar, dizi afişleri, Kaydedilenler; okuma (Newsreader/Outfit, kâğıt/gece, Aa, ilerleme çizgisi) | K | Z7e | 1 | birleşti (#125, 2026-12-13) |
-| Z10a | Kod incelemesi 1 (Emre: "bütün kodu incele"): arka plan süresi bitiş işleyicili, hatırlatma kurulumları sırayla ve kapanışta beklenir, ad dinleyince müziğin kısık kalması, iki derleyici uyarısı | K | Z9a | 1 | sürüyor (Claude, 2026-12-14) |
+| Z10a | Kod incelemesi 1 (Emre: "bütün kodu incele"): arka plan süresi bitiş işleyicili, hatırlatma kurulumları sırayla ve kapanışta beklenir, ad dinleyince müziğin kısık kalması, iki derleyici uyarısı | K | Z9a | 1 | PR açık (#131) |
 | Z7f | Galeri düzeltmeleri (Emre, telefonda): Konular'da kapaklar yana kaydırılınca başlık değişir; Akımlar sayfası ölçüleri sayfa yüksekliğinden, alt yazılar sekme çubuğunun üstünde | K | Z7e | 1 | birleşti (#128, 2026-12-14) |
 | Z9a | Yolculuk dersi 1/2 (Atlas-Ders-Eser-Claude 01-Ders): sanatçı tanıtımı (kırpılmamış tablo, çizilen dallar, küçük görseller, kayan seçim çerçevesi, "Teste geç") ve tablodan doğrudan ortak eser detayı; detayda yanıtı gizleyen kip | K | Z7f | 1 | sürüyor (Claude, 2026-12-14) |
 
