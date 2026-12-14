@@ -112,6 +112,8 @@ struct GaleriSekmesi: View {
                 .modifier(BuyuyerekAcilanHedef(id: hedef == .ara ? aramaKaynagi : nil, alan: aramaAlani))
             }
         }
+        // Z11c: sayfaların dibi hızlı ayar dilinin (dişli) de üstünde biter (kabuğun payı yalnız sekme çubuğu kadar)
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: SayfaSigdirma.dilPayi) }
         .girisHareketi(bolumGirisi)
         .task(id: deneme) {
             do {
