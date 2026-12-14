@@ -86,6 +86,18 @@ final class BolumOyunu {
         }
     }
 
+    /// Z9a "Teste geç": tanıtımın kalan sanatçıları görülmüş sayılır (her biri "Sıradaki sanatçı"daki gibi), sorular açılır
+    func tanitimiAtla() async {
+        let k = katalog, v = veri
+        await yaz { b, il in
+            var n = 0
+            while b.tur.tanismaBekliyor && n < 200 {
+                b.ilerle(katalog: k, veri: v, il: &il)
+                n += 1
+            }
+        }
+    }
+
     #if DEBUG && targetEnvironment(simulator)
     /// CI provası: istenen ekrana kadar kendi oynar (yerli tarafta yalnız bellekte)
     func prova(_ ad: String) async {
@@ -159,9 +171,14 @@ struct BolumTuruEkrani: View {
     var body: some View {
         let tur = oyun.bolum.tur
         Group {
-            if tur.tanismaBekliyor || tur.kart?.tanisma != nil {
+            if tur.tanismaBekliyor {
+                // Z9a: sanatçı tanıtımı yeni tasarımla (Atlas-Ders-Eser-Claude 01-Ders)
+                DersTanitimi(model: oyun.model, tur: tur, durak: oyun.durak, seviye: oyun.bolum.seviye, kapat: haritaya,
+                             testeGec: { Task { await oyun.tanitimiAtla() } })
+                    .id(tur.tanisma?.simdiki)
+            } else if tur.kart?.tanisma != nil {
                 BolumTanismasi(model: oyun.model, tur: tur, kapat: haritaya)
-                    .id(tur.tanisma?.simdiki ?? tur.kart?.resim.id)
+                    .id(tur.kart?.resim.id)
             } else if let k = tur.kart {
                 Group {
                     if k.ters == nil {

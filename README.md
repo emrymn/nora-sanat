@@ -132,6 +132,10 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z7e-5) Büyüteç Konular'da "Konu ara" alanını açar; yazınca bütün konular (371) başlık başlık süzülür. Hareketi Azalt açıkken hareketsiz, doğrudan son görünüm.
 - [ ] (Z7f-1) Galeri › Konular: kemerli kapakların üstünde parmağı sola kaydır: sonraki başlık ortaya gelir, sağa kaydırınca önceki (Diğer'den sonra Eski Ahit). Kapakların altında sola sürükleme albümü yine açar; sayfa yukarı-aşağı kayar, kapağa ve yazılara dokunmak eskisi gibi.
 - [ ] (Z7f-2) Galeri › Akımlar (iPhone 13 ve küçük ekran): sayfa ekrana sığar; "01 / 28 — Sonraki akım ↓" sekme çubuğunun üstünde okunur. Büyük iPhone'da sayfa eskisi gibi; yazı boyu büyükken de alt yazılar taşmaz.
+- [ ] (Z9a-1) Yolculuk'ta bir bölüm tanıtımı aç: krem sayfa, üstte "× · KUZEY RÖNESANSI / 2. Bölüm · Orta · Teste geç"; tablo kırpılmadan, arkasındaki dallar çizilerek gelir; ad soldan yazılır; altta "Nasıl tanırım?" ve "Sanatçı 1 / N".
+- [ ] (Z9a-2) Küçük görsele dokun ya da tabloda parmağı yana kaydır: tablo değişir, seçim çerçevesi aynı anda kayar; sonuncudan sonra başa sarar.
+- [ ] (Z9a-3) Tabloya dokun: eser detayı doğrudan o eserden açılır (siyah ara ekran yok); yakınlaştır, kapat: aynı eserde, aynı sanatçıda kalırsın.
+- [ ] (Z9a-4) "Sıradaki sanatçı" sayfayı sola süzerek değiştirir; sonuncuda "Teste başla". "Teste geç" kalan sanatçıları atlayıp sorulara geçer. Hareketi Azalt açıkken hareketsiz.
 - [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Z6b-1) Çalış kapağı daha uzun; resim saatin/kamera adasının altından başlar, yüz kesilmez. Yakınlaşma sürerken de üst şerit koyu kalır.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.
