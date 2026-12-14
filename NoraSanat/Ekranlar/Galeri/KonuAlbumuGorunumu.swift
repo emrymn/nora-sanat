@@ -270,7 +270,8 @@ struct KonuAlbumuGorunumu: View {
         let w = boy.width
         let ekran = UIScreen.main.bounds.height
         let kisa = ekran <= 750
-        let kapakBoyu = kisa ? min(300, max(144, ekran - 482)) : min(375, max(176, ekran - 554))
+        // Z11c: kapak sayfanın kendi yüksekliğinden; altındaki yazılar ve kaydırma ipucu ekrana sığar
+        let kapakBoyu = CGFloat(KonuAlbumu.kapakBoyu(sayfa: Double(boy.height), kisa: kisa))
         let l = gruplar
         let b = baslik
         let ornek = konu(b.ornek)

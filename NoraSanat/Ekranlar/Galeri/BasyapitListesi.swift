@@ -47,6 +47,8 @@ struct BasyapitListesi: View {
     @State private var ayrinti: Basyapit?
     @State private var ayrintiKaynak = ""
     @State private var ayrintiYazisi = false
+    /// Z11c: ayrıntının yazı bloğunun yüksekliği (tablo kalan yere sığar)
+    @State private var ayrintiMetni: CGFloat = 0
     @Namespace private var ns
     /// Açılış: bir kez (bölüm yaşadıkça); `acilisKimligi` dokununca sonucu hemen kurar
     @State private var acilis = false
@@ -472,7 +474,10 @@ struct BasyapitListesi: View {
                             }
                         }
                         .aspectRatio(oran, contentMode: .fit)
-                        .frame(maxHeight: g.size.height * 0.51)
+                        // Z11c: sayfa tek ekrana sığsın ("Yakından incele" sekme çubuğunun altında kalıyordu): tablo
+                        // geri satırı (60), yazılar ve alt pay dışında kalan yerde; en az %28, en çok %51
+                        .frame(maxHeight: CGFloat(SayfaSigdirma.gorselBoyu(sayfa: Double(g.size.height), metin: Double(ayrintiMetni),
+                                                                           sabit: 60 + 24, enAz: 0.28, enCok: 0.51)))
                         .shadow(color: Color(red: 0x3b / 255, green: 0x28 / 255, blue: 0x1b / 255).opacity(0.13), radius: 11, y: 6)
                         .transition(ayrintiKaynak.isEmpty ? .opacity.combined(with: .scale(scale: 0.96)) : .identity)
                         .accessibilityHidden(true)
@@ -512,11 +517,12 @@ struct BasyapitListesi: View {
                             .buttonStyle(.plain)
                             .padding(.top, 18)
                         }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { ayrintiMetni = $0 }
                         .opacity(ayrintiYazisi ? 1 : 0)
                         .offset(y: ayrintiYazisi ? 0 : 10)
                     }
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 45)
+                    .padding(.bottom, 24)
                 }
                 .scrollIndicators(.hidden)
             }
