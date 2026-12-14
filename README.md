@@ -147,10 +147,14 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z10a-1) Arkada müzik (ya da podcast) çalarken bir sanatçı sayfasında adın yanındaki "Dinle"ye dokun: ad okunurken müzik kısılır, ad bitince eski sesine döner (önceden kısık kalıyordu).
 - [ ] (Z10a-2) Ayarlar › Hatırlatma'yı kapat, uygulamayı kapat: ertesi gün hatırlatma gelmez. Yeniden aç: seçtiğin saatte gelir; simge rozeti uygulamadan çıkınca doğru sayıyı gösterir.
 - [ ] (Z10b-1) Uygulamayı kapatıp aç, Bugün, Galeri, Yolculuk, Hikâyeler ve Çalış'ı sırayla aç: hepsi eskisi gibi dolar (ilk açılış biraz daha hızlı olabilir). Ayarlar › Hakkında › Denetle'den sonra Galeri de yeni veriyi gösterir.
+<<<<<<< HEAD
+- [ ] (Z11a-1) Yolculuk haritasında saklı bir motife (resmin içindeki küçük gizli ayrıntı) dokun: motifin parçası kart gibi dönüp penceredeki tabloya dönüşür, pencere açılır. Hareket kapalıyken pencere düz açılır. "Buradasın" etiketi motifin üstüne binmez.
+=======
 - [ ] (Z11c-1) Bir eseri tam ekran aç (ör. Ophelia), iki parmakla ya da çift dokunuşla yakınlaş: tablo bütün ekrana büyür, üstte ve altta siyah şerit kalmaz; gezinince kenarlar kesilmez. Açılış ve kapanış hareketi eskisi gibi.
 - [ ] (Z11c-2) Yolculuk'ta soruda tabloya dokun, "Yakınlaştır": bir an sonra görüntü netleşir (bulanık kalmaz). Galeri'de eser detayında da aynı.
 - [ ] (Z11c-3) Galeri › Başyapıtlar'da bir esere dokun (ör. Medusa'nın Salı): "Yakından incele" kaydırmadan görünür, dişlinin altında kalmaz. Uzun notlu eserde sayfa kayar.
 - [ ] (Z11c-4) Galeri'nin bütün bölümlerinde (Konular kapağı, Akımlar, Zaman, Başyapıtlar listesi, sanatçı sayfası) en alta kaydır: son öğe dişlinin ve sekme çubuğunun üstünde biter. Konular kapağında "sola kaydır" ipucu kaydırmadan görünür.
+>>>>>>> origin/main
 - [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
 - [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.
 - [ ] (A1) Çalış'ta yarım kalan turun ×'i "Turu sil?" sorar; Vazgeç turu korur. Ben › Kurs konuları › "1–N arası hepsi işlendi" önce yalnız işlenmemiş konuları sayar. Ayarlar › Yedek › "Dosyalar'a kaydet": kaydedince "Son yedek: bugün"; vazgeçince ya da panoya kopyalayınca tarih değişmez.

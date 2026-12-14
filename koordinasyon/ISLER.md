@@ -227,7 +227,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z7f | Galeri düzeltmeleri (Emre, telefonda): Konular'da kapaklar yana kaydırılınca başlık değişir; Akımlar sayfası ölçüleri sayfa yüksekliğinden, alt yazılar sekme çubuğunun üstünde | K | Z7e | 1 | birleşti (#128, 2026-12-14) |
 | Z9a | Yolculuk dersi 1/2 (Atlas-Ders-Eser-Claude 01-Ders): sanatçı tanıtımı (kırpılmamış tablo, çizilen dallar, küçük görseller, kayan seçim çerçevesi, "Teste geç") ve tablodan doğrudan ortak eser detayı; detayda yanıtı gizleyen kip | K | Z7f | 1 | birleşti (#129, 2026-12-14) |
 | Z9b | Yolculuk dersi 2/2 (01-Ders): soru ve cevap ekranı (kemerli dört şık, portreler, mühür, sallanma, kazanan portrenin biyografi kemerine geçişi, "Bilmiyorum"); tablodan yanıt öncesi gizli eser detayı | K | Z9a | 1 | sürüyor (Claude, 2026-12-14) |
-| Z11c | Yakınlaşma ve iPhone 13 ölçüsü (Emre, telefonda): tam ekran görüntüleyicide yakınlaşınca siyah şerit kalmaz; en büyük kopyası olmayan eser yakınlaşınca daha büyük kopyayla netleşir (Galeri ve ders sorusu); Galeri sayfaları dişlinin üstünde biter, Başyapıt ayrıntısı ve Konular kapağı ekrana sığar | K | Z10b | 1 | sürüyor (Claude, 2026-12-14) |
+| Z11a | Harita (Emre, telefonda): saklı motiflere dokunma yeniden çalışır; motif kart dönüşü (Atlas-Motif-Kart) #109'daki gibi | K | Z10b | 1 | sürüyor (Claude, 2026-12-14) |
+| Z11c | Yakınlaşma ve iPhone 13 ölçüsü (Emre, telefonda): tam ekran görüntüleyicide yakınlaşınca siyah şerit kalmaz; en büyük kopyası olmayan eser yakınlaşınca daha büyük kopyayla netleşir (Galeri ve ders sorusu); Galeri sayfaları dişlinin üstünde biter, Başyapıt ayrıntısı ve Konular kapağı ekrana sığar | K | Z10b | 1 | birleşti (#136, 2026-12-14) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1612,6 +1613,12 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Çözüm:** `SiteVerisi.ortakOturum` (ayarlar aynı: 20 sn, yerel önbelleksiz) ve `SiteVerisi.kataloglar` (`OrtakBellek<SiteKatalogu>`, anahtar klasör + kök): katalog `omur` (6 sa) boyunca bütün örneklerde ortak, aynı anda gelen istekler tek kurulumu bekler, hata saklanmaz. `hepsiniEskit` (Ayarlar › Denetle) artık ortak kataloğu da unutur: bütün ekranlar yeni veriyi alır (önceden yalnız Ben'in örneği). `sonHata` örneğe özgü kaldı (Bugün kendi hatasını gösterir). Widget kendi klasörüyle ayrı anahtar alır. Testler `OrtakBellekTests`.
 - **Görülmedi:** telefonda; Z10b-1.
 
+### Z11a · Harita: saklı motiflere dokunma (Claude)
+**Devir notu:** Claude, 2026-12-14 · dal `claude/Z11a-harita-motif`. Kaynak: Emre'nin telefondaki bulgusu ("haritada gizli resimlere tıklama gitmiş") ve yüklediği `Atlas-Motif-Kart.zip` (Claude-Motif-Kart.txt, Atlas-Motif-Kart.js, video).
+- **Sorun:** #109'da motif düğmesi saydam bir alan + arkasında (`background`) ölçü için `GeometryReader` olarak yazılmış, dokunma arkadakine konmuştu. Öndeki `contentShape`li saydam alan dokunuşu alıyor ama eylemi yoktu; motifler hiç açılmıyordu.
+- **Çözüm:** `MotifDugmesi` (YolculukSekmesi.swift): dokunma alanı motifin kendisi, ekrandaki yeri `onGeometryChange` ile ölçülür; yer `offset` yerine dolguyla verilir (ölçülen kutu motifin gerçek yeri).
+- **Tasarım paketi:** Atlas-Motif-Kart.js'teki kart dönüşü (kesit ön yüz 360 ms, %42'de 12°, sonda 90°; tablo arka yüz 430 ms / 360 ms gecikme; pencere 230 ms sonra 340 ms; yazılar 515 ms + 33 ms; sade kipte 140 ms solma; tablo 320 ms'de hazır değilse 190 ms solma; harita sabit; hareket kapalı/azaltılmışsa yok) #109'da `MotifKarti`/`MotifKesiti`/`KartArkaYuzu` olarak zaten vardı; değerler karşılaştırıldı, aynı. Durak etiketi motifi örtmez (`etiketUstte`). Videodaki dokunma göstergesi ve gizli etiket yalnız video için; uygulamaya alınmadı.
+- **Görülmedi:** telefonda; Z11a-1.
 ### Z11c · Yakınlaşma ve iPhone 13 ölçüsü (Claude)
 **Devir notu:** Claude, 2026-12-14 · dal `claude/Z11c-yakinlasma-alt-bosluk`. Kaynak: Emre'nin telefondaki bulguları (iPhone 13): "resimlerde yaklaşma bozuk, çizgiler siyah şerit kalıyor" (Ophelia, tam ekran), "soru kısmında da var" (ders sorusunda eser detayı, yakınlaşınca bulanık), "Galeri sayfaları iPhone 13'e göre değil, Yakından incele ayarların altında kalıyor".
 - **Siyah şerit** (`Goruntuleyici`): #109'un giriş hareketi (`GoruntuleyiciGirisi`) kırpımı yakınlaşmadan *sonra* uyguluyordu; kırpım görselin büyümemiş çerçevesine yapıldığından yakın görüntü ilk şeridin içinde kalıyordu. Giriş hareketi artık yakınlaşmadan önce.
