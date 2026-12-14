@@ -1,6 +1,9 @@
 import Foundation
 import XCTest
 @testable import NoraCekirdek
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// T1 kâhini: beklenen değerler canlı siteden (sanat-atlasi.pages.dev) sitenin kendi modülleriyle alındı
 /// (Testler/kahin/site_verisi.mjs). Veri dosyaları da aynı anda alınıp Ornekler/site_verisi/'ne kondu.
@@ -286,5 +289,67 @@ final class SiteYazisiTests: XCTestCase {
         XCTAssertEqual(j["b"]?.sayi, 2.5)
         XCTAssertEqual(j["a"]?.dizi?[2].metin, "ç😀")
         XCTAssertThrowsError(try JSONDeger.coz(Data("{\"a\":1".utf8)))
+    }
+}
+
+/// Z10b: katalog bütün `SiteVerisi` örneklerinde ortak; aynı anda gelen istekler tek kurulumu bekler
+final class OrtakBellekTests: XCTestCase {
+    final class Sayac: @unchecked Sendable {
+        let kilit = NSLock()
+        var n = 0
+        func say() -> Int { kilit.lock(); defer { kilit.unlock() }; n += 1; return n }
+        var deger: Int { kilit.lock(); defer { kilit.unlock() }; return n }
+    }
+
+    func testTekKurulum() async throws {
+        let b = OrtakBellek<Int>()
+        let s = Sayac()
+        let kur: @Sendable () async throws -> Int = {
+            try await Task.sleep(nanoseconds: 30_000_000)
+            return s.say()
+        }
+        async let x = b.deger("a", omur: 60, kur: kur)
+        async let y = b.deger("a", omur: 60, kur: kur)
+        let (p, q) = try await (x, y)
+        XCTAssertEqual(p, 1)
+        XCTAssertEqual(q, 1)
+        XCTAssertEqual(s.deger, 1, "aynı anda iki istek tek kurulum")
+        // Tazeyken saklanan
+        let r = try await b.deger("a", omur: 60, kur: kur)
+        XCTAssertEqual(r, 1)
+        // Başka anahtar ayrı
+        let z = try await b.deger("b", omur: 60, kur: kur)
+        XCTAssertEqual(z, 2)
+        // zorla ve unut yeniden kurar; ömrü dolan da
+        let zor = try await b.deger("a", omur: 60, zorla: true, kur: kur)
+        XCTAssertEqual(zor, 3)
+        await b.unut("a")
+        let u = try await b.deger("a", omur: 60, kur: kur)
+        XCTAssertEqual(u, 4)
+        let eski = try await b.deger("a", omur: 0, kur: kur)
+        XCTAssertEqual(eski, 5)
+    }
+
+    func testHataSaklanmaz() async throws {
+        struct Bozuk: Error {}
+        let b = OrtakBellek<Int>()
+        do {
+            _ = try await b.deger("a", omur: 60) { throw Bozuk() }
+            XCTFail("hata atılmalıydı")
+        } catch is Bozuk {}
+        let d = try await b.deger("a", omur: 60) { 7 }
+        XCTAssertEqual(d, 7)
+    }
+
+    /// Aynı klasör ve kökü kullanan iki örnek aynı anahtarı paylaşır; başka kök ayrı
+    func testSiteVerisiAnahtari() async {
+        let k = FileManager.default.temporaryDirectory.appendingPathComponent("SiteVerisiTest-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: k) }
+        let a = SiteVerisi(klasor: k), b = SiteVerisi(klasor: k)
+        let c = SiteVerisi(klasor: k, kok: URL(string: "https://yok.invalid/")!)
+        XCTAssertEqual(a.katalogAnahtari, b.katalogAnahtari)
+        XCTAssertNotEqual(a.katalogAnahtari, c.katalogAnahtari)
+        let oa = await a.oturum, ob = await b.oturum
+        XCTAssertTrue(oa === ob, "ortak oturum")
     }
 }

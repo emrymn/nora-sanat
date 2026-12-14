@@ -28,7 +28,17 @@ public actor SiteVerisi {
     public let omur: TimeInterval
     let kok: URL
     let oturum: URLSession
-    private var katalogBellegi: (zaman: Date, katalog: SiteKatalogu)?
+    /// Z10b: bütün örneklerin ortak oturumu. Önceden her `SiteVerisi()` (her ekran, her görüntüleyici açılışı) kendi
+    /// `URLSession`'ını kuruyordu; hiçbiri kapatılmadığı için oturumlar bellekte birikiyordu.
+    static let ortakOturum: URLSession = {
+        let ayar = URLSessionConfiguration.default
+        ayar.timeoutIntervalForRequest = 20
+        ayar.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: ayar)
+    }()
+    /// Z10b: aynı klasör ve kökten kurulan katalog bütün örneklerde ortak (bkz. `OrtakBellek`)
+    static let kataloglar = OrtakBellek<SiteKatalogu>()
+    nonisolated var katalogAnahtari: String { klasor.path + "|" + kok.absoluteString }
     /// Z4q: son başarısız indirmenin nedeni ("sunucu: neden"; `AgHatasi`). İndirilemeyen dosyada eski kopya dönse de
     /// yazılır; ekran hata gösterirken nedenini buradan alır. `sonHatayiSil` ile sıfırlanır.
     public private(set) var sonHata: String?
@@ -46,10 +56,7 @@ public actor SiteVerisi {
         self.klasor = k
         self.omur = omur
         self.kok = kok
-        let ayar = URLSessionConfiguration.default
-        ayar.timeoutIntervalForRequest = 20
-        ayar.requestCachePolicy = .reloadIgnoringLocalCacheData
-        oturum = URLSession(configuration: ayar)
+        oturum = Self.ortakOturum
     }
 
     func yerel(_ dosya: String) -> URL {
@@ -77,12 +84,12 @@ public actor SiteVerisi {
 
     /// "Yeni sürüm var mı?": diskteki bütün kopyalar eskimiş sayılır; her dosya ilk istendiğinde yeniden indirilir
     /// (indirilemezse eski kopya kullanılmaya devam eder). Yalnız katalog değil, Bugün'ün yürüyüş ve odak dosyaları da.
-    public func hepsiniEskit() {
+    public func hepsiniEskit() async {
         let fm = FileManager.default
         for u in (try? fm.contentsOfDirectory(at: klasor, includingPropertiesForKeys: nil)) ?? [] {
             try? fm.setAttributes([.modificationDate: Date.distantPast], ofItemAtPath: u.path)
         }
-        katalogBellegi = nil
+        await Self.kataloglar.unut(katalogAnahtari)
     }
 
     /// Birden çok dosya aynı anda; dönen sözlükte yalnız elde edilenler var
@@ -95,14 +102,14 @@ public actor SiteVerisi {
         }
     }
 
-    /// Sitenin verisi (`d`). Dosyalar tazeyse bellekteki katalog yeniden kurulmaz.
+    /// Sitenin verisi (`d`). Dosyalar tazeyse bellekteki katalog yeniden kurulmaz. Z10b: katalog aynı klasör ve kökü
+    /// kullanan bütün örneklerde ortak; aynı anda istenirse bir kez indirilip kurulur.
     public func katalog(zorla: Bool = false) async throws -> SiteKatalogu {
-        if !zorla, let b = katalogBellegi, Date().timeIntervalSince(b.zaman) < omur { return b.katalog }
-        let d = await veriler(Self.katalogDosyalari, zorla: zorla)
-        for z in Self.zorunlu where d[z] == nil { throw Hata.yok(z) }
-        let k = try SiteKatalogu(dosyalar: d)
-        katalogBellegi = (Date(), k)
-        return k
+        try await Self.kataloglar.deger(katalogAnahtari, omur: omur, zorla: zorla) {
+            let d = await self.veriler(Self.katalogDosyalari, zorla: zorla)
+            for z in Self.zorunlu where d[z] == nil { throw Hata.yok(z) }
+            return try SiteKatalogu(dosyalar: d)
+        }
     }
 
     /// Sitenin kökünden bir dosya (`data/` dışında; G3: `basyapit-dersleri/eserler/<klasör>/DERS_ORTA.md`).

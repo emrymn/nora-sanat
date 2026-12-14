@@ -222,6 +222,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z7d | Galeri › Akımlar (Claude-Galeri 02-Akimlar): 28 sayfalık kitap, maskeli sayfa geçişi, ilk giriş açılışı, dizin (arama), sağ kenar kaydırıcısı | K | Z7c | 1 | birleşti (#121, 2026-12-13) |
 | Z7e | Galeri › Konular (Claude-Galeri 04-Konular): altı başlığın kemerli kapakları, başlığa özgü çizimler ve hareketleri, sola sürükleyince açılan albüm sayfası, 371 konuda arama | K | Z7d | 1 | birleşti (#122, 2026-12-13) |
 | Z8 | Hikâyeler yeni tasarım (Atlas-Hikayeler-Claude): kapak (%62, kaydırmalı, motifli), kâğıt rafları, kitaplar, dizi afişleri, Kaydedilenler; okuma (Newsreader/Outfit, kâğıt/gece, Aa, ilerleme çizgisi) | K | Z7e | 1 | birleşti (#125, 2026-12-13) |
+| Z10b | Kod incelemesi 2: sitenin kataloğu bütün ekranlarda tek kopya (aynı anda istenirse bir kez kurulur), indirmelerde tek ortak URLSession | K | Z9a | 1 | sürüyor (Claude, 2026-12-14) |
 | Z7f | Galeri düzeltmeleri (Emre, telefonda): Konular'da kapaklar yana kaydırılınca başlık değişir; Akımlar sayfası ölçüleri sayfa yüksekliğinden, alt yazılar sekme çubuğunun üstünde | K | Z7e | 1 | birleşti (#128, 2026-12-14) |
 | Z9a | Yolculuk dersi 1/2 (Atlas-Ders-Eser-Claude 01-Ders): sanatçı tanıtımı (kırpılmamış tablo, çizilen dallar, küçük görseller, kayan seçim çerçevesi, "Teste geç") ve tablodan doğrudan ortak eser detayı; detayda yanıtı gizleyen kip | K | Z7f | 1 | sürüyor (Claude, 2026-12-14) |
 
@@ -1582,6 +1583,12 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Ekran:** `HikayeTasarim.swift` (yazı, kâğıt teması `HikayeKagidi`, motif `Canvas`'ı, mürekkep geçişi, kâğıt zemini, kitap, raf, afiş, satır, sayfa başı). `HikayelerSekmesi` (kapak: 8 sn'de bir kayan, dokununca/Oku'yla açılan; Devam et, Sanatçı hikâyeleri rafı + Tümü, Hikâye dizileri, Dönemler), `DonemRaflari` (kitap rafları, liste sayfası, Kaydedilenler = Sonra oku + Beğendiklerim), `HikayeOkuma` (kâğıt, ay/güneş, Aa, ayraç = Sonra oku, 2 pt ilerleme, ilk harf, ✧ kuralları, eser künyesi + bağ notu; dinleme, kalınan yer, kaynaklar, bağlantılar, tam ekran görüntüleyici aynen). Hareket azaltılınca kapak/mürekkep geçişleri ve otomatik kayma yok.
 - **Kaldırıldı:** süzgeç hapları (`HikayeAna.Suzgec`) ve `HikayeKutusu` ızgarası; "Temalar" başlığı tasarımdaki gibi "Hikâye dizileri" oldu. CI: `-hikayeSuzgec` artık Kaydedilenler'i açar; yeni çekimler `ana-gunduz`, `ana-asagi`, `okuma-gunduz`, `kaydedilenler`.
 - **Görülmedi:** simülatör/telefon (ekranlar CI'da); ilk harfin satır hizası, kapakta Gündüz'de durum çubuğu rengi, uzun başlıklar küçük iPhone'da.
+
+### Z10b · Kod incelemesi 2: ortak katalog ve oturum (Claude)
+**Devir notu:** Claude, 2026-12-14 · dal `claude/Z10b-ortak-veri`. Kaynak: Emre'nin "bütün kodu incele" isteği. Davranış değişmedi; ekran dosyalarına dokunulmadı.
+- **Sorun:** `SiteVerisi()` 16 yerde ayrı ayrı kuruluyor (Galeri, Bugün, Ben, Yolculuk, Hikâyeler, Dinle, Çalış, sayaçlar, tema, Spotlight, her görüntüleyici açılışı). Her örnek kendi `URLSession`'ını açıyordu (hiçbiri kapatılmıyordu) ve `katalog()` çağıran her örnek 13 JSON dosyasını okuyup kataloğu ayrıca kuruyor, bellekte ayrı bir kopyasını tutuyordu.
+- **Çözüm:** `SiteVerisi.ortakOturum` (ayarlar aynı: 20 sn, yerel önbelleksiz) ve `SiteVerisi.kataloglar` (`OrtakBellek<SiteKatalogu>`, anahtar klasör + kök): katalog `omur` (6 sa) boyunca bütün örneklerde ortak, aynı anda gelen istekler tek kurulumu bekler, hata saklanmaz. `hepsiniEskit` (Ayarlar › Denetle) artık ortak kataloğu da unutur: bütün ekranlar yeni veriyi alır (önceden yalnız Ben'in örneği). `sonHata` örneğe özgü kaldı (Bugün kendi hatasını gösterir). Widget kendi klasörüyle ayrı anahtar alır. Testler `OrtakBellekTests`.
+- **Görülmedi:** telefonda; Z10b-1.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
