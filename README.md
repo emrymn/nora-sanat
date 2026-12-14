@@ -136,6 +136,11 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z9a-2) Küçük görsele dokun ya da tabloda parmağı yana kaydır: tablo değişir, seçim çerçevesi aynı anda kayar; sonuncudan sonra başa sarar.
 - [ ] (Z9a-3) Tabloya dokun: eser detayı doğrudan o eserden açılır (siyah ara ekran yok); yakınlaştır, kapat: aynı eserde, aynı sanatçıda kalırsın.
 - [ ] (Z9a-4) "Sıradaki sanatçı" sayfayı sola süzerek değiştirir; sonuncuda "Teste başla". "Teste geç" kalan sanatçıları atlayıp sorulara geçer. Hareketi Azalt açıkken hareketsiz.
+- [ ] (Z9b-1) Yolculuk'ta bir soruya gel: tablo süslü çerçevede, altta "Bu eser kimin?" ve dört kemerli şık (portre ya da baş harf); "Soru n / N" ve seviye üstte.
+- [ ] (Z9b-2) Doğru şıkkı seç: ✓ mühür basılır, diğerleri söner, kazanan portre biyografi kemerine kayar; ad, eser adı ve not görünür; "Sonraki soru" / "Hangi akım?" / "Sonuçları gör".
+- [ ] (Z9b-3) Yanlış şık seç: × mühür ve sallanma, doğru şık işaretlenir. "Bilmiyorum" doğruyu gösterir, yanlış sayılır.
+- [ ] (Z9b-4) Yanıtlamadan tabloya dokun: eser detayı açılır ama eserin adı ve açıklaması gizli; yanıtladıktan sonra açınca tam görünür. Kapatınca aynı soruda kalırsın.
+- [ ] (Z9b-5) Çalış sekmesindeki sorular eski görünümünde kalır; Hareketi Azalt açıkken ders soruları hareketsiz.
 - [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Z6b-1) Çalış kapağı daha uzun; resim saatin/kamera adasının altından başlar, yüz kesilmez. Yakınlaşma sürerken de üst şerit koyu kalır.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.

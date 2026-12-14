@@ -182,7 +182,9 @@ struct BolumTuruEkrani: View {
             } else if let k = tur.kart {
                 Group {
                     if k.ters == nil {
-                        BolumSoruKarti(model: oyun.model, tur: tur, k: k, kapat: haritaya, disAdreseGit: adreseGit)
+                        // Z9b: soru ve cevap yeni tasarımla (Atlas-Ders-Eser-Claude 01-Ders); Çalış'taki
+                        // `BolumSoruKarti` değişmedi
+                        DersSorusu(model: oyun.model, tur: tur, k: k, kapat: haritaya, disAdreseGit: adreseGit)
                     } else {
                         KartGorunumu(model: oyun.model, tur: tur, k: k, kapat: haritaya, disAdreseGit: adreseGit)
                     }
