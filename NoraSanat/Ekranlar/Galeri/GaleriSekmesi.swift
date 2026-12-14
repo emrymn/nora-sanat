@@ -300,8 +300,9 @@ struct GaleriSekmesi: View {
         case .akimlar:
             anaSayfa(g, il)
         case .basyapitlar:
-            BasyapitListesi(galeri: g, il: il, baglam: basyapitBaglami ?? BasyapitBaglami(), donem: $bsyDonem, eylem: eylem,
-                            ust: { a, f in ust(.basyapitlar, g, il, ara: a, ekGorunum: f) })
+            // Z14a: Başyapıtlar sergisi (Basyapitlar-Claude.zip); başlık "Başyapıtlar ⌄" bölüm menüsünü açar
+            BasyapitSergiGorunumu(galeri: g, il: il, baglam: basyapitBaglami ?? BasyapitBaglami(), eylem: eylem,
+                                  menu: { menuyuAc() })
         case .konular:
             // Z7e: konuların albümü (Claude-Galeri 04-Konular); arama düğmesi albümün kendi aramasını açar
             KonuAlbumuGorunumu(galeri: g, il: il, grup: konularGrup, eylem: eylem,

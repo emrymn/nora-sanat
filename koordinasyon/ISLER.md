@@ -229,6 +229,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z9b | Yolculuk dersi 2/2 (01-Ders): soru ve cevap ekranı (kemerli dört şık, portreler, mühür, sallanma, kazanan portrenin biyografi kemerine geçişi, "Bilmiyorum"); tablodan yanıt öncesi gizli eser detayı | K | Z9a | 1 | sürüyor (Claude, 2026-12-14) |
 | Z11a | Harita (Emre, telefonda): saklı motiflere dokunma yeniden çalışır; motif kart dönüşü (Atlas-Motif-Kart) #109'daki gibi | K | Z10b | 1 | sürüyor (Claude, 2026-12-14) |
 | Z11c | Yakınlaşma ve iPhone 13 ölçüsü (Emre, telefonda): tam ekran görüntüleyicide yakınlaşınca siyah şerit kalmaz; en büyük kopyası olmayan eser yakınlaşınca daha büyük kopyayla netleşir (Galeri ve ders sorusu); Galeri sayfaları dişlinin üstünde biter, Başyapıt ayrıntısı ve Konular kapağı ekrana sığar | K | Z10b | 1 | birleşti (#136, 2026-12-14) |
+| Z14a | Galeri › Başyapıtlar yeni tasarımı 1/2 (Basyapitlar-Claude, Basyapitlar-11.html): öne çıkanlar başlığı (beş eser, kaydırma, ilerleme çizgisi, kaydet), yapışkan araç çubuğu, arama penceresi (bölüme atla, arama, akım, sıralama, kaydedilenler), kompakt görünüm, 6 karşılaşma + 42 tematik bölüm, koyu ayrıntı | K | Z11c | 1 | sürüyor (Claude, 2026-12-14) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1627,6 +1628,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Başyapıt ayrıntısı:** tablo yazılardan kalan yere sığar (`SayfaSigdirma.gorselBoyu`: sayfa − yazı bloğu − 84; en az %28, en çok %51 — eskisi hep %51); yazı bloğu `onGeometryChange` ile ölçülür. Uzun notta sayfa yine kayar. Alt boşluk 45 → 24.
 - **Konular kapağı:** kemerli kapağın boyu sayfanın kendi yüksekliğinden (`KonuAlbumu.kapakBoyu`: sayfa − 350, kısa ekranda − 300); kaydırma ipucu ekranda kalır. iPhone 13'te kapak ~290 → ~240 pt.
 - **Görülmedi:** telefonda; Z11c-1…4. Yazı bloklarının payları (350/300) ölçüyle değil koddan tahmin; telefonda ipucu hâlâ kesiliyorsa artırılmalı.
+
+### Z14a · Galeri › Başyapıtlar: sergi düzeni (Claude)
+**Devir notu:** Claude, 2026-12-14 · dal `claude/Z14a-basyapit-sergisi`. Kaynak: Emre'nin yüklediği `Basyapitlar-Claude.zip` (01-Claude.txt, Kaynak.html = Basyapitlar-11.html'in okunur sürümü, Eserler.json, Basyapitlar.jpg, Basyapitlar-Secmeler.jpg, üç video). HTML gömülmedi; yazılar ve görseller uygulamanın kataloğundan (`galeri.basyapitlar`, `basyapitlar.json`). İş iki parça: Z14a sergi, Z14b 11 keşif.
+- **Çekirdek** (`Basyapit/Sergi/`, `BasyapitSergisiTests`): `SergiVerisi` Eserler.json'un 264 anahtarı (prototip numarası → kalıcı anahtar), kurulu on bir blok (`render()`), 42 bölüm (`chapters`, başlık, motif, ipucu), öne çıkan beş eser. `BasyapitSergisi.sira` (`lead` + düzende olmayanlar verideki sırayla: katalog büyürse yeni eser sonda, kaybolmaz; "q:" önekli anahtar da eşleşir), `sec` (`matches`: kaydedilenler, akım, sanatçı + ad + yıl araması, yıl `parseInt || 3000`, sanatçı adı Türkçe sırayla), `duzen` (kurulu bloklar, bölüm satırları `folio`, kalanlar `while(a.length)` kuralları; süzülmüşse yalnız kalanlar düzeni), `hedefBlok` (`#jump`), `kaydirma` (45 pt), başlık ölçüleri. Eksik eser varsa blok kalanlarla kurulur.
+- **Arayüz:** `BasyapitSergiGorunumu` (eski `BasyapitListesi` kalktı; `BasyapitBaglami` buraya taşındı) ve `SergiSatirlari` (satır stilleri, bölüm kâğıtları, motifler, gökyüzü/dal/tarama/yarım ton/altın desen süsleri, palet). Başlıkta "Başyapıtlar ⌄" Galeri bölüm menüsünü açar (öbür Galeri bölümlerindeki gibi). Kaydetme uygulamanın koleksiyonuna yazar (`KoleksiyonKurallari`, Görüntüleyici ile aynı liste); "Yalnızca kaydettiklerim" bunu süzer. Ayrıntı prototipin koyu `#read` sayfası; altına "Yakından incele →" eklendi (yakın okumaya geçiş korunsun diye). Durum çubuğunun zemini başlık görünürken koyu, sonra kâğıt.
+- **Değişen davranış:** Z7c'nin dönem menüsü, "Henüz kursta yok" etiketi ve hikâye/inceleme rozetleri tasarımda yok, kalktı. Öne çıkanlar artık tasarımın beş eseri (biri bile yoksa eski `oneCikanlar`).
+- **Görülmedi:** simülatör/telefon; Z14a-1…5. Süslerin yerleri CSS'ten ölçüyle çevrildi; ekran görüntüleriyle yan yana bakılıp ince ayar gerekebilir. #135'in (Z11b) Başyapıtlar parçası eski listeye dokunuyordu; o dosya burada kalktı.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
