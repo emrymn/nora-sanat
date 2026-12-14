@@ -637,6 +637,21 @@ struct SergiAyrintisi: View {
                         Text([kaynak.sanatci(b), b.tarih, b.muze].filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
                                 .joined(separator: " · "))
                             .font(SergiYazi.news(18, italik: true)).foregroundStyle(SergiBoya.c("#c9b595"))
+                        // Z11c gibi: yakın okumaya geçiş ilk ekranda görünsün (özet uzun olabilir)
+                        Button(action: incele) {
+                            HStack(spacing: 10) {
+                                Text("Yakından incele").font(SergiYazi.news(18, italik: true))
+                                SergiSimge(yol: SergiSimge.sonraki).frame(width: 18, height: 18)
+                            }
+                            .foregroundStyle(altin)
+                            .padding(.vertical, 9)
+                            .overlay(alignment: .bottom) { altin.opacity(0.4).frame(height: 1) }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 10)
+                        .accessibilityHint("Eserin yakın okumasını açar")
                         if !b.ozet.isEmpty {
                             Text(b.ozet).font(SergiYazi.news(19)).lineSpacing(8).foregroundStyle(ac).padding(.vertical, 18)
                         }
@@ -655,20 +670,6 @@ struct SergiAyrintisi: View {
                             }
                             .padding(.top, 9)
                         }
-                        Button(action: incele) {
-                            HStack(spacing: 10) {
-                                Text("Yakından incele").font(SergiYazi.news(18, italik: true))
-                                SergiSimge(yol: SergiSimge.sonraki).frame(width: 18, height: 18)
-                            }
-                            .foregroundStyle(altin)
-                            .padding(.vertical, 9)
-                            .overlay(alignment: .bottom) { altin.opacity(0.4).frame(height: 1) }
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, 18)
-                        .accessibilityHint("Eserin yakın okumasını açar")
                     }
                     .padding(24)
                 }
