@@ -29,6 +29,25 @@ struct EserDetayRenkleri {
     }
 }
 
+/// Eser detayının görsel adresleri: Galeri'de `GaleriResim`, Yolculuk dersinde turun kataloğu (Z9)
+struct EserGorselKaynagi {
+    let url: (Eser, Int) -> URL?
+    let yedek: (Eser) -> URL?
+    let oran: (Eser) -> Double?
+
+    init(_ r: GaleriResim) {
+        url = { r.url($0, $1) }
+        yedek = { r.yedek($0) }
+        oran = { r.oran($0) }
+    }
+
+    init(katalog k: SiteKatalogu, kotuler: [String: [String]]) {
+        url = { k.gorselAdresi($0, genislik: $1, kotuler: kotuler) }
+        yedek = { e in GorselAdresleri.secilen(e, kotuler: kotuler).flatMap { GorselAdresleri.url(k.gorsel.yedek($0)) } }
+        oran = { e in Temsil.kucukGorsel(e, kotuler: kotuler).flatMap(k.gorsel.oran) }
+    }
+}
+
 /// Eser detayı: üstte kaydet, sayaç ve kapat; kırpılmamış tablo (dokunulan noktaya yakınlaşır, sürükleyerek gezilir,
 /// yeniden dokununca sıfırlanır, çimdikle yakınlaşır, normal ölçekte yana kaydırınca eser değişir); altında gezinme ve
 /// yakınlaştırma, sonra sanatçı, yıl, başlık, açıklama, inceleme ve dinleme, hikâye, konu ve kaynak.
@@ -41,7 +60,12 @@ struct EserDetayi: View {
     let sanatci: String
     /// Açıklaması olmayan eserde gösterilen dönem
     let akim: String
-    let resim: GaleriResim
+    let resim: EserGorselKaynagi
+    /// Z9: yanıt verilmeden açılan sorudaki eser: yalnız tablo ve yakınlaştırma; sanatçı, başlık, açıklama, bağlantılar,
+    /// ses, kaydet ve öbür eserler gizli; erişilebilirlik etiketleri de yanıtı vermez
+    var gizli = false
+    /// Kapat düğmesinin erişilebilirlik adı (galeride "Galeriye dön", derste "Derse dön" / "Soruya dön")
+    var donusAdi = "Galeriye dön"
     /// Dokunulan çerçevenin ekrandaki yeri (global); tablo oradan yerine gelir
     var kaynak: CGRect? = nil
     /// Konunun hikâyesi (Galeri › konu sayfası); nil ise satır çıkmaz
@@ -76,10 +100,14 @@ struct EserDetayi: View {
     @State private var metinBoyu: CGFloat = 0
     @State private var kapaniyor = false
 
-    init(eserler: [Eser], baslangic: Int, sanatci: String, akim: String, resim: GaleriResim, kaynak: CGRect? = nil,
+    init(eserler: [Eser], baslangic: Int, sanatci: String, akim: String, resim: EserGorselKaynagi, kaynak: CGRect? = nil,
+         gizli: Bool = false, donusAdi: String = "Galeriye dön",
          konuAc: ((String) -> Void)? = nil, kapat: @escaping () -> Void) {
-        self.eserler = eserler
-        let ilk = eserler.isEmpty ? 0 : min(max(0, baslangic), eserler.count - 1)
+        // Gizli açılışta yalnız sorulan eser (öbür eserler yanıtı verir)
+        self.eserler = gizli ? (eserler.indices.contains(baslangic) ? [eserler[baslangic]] : Array(eserler.prefix(1))) : eserler
+        self.gizli = gizli
+        self.donusAdi = donusAdi
+        let ilk = gizli || eserler.isEmpty ? 0 : min(max(0, baslangic), eserler.count - 1)
         self.baslangic = ilk
         self.sanatci = sanatci
         self.akim = akim
@@ -184,7 +212,7 @@ struct EserDetayi: View {
     /// Kaydet · sayaç (incelemede "Ayrıntılar") · kapat; güvenli alanın içinde
     private func ustCubuk(_ e: Eser) -> some View {
         HStack(spacing: 0) {
-            if !e.sid.isEmpty {
+            if !e.sid.isEmpty && !gizli {
                 Button { Task { await koleksiyonDegistir(e) } } label: {
                     KoleksiyonSimgesi(dolu: koleksiyonda, boyut: 19)
                         .foregroundStyle(koleksiyonda ? renk.altin : renk.murekkep)
@@ -219,7 +247,7 @@ struct EserDetayi: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(inceliyor ? "Esere dön" : "Galeriye dön")
+            .accessibilityLabel(inceliyor ? "Esere dön" : donusAdi)
         }
         .padding(.horizontal, 15)
         .padding(.top, 6)
@@ -245,7 +273,16 @@ struct EserDetayi: View {
                         .padding(.top, kisa ? 2 : 10)
                     Group {
                         ray(W: W, kisa: kisa)
-                        makale(e, W: W, kisa: kisa)
+                        if gizli {
+                            Text("Yanıtladıktan sonra eserin adı ve açıklaması burada görünür.")
+                                .font(Yazi.okuma(17, italik: true, stil: .body))
+                                .foregroundStyle(renk.soluk)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, yan(W))
+                                .padding(.top, 8)
+                        } else {
+                            makale(e, W: W, kisa: kisa)
+                        }
                     }
                     .opacity(icerikGorunur ? 1 : 0)
                     .offset(y: icerikGorunur ? 0 : 9)
@@ -276,7 +313,7 @@ struct EserDetayi: View {
             .opacity(gorselSoluk ? 0 : 1)
             .id(e.anahtar)
             .accessibilityElement()
-            .accessibilityLabel(e.gorunenAd)
+            .accessibilityLabel(gizli ? "Sorulan eser" : e.gorunenAd)
             .accessibilityAddTraits(.isImage)
             .accessibilityHint(d.yakin ? "Yakınlaştırıldı" : "Dokunduğun yere yakınlaşır")
             .accessibilityAction(named: d.yakin ? "Tümünü göster" : "Yakınlaştır") { buyutec(kutu) }
@@ -816,7 +853,8 @@ extension View {
     func eserDetayi(_ acilis: Binding<EserDetayAcilisi?>, sanatci: String, akim: String, resim: GaleriResim,
                     tema: TemaDeposu, konuAc: ((String) -> Void)? = nil) -> some View {
         fullScreenCover(item: acilis) { a in
-            EserDetayi(eserler: a.eserler, baslangic: a.sira, sanatci: sanatci, akim: akim, resim: resim, kaynak: a.kaynak,
+            EserDetayi(eserler: a.eserler, baslangic: a.sira, sanatci: sanatci, akim: akim, resim: EserGorselKaynagi(resim),
+                       kaynak: a.kaynak,
                        konuAc: konuAc.map { git in { id in animasyonsuz { acilis.wrappedValue = nil }; git(id) } },
                        kapat: { animasyonsuz { acilis.wrappedValue = nil } })
                 .environment(tema)
