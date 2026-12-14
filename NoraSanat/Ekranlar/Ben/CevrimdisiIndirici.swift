@@ -210,7 +210,7 @@ final class CevrimdisiIndirici {
         await hazirla(k, koleksiyon: sonKoleksiyon)
         if let l = liste, l.suzuldu {
             let depo = depo
-            await Task.detached(priority: .userInitiated) { depo.yalnizBunlariTut(l.telefonAdresleri) }.value
+            await Task.detached(priority: .userInitiated) { _ = depo.yalnizBunlariTut(l.telefonAdresleri) }.value
         }
         await say()
         await paketleriSay()
@@ -279,9 +279,10 @@ final class CevrimdisiIndirici {
         let depo = depo
         let boy = Self.denemeParcasi ?? CevrimdisiListe.parcaGorsel
         // Arka planda uyandırılmışken (önceki parça bitti) iOS hazırlık bitmeden uygulamayı uyutmasın
-        let sure = UIApplication.shared.beginBackgroundTask(withName: "cevrimdisi-hazirla", expirationHandler: nil)
+        // (Z10a: binlerce dosyanın sayımı süreden uzun sürerse de istek kapanır, iOS uygulamayı sonlandırmaz)
+        let sure = ArkaPlanSuresi("cevrimdisi-hazirla")
         Task {
-            defer { if sure != .invalid { UIApplication.shared.endBackgroundTask(sure) } }
+            defer { sure.bitir() }
             let (var_, p) = await Task.detached(priority: .utility) { () -> (Set<String>, CevrimdisiListe.Parca) in
                 let v = depo.telefondakiler(l.telefonAdresleri, sil: false).adresler
                 return (v, l.parca(telefonda: v, parcaGorsel: boy))

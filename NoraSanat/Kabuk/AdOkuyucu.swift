@@ -8,10 +8,19 @@ import os
 /// Z4 (Emre: "sanatçıların ismini dinle kısmı çalışmıyor"): AVPlayer kaydı açamıyordu (sunucu Range desteklemiyor);
 /// kayıt artık bütün indirilip AVAudioPlayer ile çalınır. Yine de açılamazsa telefonun sesiyle okunur ve nedeni
 /// günlüğe yazılır (Xcode konsolu, alt sistem "nora.adokuyucu").
+/// Z10a: oturum başka uygulamaların sesini kısarak (`duckOthers`) açılır; okuma bitince ya da durdurulunca kapatılır.
+/// Önceden açık kalıyordu: bir adı dinledikten sonra arkada çalan müzik uygulama kapanana kadar kısık kalıyordu.
 @MainActor
-final class AdOkuyucu {
+final class AdOkuyucu: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
     static let shared = AdOkuyucu()
     private let sentez = AVSpeechSynthesizer()
+    /// Oturumu bu sınıf mı açtı (kapatırken yalnız kendi açtığını kapatır)
+    private var oturumAcik = false
+
+    override init() {
+        super.init()
+        sentez.delegate = self
+    }
     private var oynatici: AVAudioPlayer?
     private var indirme: Task<Void, Never>?
     /// Kayıt iniyor (ikinci dokunuş bunu da durdurur)
@@ -24,8 +33,8 @@ final class AdOkuyucu {
     func oku(id: String, ad: String, kunye k: JSONDeger?) {
         // Aynı ad hâlâ çalıyorsa ikinci dokunuş durdurur; bitmişse yeniden okur
         let caliyor = calan == id && (sentez.isSpeaking || oynatici?.isPlaying == true || indiriliyor)
-        durdur()
-        if caliyor { return }
+        if caliyor { durdur(); return }
+        sustur()
         // Hikâye çalarken ya da duraklatılmışken ad okunacaksa önce hikâye duraklar (iki ses üst üste binmesin)
         HikayeCalari.shared.duraklat()
         oturumuAc()
@@ -54,6 +63,7 @@ final class AdOkuyucu {
                 }
                 guard !Task.isCancelled, let self, self.calan == id else { return }
                 let p = try AVAudioPlayer(data: veri)
+                p.delegate = self
                 self.oynatici = p
                 if !p.play() { throw URLError(.cannotDecodeContentData) }
             } catch {
@@ -63,7 +73,14 @@ final class AdOkuyucu {
         }
     }
 
+    /// Okumayı durdurur ve ses oturumunu kapatır (öbür uygulamaların sesi eski yüksekliğine döner)
     func durdur() {
+        sustur()
+        oturumuKapat()
+    }
+
+    /// Çalanı durdurur; oturuma dokunmaz (yeni bir ad okunacakken)
+    private func sustur() {
         indirme?.cancel()
         indirme = nil
         indiriliyor = false
@@ -71,6 +88,29 @@ final class AdOkuyucu {
         oynatici = nil
         if sentez.isSpeaking { sentez.stopSpeaking(at: .immediate) }
         calan = nil
+    }
+
+    /// Kayıt ya da telefonun sesi bitti: oturum kapanır (ikinci dokunuş yine baştan okur)
+    private func bitti() {
+        guard !sentez.isSpeaking, oynatici?.isPlaying != true, !indiriliyor else { return }
+        oynatici = nil
+        oturumuKapat()
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in self.bitti() }
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        Task { @MainActor in self.bitti() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.bitti() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.bitti() }
     }
 
     /// Kayıt çalmadıysa telefonun sesiyle okur
@@ -96,9 +136,21 @@ final class AdOkuyucu {
         do {
             try o.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
             try o.setActive(true)
+            oturumAcik = true
         } catch {
             gunluk.error("ses oturumu açılamadı: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// Z10a: kısma seçeneği kalkar ve oturum kapanır; öbür uygulamalara haber verilir. Hikâye çalıyorsa (ad okunurken
+    /// duraklatılır, ama arada sürdürülmüş olabilir) oturum ona kalır.
+    private func oturumuKapat() {
+        guard oturumAcik else { return }
+        oturumAcik = false
+        guard !HikayeCalari.shared.caliyor else { return }
+        let o = AVAudioSession.sharedInstance()
+        try? o.setCategory(.playback, mode: .spokenAudio, options: [])
+        try? o.setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     /// `sesSec`: dil koduna ("nl") uyan ses ("nl-NL", "nl-BE"); önce telefonun dilindeki bölge, sonra daha kaliteli olan

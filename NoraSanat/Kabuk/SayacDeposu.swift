@@ -35,11 +35,12 @@ enum SayacDeposu {
     static func hatirlatmalariYenile(kapaniyor: Bool = false) async {
         guard let il = try? await IlerlemeKoprusu.shared.oku() else { return }
         let bugun = GunTarihi.gun(Date())
-        if let t = TekrarTakvimi.hesapla(il.json, bugun: bugun) { Hatirlatici.shared.takvimGeldi(t) }
+        // Z10a: bildirimler ve rozet kurulana kadar beklenir (kapanırken arka plan süresi bunlar bitince kapanır)
+        if let t = TekrarTakvimi.hesapla(il.json, bugun: bugun) { await Hatirlatici.shared.takvimGeldi(t) }
         guard il.ayar("rozet")?.dogruMu == true, let k = await katalogu() else { return }
         let idler = il.acikSanatcilar(k.sanatcilar).map(\.id)
         let n = kapaniyor ? Gecmis.yarinVade(il.skorlar, idler: idler, bugun: bugun)
                           : Gecmis.vadeSayisi(il.skorlar, idler: idler, tarih: bugun)
-        Hatirlatici.shared.rozet(n)
+        await Hatirlatici.shared.rozetYaz(n)
     }
 }
