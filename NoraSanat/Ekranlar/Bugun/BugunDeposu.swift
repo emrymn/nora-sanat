@@ -17,8 +17,18 @@ final class BugunDeposu {
   /// Z4q: hatanın nedeni ("sunucu: dosya · neden"); ekranda hatanın altında ve Ayarlar → Hata günlüğü'nde
   var neden: String?
   var egimAcik = true
-  var kucukler: [URL?] = []
   var kunye: JSONDeger?
+  /// Z13: sanatçının eserleri (günün eseri başta): karşılaştırma ve eser seçkisi
+  var eserler: [Eser] = []
+  var kotuler: [String: [String]] = [:]
+  /// Z13: günün eserinin notu (ilk notun metni; yoksa künye)
+  var eserNotu = ""
+  /// Z13: tablodan örneklenip koyulaştırılan renk (biyografinin zemini) ve bulanık yayılma için küçük kopya
+  var pigment = RGBA(0.24, 0.2, 0.16)
+  var yikama: UIImage?
+  var koleksiyonda = false
+  /// Z13: "Sanatçıyı değiştir" listesi (günün sanatçısı havuzu, sitenin `gununHavuzu()`)
+  var havuz: [String] = []
 
   func yukle(tarih: String) async {
     // Z4q: "Yeniden dene" basılınca eski hata kalkar, yükleniyor göstergesi görünür (tablo zaten açıksa dokunulmaz)
@@ -81,10 +91,16 @@ final class BugunDeposu {
       odak = CGPoint(x: merkez[0] / 100, y: merkez[1] / 100)
       yakin = ek.yakin
       kirp = s.kayit.kirp ?? ek.kirp
-      kucukler = (0..<4).map {
-        katalog.eserGorselAdresi(
-          s.tablo.sanatciId, sira: $0, kotuler: ilerleme?.kotuGorseller ?? [:])
-      }
+      kotuler = ilerleme?.kotuGorseller ?? [:]
+      let hepsi = katalog.eserler(s.tablo.sanatciId)
+      eserler = s.eser.map { e in [e] + hepsi.filter { $0.id != e.id } } ?? hepsi
+      eserNotu = GoruntuleyiciKurallari.eserNotu(
+        sanatciId: s.tablo.sanatciId, eser: s.eser, eserNotlari: b.eserNotlari)
+      havuz = veriler["yuruyus.json"].map { GununTablosuCozucu.havuz(yuruyus: $0) } ?? []
+      koleksiyonda = ilerleme.map { KoleksiyonKurallari.koleksiyondaMi($0, eser: s.eser) } ?? false
+      let ton = Self.ornekle(ilk)
+      yikama = ton.kucuk
+      pigment = ton.renk
       kunye = veriler["kunye.json"].flatMap { try? JSONDeger.coz($0) }?["kunye"]?[s.tablo.sanatciId]
       self.imza = imza
       resim = ilk
@@ -111,6 +127,59 @@ final class BugunDeposu {
 }
 
 extension BugunDeposu {
+  /// Z13: eserin görseli (seçki ve karşılaştırma), kötü işaretli görseller atlanır
+  func adres(_ e: Eser, genislik: Int = 800) -> URL? {
+    baglam?.katalog?.gorselAdresi(e, genislik: genislik, kotuler: kotuler)
+  }
+
+  /// Z13: "Eseri kaydet" (koleksiyon; Galeri'deki Koleksiyonum ile aynı kayıt)
+  func koleksiyonDegistir() async -> Bool? {
+    guard let e = sayfa?.eser else { return nil }
+    var yeni = !koleksiyonda
+    do {
+      try await IlerlemeKoprusu.shared.degistir { il in
+        yeni = KoleksiyonKurallari.degistir(&il, eser: e, tarih: GunTarihi.gun(Date()))
+      }
+    } catch { return nil }
+    koleksiyonda = yeni
+    return yeni
+  }
+
+  /// Z13: bugüne başka sanatçı (Ayarlar'daki "Başka bir sanatçı getir" ile aynı alan); nil: günün sanatçısına dön
+  func sanatciSec(_ id: String?) async -> Bool {
+    let bugun = GunTarihi.gun(Date())
+    do {
+      _ = try await IlerlemeKoprusu.shared.degistir {
+        if let id {
+          $0[alan: "gununDegisim"] = .nesne([("tarih", .metin(bugun)), ("id", .metin(id))])
+        } else {
+          $0[alan: "gununDegisim"] = .bos
+        }
+      }
+      return true
+    } catch { return false }
+  }
+
+  /// Tablonun ortalama rengi (koyulaştırılmış) ve 48 piksellik küçük kopyası
+  nonisolated static func ornekle(_ resim: UIImage) -> (renk: RGBA, kucuk: UIImage?) {
+    let boy = CGSize(width: 48, height: max(1, 48 * resim.size.height / max(1, resim.size.width)))
+    let bicim = UIGraphicsImageRendererFormat()
+    bicim.scale = 1
+    let kucuk = UIGraphicsImageRenderer(size: boy, format: bicim).image { _ in
+      resim.draw(in: CGRect(origin: .zero, size: boy))
+    }
+    var p = [UInt8](repeating: 0, count: 4)
+    guard let cg = kucuk.cgImage,
+      let baglam = CGContext(
+        data: &p, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else { return (RGBA(0.24, 0.2, 0.16), kucuk) }
+    baglam.interpolationQuality = .medium
+    baglam.draw(cg, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    let t = BugunTonu.pigment(Double(p[0]) / 255, Double(p[1]) / 255, Double(p[2]) / 255)
+    return (RGBA(t.r, t.g, t.b), kucuk)
+  }
+
   /// Z3r: yarının tablosunun büyük ve küçük kopyası bugünden, arka planda iner. Görsel önbelleğine (Caches/Gorseller,
   /// 400 MB) yazılır; ertesi gün açılışta doğrudan büyük kopya görünür.
   static func yarinkiniHazirla(degisim: JSONDeger?, veriler: [String: Data], katalog: SiteKatalogu) {
