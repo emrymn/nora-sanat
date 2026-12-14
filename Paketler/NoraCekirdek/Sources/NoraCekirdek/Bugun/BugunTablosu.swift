@@ -18,6 +18,8 @@ public struct BugunTablosu {
   public let kayit: Kayit
   public let ad: AdParcalari
   public let kunye, taninma, hayat, kaynak: String
+  /// Z13: biyografinin kaynağının adresi (yalnız https)
+  public let kaynakAdresi: URL?
   /// Yürüyüş sonundaki künye: `kunye(gs, { bag: false, konuYok: true })` → "1431–1506 · Erken Rönesans"
   public let sonKunye: String
   /// Sanatçının akımı ("Post-Empresyonizm"; Z3v paylaş kartının üst yazısı)
@@ -56,6 +58,7 @@ public struct BugunTablosu {
     let bio = json("biyografiler.json")?["sanatcilar"]?[id]
     hayat = bio?["metin"]?.metin ?? ""
     kaynak = bio?["kaynak"]?["ad"]?.metin ?? ""
+    kaynakAdresi = bio?["kaynak"]?["url"]?.metin.flatMap { $0.hasPrefix("https://") ? URL(string: $0) : nil }
     let not = json("tanima_notlari.json")?["notlar"]?[id]?.metin ?? ""
     taninma = GoruntuleyiciKurallari.taninmaMetni(s, tanimaNotlari: [id: not])
     eser = katalog.eserler(id).first { e in

@@ -269,7 +269,9 @@ bugun() {
         continue
       fi
       xcrun simctl io "$UDID" screenshot "ekranlar/bugun-$KIP.png"
-      if "$RUNNER_TEMP/ben-ekran" "ekranlar/bugun-$KIP.png" "Hayat"; then break; fi
+      # Z13: yerli kapakta "Resmin içinde gezin", sitede "Hayatı"
+      SOZ=Hayat; if [ "$KIP" = yerli ]; then SOZ=Resmin; fi
+      if "$RUNNER_TEMP/ben-ekran" "ekranlar/bugun-$KIP.png" "$SOZ"; then break; fi
       if [ "$DENEME" = 24 ]; then
         # Site (yalnız karşılaştırma için) CI'da açılmazsa iş düşmez; yerli Bugün zorunlu.
         if [ "$KIP" = site ]; then
@@ -301,37 +303,23 @@ bugun() {
     done
   done
   "$RUNNER_TEMP/ben-ekran" ekranlar/paylas-hikaye-gece.png "Sanat Atlas"
-  # Denetim: aynı sanatçı, aynı gerçek ayrıntı, iki kart konumu ve yürüyüş sonu.
-  for BOLUM in ayrinti-alt ayrinti-ust hayati eserler tur; do
-    BETIK=$(node Testler/bugun-site-cekimi.mjs "$BOLUM")
+  # Z13 (Bugün · Ton): imzalı (Van Gogh), imzasız (Giorgione) ve hikâyesiz, imzasız (Fra Angelico) sanatçıyla kapak,
+  # ikinci ayrıntı, biyografi, hikâyeler, karşılaştırma ve seçki. Tasarım siteden ayrıldı: yan yana çekim yok.
+  for IS in vincent-van-gogh:kapak:Resmin vincent-van-gogh:ayrinti: vincent-van-gogh:hayati:RESSAMIN \
+    vincent-van-gogh:hikayeler:HIKAYELERDE vincent-van-gogh:karsilastir:TANIRIM vincent-van-gogh:eserler:seckisi \
+    giorgione:kapak:Resmin giorgione:hayati:RESSAMIN fra-angelico:kapak:Resmin fra-angelico:hayati:RESSAMIN; do
+    IFS=':' read -r SANATCI BOLUM SOZ <<< "$IS"
     xcrun simctl terminate "$UDID" "$PAKET"
-    rm -f "$VERI/tmp/site-betik"
-    xcrun simctl launch "$UDID" "$PAKET" -yalnizSite -adres "#/" -siteBetik "$BETIK"
-    for _ in {1..90}; do
-      test -s "$VERI/tmp/site-betik" && break
-      sleep 1
-    done
-    SONUC=$(cat "$VERI/tmp/site-betik")
-    echo "$SONUC"
-    IFS='|' read -r HEDEF SANATCI ADIM SOZ KONUM OLCU <<< "$SONUC"
-    test "$HEDEF" = "$BOLUM" && test -n "$SOZ" || exit 1
-    xcrun simctl io "$UDID" screenshot "ekranlar/bugun-site-$BOLUM.png"
-    xcrun simctl terminate "$UDID" "$PAKET"
-    rm -f "$VERI/tmp/bugun-hazir"
-    KONUM_ARG=()
-    if [ -n "$KONUM" ]; then KONUM_ARG=(-bugunKonum "$KONUM"); fi
-    rm -f "$VERI/tmp/bugun-durum"
-    xcrun simctl launch "$UDID" "$PAKET" -yerliSekme bugun -adres "#/" -bugunKaydir "$BOLUM" -bugunSanatci "$SANATCI" -bugunAdim "$ADIM" "${KONUM_ARG[@]}"
+    rm -f "$VERI/tmp/bugun-hazir" "$VERI/tmp/bugun-durum"
+    xcrun simctl launch "$UDID" "$PAKET" -yerliSekme bugun -adres "#/" -bugunKaydir "$BOLUM" -bugunSanatci "$SANATCI" -bugunAdim 2
     for _ in {1..60}; do
       test -s "$VERI/tmp/bugun-hazir" && break
       sleep 1
     done
     test "$(cat "$VERI/tmp/bugun-hazir")" = "$BOLUM"
-    echo "yerli $BOLUM: $(cat "$VERI/tmp/bugun-durum" 2>/dev/null)"
-    xcrun simctl io "$UDID" screenshot "ekranlar/bugun-yerli-$BOLUM.png"
-    # OCR bazı Türkçe harfleri düz Latin harflerine çevirir.
-    "$RUNNER_TEMP/ben-ekran" "ekranlar/bugun-yerli-$BOLUM.png" "${SOZ%% *}"
-    "$RUNNER_TEMP/yan-yana" "ekranlar/bugun-site-$BOLUM.png" "ekranlar/bugun-yerli-$BOLUM.png" "ekranlar/yan-yana-bugun-$BOLUM.png"
+    echo "yerli $SANATCI $BOLUM: $(cat "$VERI/tmp/bugun-durum" 2>/dev/null)"
+    xcrun simctl io "$UDID" screenshot "ekranlar/bugun-$SANATCI-$BOLUM.png"
+    if [ -n "$SOZ" ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/bugun-$SANATCI-$BOLUM.png" "$SOZ"; fi
   done
 }
 
