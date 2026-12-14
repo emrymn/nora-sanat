@@ -218,6 +218,40 @@ public enum AkimKitabi {
         "\(tarih)    ·    \(i + 1) / \(adet)"
     }
 
+    // MARK: Ölçüler (Z7f)
+
+    /// Sayfanın ölçüleri sayfa alanının gerçek yüksekliğinden (pt). Prototipte sayfa alanı görünür yüksekliğin %80'i
+    /// (başlık ve alt çubuk 168 px / 844); `vh` bu yüzden sayfa yüksekliğinin 1/80'i. Kısa sayfada (`sikis` < 1)
+    /// bütün `vh`'lik ölçüler birlikte küçülür; dip satırı ve içeriğin dibe bıraktığı pay da yükseklikten.
+    public struct Olcu: Equatable, Sendable {
+        /// Prototipin `vh` birimi (küçültme uygulanmış)
+        public let vh: Double
+        /// Küçültme: 676 pt'lik sayfada (prototip, 844 pt ekran) ve üstünde 1; kısaldıkça en çok 0,8'e iner
+        public let sikis: Double
+        /// "01 / 28 — Sonraki akım" satırının yüksekliği (34…42)
+        public let dip: Double
+        /// İçeriğin altta dip satırına bıraktığı yer
+        public let altPay: Double
+    }
+
+    /// Prototipin sayfa yüksekliği (844 − 168)
+    public static let referansSayfa: Double = 676
+
+    public static func olcu(sayfaYuksekligi h: Double) -> Olcu {
+        let h = max(h, 1)
+        let sikis = min(1, max(0.8, 0.35 + 0.65 * h / referansSayfa))
+        let dip = min(42, max(34, h * 0.062))
+        let altPay = dip + min(10, max(4, h * 0.015))
+        return Olcu(vh: h / 80 * sikis, sikis: sikis, dip: dip, altPay: altPay)
+    }
+
+    /// Sayfa alanının altı sekme çubuğunun üstüne (6 pt boşlukla) taşıyorsa kısaltılacak pay. `sayfaAlti` ekranın
+    /// tepesinden; çubuğun yeri `SekmeCubugu.Yerlesim` ile aynı kural (`max(12, alt güvenli alan)` + 62).
+    public static func cubukTasmasi(sayfaAlti: Double, ekranYuksekligi: Double, altGuvenli: Double) -> Double {
+        let cubukUstu = ekranYuksekligi - max(SekmeCubugu.Olcu.enAzAlt, altGuvenli) - SekmeCubugu.Olcu.yukseklik - 6
+        return max(0, sayfaAlti - cubukUstu)
+    }
+
     /// Sayfanın dibi: "01 / 28", "Sonraki akım" (sonda "Başa dön")
     public static func dip(_ i: Int, adet: Int) -> (sayi: String, eylem: String) {
         let n = i + 1

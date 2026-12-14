@@ -97,6 +97,36 @@ final class AkimKitabiTests: XCTestCase {
         XCTAssertEqual(AkimKitabi.dip(27, adet: 28).eylem, "Başa dön")
     }
 
+    func testOlculerSayfaYuksekligindenGelir() {
+        // Prototip: 676 pt sayfa → vh 8,45, küçültme yok
+        let p = AkimKitabi.olcu(sayfaYuksekligi: 676)
+        XCTAssertEqual(p.sikis, 1, accuracy: 1e-9)
+        XCTAssertEqual(p.vh, 8.45, accuracy: 1e-9)
+        XCTAssertEqual(p.dip, 41.912, accuracy: 1e-9)
+        // iPhone 13 (390 × 844): ~600 pt sayfa → küçülür, dip satırı ve payı da kısalır
+        let k = AkimKitabi.olcu(sayfaYuksekligi: 600)
+        XCTAssertLessThan(k.sikis, 1)
+        XCTAssertLessThan(k.vh, 600.0 / 80)
+        XCTAssertLessThan(k.dip, p.dip)
+        XCTAssertLessThan(k.altPay, p.altPay)
+        XCTAssertGreaterThan(k.altPay, k.dip)
+        // Çok kısa ekran: küçültme 0,8'de, dip 34'te durur
+        let c = AkimKitabi.olcu(sayfaYuksekligi: 380)
+        XCTAssertEqual(c.sikis, 0.8, accuracy: 1e-9)
+        XCTAssertEqual(c.dip, 34, accuracy: 1e-9)
+        // Büyük ekran: büyümez
+        XCTAssertEqual(AkimKitabi.olcu(sayfaYuksekligi: 760).sikis, 1, accuracy: 1e-9)
+        XCTAssertEqual(AkimKitabi.olcu(sayfaYuksekligi: 900).dip, 42, accuracy: 1e-9)
+    }
+
+    func testSekmeCubuguTasmasi() {
+        // 844 pt ekran, 34 alt güvenli alan: çubuğun üstü 844 − 34 − 62 − 6 = 742
+        XCTAssertEqual(AkimKitabi.cubukTasmasi(sayfaAlti: 736, ekranYuksekligi: 844, altGuvenli: 34), 0)
+        XCTAssertEqual(AkimKitabi.cubukTasmasi(sayfaAlti: 810, ekranYuksekligi: 844, altGuvenli: 34), 68, accuracy: 1e-9)
+        // Ana tuşlu iPhone (alt güvenli alan 0): en az 12
+        XCTAssertEqual(AkimKitabi.cubukTasmasi(sayfaAlti: 667, ekranYuksekligi: 667, altGuvenli: 0), 80, accuracy: 1e-9)
+    }
+
     func testDizinAramasi() {
         let adlar = ["Gotik", "Erken Rönesans", "Ukiyo-e (Japon baskısı)", "Sürrealizm"]
         let tarihler = ["1210–1427", "1395–1523", "1760–1858", "1891–1989"]

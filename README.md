@@ -130,6 +130,8 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z7e-3) Ortadaki kapağa, başlığa ya da alttaki oka dokununca, ya da sola sürükleyince başlığın albümü açılır: hale yayılır, başlık belirir, ayraç çizilir, ilk kart ortadan iki yana açılır, ötekiler sırayla gelir. Yavaş sürüklerken açılış parmağı izler; %24'ten az sürüklenirse kapağa döner.
 - [ ] (Z7e-4) Albümde ilk kart örnek konu (tam genişlikte), sonrakiler iki sütunda, son satırda tek kalan genişler; alternatif ad italik alt satırda. Karta dokununca konu sayfası açılır. "‹ Tüm başlıklar" ya da sağa sürükleme kapağa döndürür.
 - [ ] (Z7e-5) Büyüteç Konular'da "Konu ara" alanını açar; yazınca bütün konular (371) başlık başlık süzülür. Hareketi Azalt açıkken hareketsiz, doğrudan son görünüm.
+- [ ] (Z7f-1) Galeri › Konular: kemerli kapakların üstünde parmağı sola kaydır: sonraki başlık ortaya gelir, sağa kaydırınca önceki (Diğer'den sonra Eski Ahit). Kapakların altında sola sürükleme albümü yine açar; sayfa yukarı-aşağı kayar, kapağa ve yazılara dokunmak eskisi gibi.
+- [ ] (Z7f-2) Galeri › Akımlar (iPhone 13 ve küçük ekran): sayfa ekrana sığar; "01 / 28 — Sonraki akım ↓" sekme çubuğunun üstünde okunur. Büyük iPhone'da sayfa eskisi gibi; yazı boyu büyükken de alt yazılar taşmaz.
 - [ ] (Z6a-1) Çalış kapağında (ör. Yüksek Rönesans, Raphael) yüzler görünür; yakınlaşma yüzün çevresinde olur.
 - [ ] (Z6b-1) Çalış kapağı daha uzun; resim saatin/kamera adasının altından başlar, yüz kesilmez. Yakınlaşma sürerken de üst şerit koyu kalır.
 - [ ] (Animasyon hepsi) Ayarlar › Hareket "Kapalı" ya da iPhone'da Hareketi Azalt açıkken hiçbiri oynamaz, her şey hemen görünür.

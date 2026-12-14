@@ -229,19 +229,25 @@ private struct KitapSahnesi: View, Animatable {
         VStack(spacing: 0) {
             ust.padding(.horizontal, BenOlcu.yan).padding(.top, 12)
             GeometryReader { g in
+                // Z7f: sayfa alanı sekme çubuğunun üstünde biter (alt yazılar çubuğun altında kalmasın)
+                let tasma = CGFloat(AkimKitabi.cubukTasmasi(sayfaAlti: Double(g.frame(in: .global).maxY),
+                                                            ekranYuksekligi: Double(UIScreen.main.bounds.height),
+                                                            altGuvenli: Double(Self.altGuvenli)))
+                let boy = CGSize(width: g.size.width, height: max(1, g.size.height - tasma))
                 ZStack(alignment: .top) {
                     ForEach(gorunenler, id: \.self) { i in
-                        sayfa(i, g.size)
+                        sayfa(i, boy)
                     }
                 }
-                .frame(width: g.size.width, height: g.size.height, alignment: .top)
+                .frame(width: boy.width, height: boy.height, alignment: .top)
                 .clipped()
+                .frame(width: g.size.width, height: g.size.height, alignment: .top)
                 .opacity(soluk ? 0.3 : 1)
                 .overlay(alignment: .topTrailing) {
                     if adet > 1 {
                         KitapKaydiricisi(adlar: salonlar.map(\.ad), tarihler: salonlar.map { yillar[$0.ad] ?? "" },
                                          gecerli: min(max(Int(konum.rounded()), 0), adet - 1), secim: secim,
-                                         ekranH: g.size.height + 168, kaydir: kaydir, bitti: kaydirBitti)
+                                         ekranH: boy.height / 0.8, kaydir: kaydir, bitti: kaydirBitti)
                             .opacity(acilis == .bekliyor ? 0 : 1)
                             .animation(acilis == .oynuyor ? .timingCurve(0.25, 0.68, 0.22, 1, duration: 0.55).delay(0.82) : nil,
                                        value: acilis)
@@ -250,6 +256,11 @@ private struct KitapSahnesi: View, Animatable {
             }
         }
         .background(zemin.ignoresSafeArea())
+    }
+
+    /// Pencerenin alt güvenli alanı (ana tuşlu iPhone'da 0)
+    private static var altGuvenli: CGFloat {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.safeAreaInsets.bottom ?? 0
     }
 
     /// Başlığın ve sayfa dışının zemini: iki sayfanın kâğıdının karışımı (`--paper`); koyu temada temanın zemini
@@ -320,9 +331,12 @@ private struct AkimSayfasi: View {
 
     private var w: CGFloat { boyut.width }
     private var h: CGFloat { boyut.height }
-    /// Prototipin birimleri: sayfa genişliğinin ve ekran yüksekliğinin (başlık + sayfa + alt çubuk) yüzdesi
-    private var vw: CGFloat { w / 100 }
-    private var vh: CGFloat { (h + 168) / 100 }
+    /// Z7f: ölçüler sabit sayılar yerine sayfanın gerçek yüksekliğinden (`AkimKitabi.olcu`); kısa ekranda küçülür
+    private var olcu: AkimKitabi.Olcu { AkimKitabi.olcu(sayfaYuksekligi: Double(h)) }
+    /// Prototipin birimleri: sayfa genişliğinin yüzdesi (kısa ekranda aynı oranda küçülür) ve `olcu.vh`
+    private var vw: CGFloat { w / 100 * CGFloat(olcu.sikis) }
+    private var vh: CGFloat { CGFloat(olcu.vh) }
+    private var altPay: CGFloat { CGFloat(olcu.altPay) }
     private var sayfa: AkimKitabi.Sayfa { AkimKitabi.sayfa(salon.ad, sira: sira) }
     private var st: KitapStili { KitapStili.kur(sayfa, sira: sira, ad: salon.ad, vw: vw, vh: vh) }
     /// Açılış: yalnız ilk sayfada, ilk girişte
@@ -358,6 +372,8 @@ private struct AkimSayfasi: View {
         }
         .frame(width: w, height: h)
         .clipped()
+        // Z7f: sayfa basılı bir düzen; büyük yazı ayarında yazılar sayfadan taşmasın (dizin ve VoiceOver etkilenmez)
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
     private var erisimEtiketi: String {
@@ -385,7 +401,7 @@ private struct AkimSayfasi: View {
             }
         }
         .padding(.top, 2.5 * vh)
-        .padding(.bottom, 52)
+        .padding(.bottom, altPay)
     }
 
     /// `cover`: görsel sayfayı kaplar; tarih, başlık ve açıklama altta koyu geçişin üstünde
@@ -393,7 +409,7 @@ private struct AkimSayfasi: View {
         let s = sayfa
         return ZStack(alignment: .bottom) {
             levha(st, s)
-                .padding(.bottom, 52 + 1 * vh)
+                .padding(.bottom, altPay + 1 * vh)
                 .frame(width: w, height: h)
             VStack(alignment: s.yon == .surreal ? .center : .leading, spacing: 0) {
                 yatayTarih(st).padding(.bottom, 1.5 * vh)
@@ -406,7 +422,7 @@ private struct AkimSayfasi: View {
             .frame(width: s.yon == .canvas ? w * 0.92 : w, alignment: s.yon == .surreal ? .center : .leading)
             .background(kapakYaziZemini(s.yon))
             .frame(width: w, alignment: .trailing)
-            .padding(.bottom, 52)
+            .padding(.bottom, altPay)
         }
     }
 
@@ -440,7 +456,7 @@ private struct AkimSayfasi: View {
             notMetni(st)
                 .frame(maxHeight: .infinity)
         }
-        .padding(.bottom, 48)
+        .padding(.bottom, altPay - 4)
     }
 
     // MARK: Öğeler
@@ -642,7 +658,7 @@ private struct AkimSayfasi: View {
 
     /// `.note`: Newsreader, en çok ~31 harf genişliğinde
     private func notMetni(_ st: KitapStili) -> some View {
-        let boy = min(max(15, 2.12 * vh), 19)
+        let boy = min(max(14, 2.12 * vh), 19)
         return Text(sayfa.not ?? KemerYayi.durum(salon))
             .font(Yazi.okuma(boy, stil: .body))
             .lineSpacing(boy * 0.35)
@@ -673,7 +689,7 @@ private struct AkimSayfasi: View {
                     .rotationEffect(.degrees(sira == adet - 1 ? 180 : 0))
             }
             .foregroundStyle(renk)
-            .frame(height: 42)
+            .frame(height: CGFloat(olcu.dip))
             .padding(.horizontal, 0.08 * w)
             .contentShape(Rectangle())
         }

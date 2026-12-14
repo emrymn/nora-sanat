@@ -141,6 +141,30 @@ public enum KonuAlbumu {
         return true
     }
 
+    // MARK: Kapak şeridinde yana kaydırma (Z7f)
+
+    /// Kapakların üstünde yana kaydırma bırakılınca: sola (fark < 0) sonraki başlık, sağa önceki, yetmezse 0.
+    /// Eşik genişliğin %18'i; kısa ama hızlı itişte parmağın tahmini bitiş yeri sayılır.
+    public static func kapakAdimi(fark: Double, tahmini: Double, genislik: Double) -> Int {
+        guard genislik > 0 else { return 0 }
+        let esik = genislik * 0.18
+        let v = abs(fark) >= esik ? fark : tahmini
+        guard abs(v) >= esik else { return 0 }
+        return v < 0 ? 1 : -1
+    }
+
+    /// Adım atılınca yeni başlık (uçlarda sarar: Diğer'den sonra Eski Ahit)
+    public static func sonraki(_ k: Int, adim: Int, adet: Int = 6) -> Int {
+        guard adet > 0 else { return 0 }
+        return ((k + adim) % adet + adet) % adet
+    }
+
+    /// Sürüklerken kapakların parmağı izleyen kayması: yarı hızla, genişliğin yarısında durur
+    public static func kapakKaymasi(fark: Double, genislik: Double) -> Double {
+        let s = max(0, genislik) * 0.5
+        return min(s, max(-s, fark * 0.6))
+    }
+
     // MARK: Zamanlama
 
     /// CSS `cubic-bezier(x1, y1, x2, y2)`: t (zaman oranı) için ilerleme
