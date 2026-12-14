@@ -563,18 +563,14 @@ private struct YolculukHaritaEkrani: View {
         if let p = m["kutu"]?.dizi?.compactMap(\.sayi), p.count == 4, let id = m["eser"]?.metin {
             let w = CGFloat(p[2] - p[0]) * en
             let h = CGFloat(p[3] - p[1]) * en * 3
-            // Atlas-Motif-Kart: motifin ekrandaki yeri kartın ön yüzü olur
-            Color.clear.contentShape(Rectangle())
+            // Atlas-Motif-Kart: motifin ekrandaki yeri kartın ön yüzü olur.
+            // Z11a: dokunma alanı motifin kendisi. Önceden dokunma arkadaki ölçü katmanındaydı; öndeki saydam alan
+            // dokunuşu alıp hiçbir şey yapmıyordu (gizli resimler açılmıyordu).
+            MotifDugmesi(no: no) { kutu in motifAc(id, kutu: kutu, p: p, en: en, bolge: bolge) }
                 .frame(width: w, height: h)
-                .background(GeometryReader { g in
-                    Color.clear.contentShape(Rectangle())
-                        .onTapGesture { motifAc(id, kutu: g.frame(in: .global), p: p, en: en, bolge: bolge) }
-                        .accessibilityElement()
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityLabel("Saklı motif \(no + 1)")
-                        .accessibilityAction { motifAc(id, kutu: g.frame(in: .global), p: p, en: en, bolge: bolge) }
-                })
-                .offset(x: CGFloat(p[0]) * en, y: CGFloat(p[1]) * en * 3)
+                // Yer düzenle (kaydırmayla değil): ölçülen kutu motifin ekrandaki yeri olsun
+                .padding(.leading, CGFloat(p[0]) * en)
+                .padding(.top, CGFloat(p[1]) * en * 3)
         }
     }
 
@@ -852,5 +848,23 @@ private struct YolculukHaritaEkrani: View {
     /// `sepyaSiniri(harita)`: son açık durağın biraz üstü (resim boyu cinsinden, haritanın üstünden); bkz. `donemResmi`
     private var sepyaSiniri: Double {
         depo.duraklar.filter(\.acik).map { d in Double(8 - (bolgeler.firstIndex(of: d.bolge) ?? 0)) * 1.34 + d.y - 0.07 }.min() ?? 11.72
+    }
+}
+
+/// Saklı motifin dokunma alanı (Z11a): dokununca ekrandaki yeriyle açılır (kartın ön yüzü buradan kalkar)
+private struct MotifDugmesi: View {
+    let no: Int
+    let ac: (CGRect) -> Void
+    @State private var kutu: CGRect = .zero
+
+    var body: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { kutu = $0 }
+            .onTapGesture { ac(kutu) }
+            .accessibilityElement()
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("Saklı motif \(no + 1)")
+            .accessibilityAction { ac(kutu) }
     }
 }
