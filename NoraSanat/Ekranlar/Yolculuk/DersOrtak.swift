@@ -248,3 +248,43 @@ extension View {
         }
     }
 }
+
+/// `.art img`: kutuya kırpılmadan sığan tablo, yalnız tablonun kendisi gölgeli (`box-shadow: 0 11px 22px -7px`,
+/// `0 1px 4px`); yüklenemezse `hata` (soruda başka eser istenir)
+struct DersTablosu: View {
+    let url: URL?
+    var yedek: URL?
+    let kutu: CGSize
+    var hata: () -> Void = {}
+    @Environment(\.displayScale) private var olcek
+    @State private var resim: UIImage?
+    @State private var olmadi = false
+
+    var body: some View {
+        ZStack {
+            if let resim {
+                let oran = resim.size.width / max(1, resim.size.height)
+                let h = min(kutu.height, kutu.width / max(oran, 0.01))
+                Image(uiImage: resim).resizable().aspectRatio(contentMode: .fit)
+                    .frame(width: h * oran, height: h)
+                    .clipShape(RoundedRectangle(cornerRadius: 2))
+                    .shadow(color: DersRenk.c("#311c1973"), radius: 2, y: 1)
+                    .shadow(color: DersRenk.c("#271b1291"), radius: 9, y: 9)
+                    .transition(.opacity)
+            } else {
+                Text(olmadi ? "Görsel yüklenemedi." : "")
+                    .font(DersYazi.news(15, italik: true)).foregroundStyle(DersRenk.alt)
+            }
+        }
+        .frame(width: kutu.width, height: kutu.height)
+        .task(id: url) {
+            resim = nil
+            olmadi = false
+            let piksel = Int((max(kutu.height, kutu.width) * olcek).rounded(.up))
+            var r = await GorselCozucu.shared.resim(url, piksel: piksel)
+            if r == nil, let yedek { r = await GorselCozucu.shared.resim(yedek, piksel: piksel) }
+            guard !Task.isCancelled else { return }
+            if let r { resim = r } else { olmadi = true; hata() }
+        }
+    }
+}

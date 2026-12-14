@@ -136,10 +136,7 @@ struct DersTanitimi: View {
                 .frame(width: w, height: h)
             if let e = eser {
                 Button { ac(e) } label: {
-                    UzakGorsel(url: model.gorsel(e, 900), icerik: .fit, yedek: yedek(e))
-                        .shadow(color: DersRenk.c("#271b1291"), radius: 11, y: 11)
-                        .shadow(color: DersRenk.c("#311c1973"), radius: 2, y: 1)
-                        .frame(width: w, height: h)
+                    DersTablosu(url: model.gorsel(e, 900), yedek: yedek(e), kutu: CGSize(width: w, height: h))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(DersBasma())
