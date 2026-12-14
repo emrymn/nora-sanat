@@ -116,12 +116,12 @@ public struct GorselAdresleri: Sendable {
     }
 
     /// `commonsKucuk(dosya, genislik)`: upload.wikimedia.org küçük resmi
-    public static func commonsKucuk(_ dosya: String?, genislik: Int) -> String {
+    public static func commonsKucuk(_ dosya: String?, genislik: Int, basamaklar: [Int] = adimlar) -> String {
         let ad = SiteYazisi.dosyaNormal(dosya)
         let h = SiteYazisi.md5(ad)
         var uz = ""
         if let r = ad.range(of: "\\.([a-zA-Z0-9]+)$", options: .regularExpression) { uz = String(ad[r].dropFirst()).lowercased() }
-        let w = adimlar.first { $0 >= genislik } ?? adimlar[adimlar.count - 1]
+        let w = basamaklar.first { $0 >= genislik } ?? basamaklar[basamaklar.count - 1]
         let on = ["tif", "tiff"].contains(uz) ? "lossy-page1-" : ["pdf", "djvu"].contains(uz) ? "page1-" : ""
         let ek = ["jpg", "jpeg", "png", "gif", "webp"].contains(uz) ? "" : uz == "svg" ? ".png" : ".jpg"
         let kod = SiteYazisi.uriBileseni(ad)
@@ -132,6 +132,24 @@ public struct GorselAdresleri: Sendable {
     public func devasaUrl(_ g: Gorsel) -> String {
         guard let ad = yerelAd(g), devasa.contains(ad) else { return "" }
         return devasaYolu(ad)
+    }
+
+    /// Z11c (uygulamaya özgü, sitede yok): yakınlaşınca istenen büyük kopyalar, sırayla denenir. En büyük kopya (d/)
+    /// varsa o; yoksa Commons'un 3840 ve 1920 px küçük resmi (Wikimedia'nın hazır basamakları; görsel daha küçükse
+    /// büyüğü yoktur, sonraki denenir), NGA'da IIIF 3000 px. Başka kaynakta boş: 1280 px kopya kalır.
+    public func yakinKopyalar(_ g: Gorsel) -> [String] {
+        let d = devasaUrl(g)
+        if !d.isEmpty { return [d] }
+        switch g.k {
+        case "commons":
+            guard let dosya = g.d, !dosya.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
+            return [Self.commonsKucuk(dosya, genislik: 3840, basamaklar: [3840]), Self.commonsKucuk(dosya, genislik: 1920)]
+        case "nga":
+            guard let i = g.i, !i.isEmpty else { return [] }
+            return [url(g, genislik: 3000)]
+        default:
+            return []
+        }
     }
 
     /// `devasaKaynagi(g)`: en büyük kopya başka kaynaktan (müzeden) geldiyse o kaynağın adı

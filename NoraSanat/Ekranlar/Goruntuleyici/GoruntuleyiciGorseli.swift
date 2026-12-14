@@ -7,10 +7,14 @@ struct GoruntuleyiciGorseli: View {
     let birincil: URL?
     let yedek: URL?
     let devasa: URL?
+    /// Z11c: en büyük kopya yoksa yakınlaşınca sırayla denenen büyük kopyalar (Commons 3840/1920 px)
+    var yakin: [URL] = []
+    var yakinlasti = false
     var yuklendiMi: ((CGSize) -> Void)? = nil
 
     @State private var resim: UIImage?
     @State private var hata = false
+    @State private var keskin = false
 
     var body: some View {
         Group {
@@ -24,6 +28,7 @@ struct GoruntuleyiciGorseli: View {
         .task(id: [birincil, yedek, devasa]) {
             resim = nil
             hata = false
+            keskin = false
             var kullanilan: URL?
             for case let url? in [birincil, yedek] {
                 guard !Task.isCancelled else { return }
@@ -40,11 +45,32 @@ struct GoruntuleyiciGorseli: View {
                let keskin = await GorselCozucu.shared.resim(devasa, piksel: 4096) {
                 guard !Task.isCancelled else { return }
                 resim = keskin
+                self.keskin = true
                 yuklendiMi?(keskin.size)
             }
             if !Task.isCancelled { hata = resim == nil }
         }
+        // Yakınlaşınca, en büyük kopya yoksa daha büyük bir kopya (1280 px'lik kopya büyütünce bulanıklaşıyordu)
+        .task(id: YakinIstegi(adresler: yakin, acik: yakinlasti && devasa == nil)) {
+            guard yakinlasti, devasa == nil, !keskin, resim != nil else { return }
+            for url in yakin {
+                guard !Task.isCancelled else { return }
+                if let r = await GorselCozucu.shared.resim(url, piksel: 4096) {
+                    guard !Task.isCancelled else { return }
+                    resim = r
+                    keskin = true
+                    yuklendiMi?(r.size)
+                    return
+                }
+            }
+        }
     }
+}
+
+/// Yakın kopya isteğinin kimliği (adresler değişince ya da yakınlaşınca yeniden)
+struct YakinIstegi: Equatable {
+    let adresler: [URL]
+    let acik: Bool
 }
 
 struct TabloIsigiGorunumu: View {

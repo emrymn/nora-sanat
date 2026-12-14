@@ -325,7 +325,8 @@ struct EserDetayi: View {
     private func tablo(_ e: Eser, w: CGFloat, h: CGFloat, donusum t: GorselDonusumu) -> some View {
         let a = gorsel.flatMap { g in baglam?.adresler(g) }
         return KeskinGorsel(birincil: (zorlanan == nil ? nil : a?.birincil) ?? resim.url(e, 1280) ?? a?.birincil,
-                            yedek: a?.yedek ?? resim.yedek(e), devasa: a?.devasa)
+                            yedek: a?.yedek ?? resim.yedek(e), devasa: a?.devasa,
+                            yakin: a?.yakin ?? [], yakinlasti: t.yakin)
             .frame(width: w, height: h)
             .scaleEffect(t.olcek, anchor: .topLeading)
             .offset(x: t.x, y: t.y)
@@ -782,6 +783,9 @@ private struct KeskinGorsel: View {
     let birincil: URL?
     let yedek: URL?
     let devasa: URL?
+    /// Z11c: en büyük kopya yoksa yakınlaşınca sırayla denenen büyük kopyalar (1280 px büyütünce bulanıktı)
+    var yakin: [URL] = []
+    var yakinlasti = false
     @Environment(TemaDeposu.self) private var tema
     @State private var resim: UIImage?
     @State private var keskin = false
@@ -807,6 +811,18 @@ private struct KeskinGorsel: View {
             guard let devasa, let r = await GorselCozucu.shared.resim(devasa, piksel: 4096), !Task.isCancelled else { return }
             keskin = true
             resim = r
+        }
+        .task(id: YakinIstegi(adresler: yakin, acik: yakinlasti && devasa == nil)) {
+            guard yakinlasti, devasa == nil, !keskin else { return }
+            for url in yakin {
+                guard !Task.isCancelled else { return }
+                if let r = await GorselCozucu.shared.resim(url, piksel: 4096) {
+                    guard !Task.isCancelled, !keskin else { return }
+                    keskin = true
+                    resim = r
+                    return
+                }
+            }
         }
     }
 }
