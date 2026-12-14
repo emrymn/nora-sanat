@@ -40,6 +40,9 @@ struct CalisAnaGorunumu: View {
     @State private var resimKay: CGFloat = 0
     @State private var yaziSaydam = 1.0
     @State private var yaziKay: CGFloat = 0
+    /// Z11b: yana kaydırmanın yönü (nil: belli değil) ve kaydırınca gelen dokunmanın süzgeci
+    @State private var donemYatay: Bool?
+    @State private var dokunma = DokunmaSuzgeci()
 
     private var hareketAz: Bool { HareketAzaltildi.mi(sistemHareketAz, tema) }
 
@@ -217,7 +220,7 @@ struct CalisAnaGorunumu: View {
         let imza = ozel != nil ? d.tasarim.sanatci : (d.kapak.flatMap { katalog.bilinenAd($0.sid) } ?? "")
         return ZStack(alignment: .topLeading) {
             Button {
-                if d.acik { derseGit(d.akim) }
+                if d.acik && dokunma.gecerli() { derseGit(d.akim) }
             } label: {
                 ZStack {
                     KapakUstu.zemin
@@ -416,7 +419,7 @@ struct CalisAnaGorunumu: View {
             HStack(spacing: 0) {
                 donemOku(geri: true, i: i, liste: liste, renk: renk)
                 Button {
-                    if d.acik { derseGit(d.akim) }
+                    if d.acik && dokunma.gecerli() { derseGit(d.akim) }
                 } label: {
                     Text(d.akim)
                         .font(Yazi.serif(boyut, italik: true, stil: .largeTitle))
@@ -477,6 +480,7 @@ struct CalisAnaGorunumu: View {
 
     private func donemOku(geri: Bool, i: Int, liste: [DonemDersi], renk: DonemRengi) -> some View {
         Button {
+            guard dokunma.gecerli() else { return }
             donemGoster(i + (geri ? -1 : 1), yon: geri ? -1 : 1, liste: liste)
         } label: {
             SimgeSekli(komutlar: SVGYolu.komutlar(d: geri ? "M15 4L7 12L15 20" : "M9 4L17 12L9 20"))
@@ -828,14 +832,44 @@ struct CalisAnaGorunumu: View {
         }
     }
 
-    /// Kapakta ve başlıkta yatay kaydırma: |dx| > 48 ve |dx| > 1,4 |dy|
+    /// Kapakta ve başlıkta yatay kaydırma (Z11b): yön ilk 8 pt'de belli olur, yatayda resim ve yazı parmağı yarı hızla izler;
+    /// bırakınca 44 pt (ya da genişliğin %12'si) ya da hızlı itiş bir dönem geçer, yoksa yerine döner. Kaydırırken ve
+    /// bırakınca kapak, başlık ve oklar dokunma saymaz (önceden kaydırınca yeni dönemin dersi açılıyordu ya da ok bir dönem
+    /// daha atlıyordu). Dikey hareket sayfaya kalır.
     private func donemKaydirma(_ i: Int, _ liste: [DonemDersi]) -> some Gesture {
-        DragGesture(minimumDistance: 24)
+        DragGesture(minimumDistance: 8)
+            .onChanged { v in
+                let dx = Double(v.translation.width), dy = Double(v.translation.height)
+                if donemYatay == nil {
+                    guard let y = YatayKaydirma.yonu(dx: dx, dy: dy) else { return }
+                    donemYatay = y
+                }
+                guard donemYatay == true, liste.count > 1 else { return }
+                dokunma.kaydiriyor()
+                guard !hareketAz else { return }
+                let en = Double(UIScreen.main.bounds.width)
+                let k = CGFloat(YatayKaydirma.kayma(fark: dx, genislik: en))
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) {
+                    resimKay = k
+                    yaziKay = k * 0.6
+                }
+            }
             .onEnded { v in
-                let dx = -v.translation.width, dy = -v.translation.height
-                guard liste.count > 1, abs(dx) > 48, abs(dx) > abs(dy) * 1.4 else { return }
-                let yon: CGFloat = dx > 0 ? 1 : -1
-                donemGoster(i + Int(yon), yon: yon, liste: liste)
+                defer { donemYatay = nil }
+                guard donemYatay == true, liste.count > 1 else { return }
+                dokunma.bitti()
+                let adim = YatayKaydirma.adim(fark: Double(v.translation.width), tahmini: Double(v.predictedEndTranslation.width),
+                                              genislik: Double(UIScreen.main.bounds.width))
+                if adim == 0 {
+                    withAnimation(hareketAz ? nil : .easeOut(duration: 0.3)) {
+                        resimKay = 0
+                        yaziKay = 0
+                    }
+                } else {
+                    donemGoster(i + adim, yon: CGFloat(adim), liste: liste)
+                }
             }
     }
 

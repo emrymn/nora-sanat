@@ -159,6 +159,9 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z11c-2) Yolculuk'ta soruda tabloya dokun, "Yakınlaştır": bir an sonra görüntü netleşir (bulanık kalmaz). Galeri'de eser detayında da aynı.
 - [ ] (Z11c-3) Galeri › Başyapıtlar'da bir esere dokun (ör. Medusa'nın Salı): "Yakından incele" kaydırmadan görünür, dişlinin altında kalmaz. Uzun notlu eserde sayfa kayar.
 - [ ] (Z11c-4) Galeri'nin bütün bölümlerinde (Konular kapağı, Akımlar, Zaman, Başyapıtlar listesi, sanatçı sayfası) en alta kaydır: son öğe dişlinin ve sekme çubuğunun üstünde biter. Konular kapağında "sola kaydır" ipucu kaydırmadan görünür.
+- [ ] (Z11b-1) Çalış: kapağı ya da dönemin adını sağa sola kaydır: resim ve ad parmağı izler, bırakınca bir dönem geçer; kaydırınca ders açılmaz. ‹ › oklarının üstünden kaydırmak tek dönem geçer. Kapağa dokununca ders eskisi gibi açılır.
+- [ ] (Z11b-2) Galeri › Konular: ortadaki kapağı ve albümde bir konuyu sağa sola kaydır: içine girmez. Dokununca eskisi gibi açılır.
+- [ ] (Z11b-3) Galeri › Başyapıtlar: "Öne çıkanlar"ı sağa sola kaydır: resim ve ad parmağı izler, bırakınca sonraki/önceki esere geçer; ayrıntı açılmaz. Oklar ve dokunup açma eskisi gibi.
 - [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
 - [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.
 - [ ] (A1) Çalış'ta yarım kalan turun ×'i "Turu sil?" sorar; Vazgeç turu korur. Ben › Kurs konuları › "1–N arası hepsi işlendi" önce yalnız işlenmemiş konuları sayar. Ayarlar › Yedek › "Dosyalar'a kaydet": kaydedince "Son yedek: bugün"; vazgeçince ya da panoya kopyalayınca tarih değişmez.
