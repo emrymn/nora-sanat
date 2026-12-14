@@ -91,11 +91,12 @@ struct KokGorunum: View {
                 TemaHesabi.yenile()
                 Task { await SayacDeposu.hatirlatmalariYenile() }
             case .background:
-                // Uygulama askıya alınmadan bitsin
-                let gorev = UIApplication.shared.beginBackgroundTask()
+                // Uygulama askıya alınmadan bitsin (Z10a: süre dolarsa da istek kapanır; hatırlatmalar ve rozet
+                // kurulana kadar beklenir)
+                let sure = ArkaPlanSuresi("kapanis-hatirlatmalari")
                 Task {
                     await SayacDeposu.hatirlatmalariYenile(kapaniyor: true)
-                    UIApplication.shared.endBackgroundTask(gorev)
+                    sure.bitir()
                 }
             default: break
             }

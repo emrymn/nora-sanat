@@ -136,6 +136,8 @@ struct EserSeckisi: View {
         let enGenis = ekran.width * 0.83
         let w = min(enGenis, tabloBoyu * oran), h = w / oran
         let alt = SeckiKurallari.altSatir(e)
+        // Z10a: `scrollTransition` kapanışı Sendable; ana aktördeki `sakin` önceden okunur (Swift 6'da hata olurdu)
+        let sakin = sakin
         return VStack(spacing: 0) {
             UzakGorsel(url: resim.url(e, 800), icerik: .fit, yedek: resim.yedek(e))
                 .frame(width: w, height: h)

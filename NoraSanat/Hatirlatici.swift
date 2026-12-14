@@ -58,13 +58,29 @@ final class Hatirlatici: NSObject, UNUserNotificationCenterDelegate {
     }
 
     /// Her açılış ve kapanışta gelir; izin ya da ayar sonradan değişmiş olabileceği için her seferinde yeniden kurulur.
-    func takvimGeldi(_ t: TekrarTakvimi) {
+    /// Z10a: kurulum bitene kadar bekler (kapanırken uygulama askıya alınmadan bildirimler kurulmuş olsun).
+    func takvimGeldi(_ t: TekrarTakvimi) async {
         sonTakvim = t
-        Task { await planla() }
+        await planla()
     }
 
+    private var planGorevi: Task<Void, Never>?
+
     /// Bekleyen hatırlatmaları son takvime göre baştan kurar.
+    /// Z10a: kurulumlar sırayla yapılır. Önceden iki kurulum iç içe geçebiliyordu (açılışta takvim gelirken Ayarlar'dan
+    /// hatırlatma kapatılınca, ya da izin penceresi açıkken): kapatan kurulum bildirimleri silip bitiyor, öbürü sonra
+    /// eski ayarla yeniden kuruyordu; hatırlatma kapalıyken bildirim gelmeye devam ediyordu.
     func planla() async {
+        let onceki = planGorevi
+        let g = Task {
+            await onceki?.value
+            await self.kur()
+        }
+        planGorevi = g
+        await g.value
+    }
+
+    private func kur() async {
         let eskiler = await merkez.pendingNotificationRequests().map(\.identifier)
             .filter { $0.hasPrefix(TekrarPlani.onek) }
         merkez.removePendingNotificationRequests(withIdentifiers: eskiler)
@@ -136,13 +152,15 @@ final class Hatirlatici: NSObject, UNUserNotificationCenterDelegate {
 
     /// Simgedeki sayı (sitenin `rozetYaz(n)`'ı; 0: temizle)
     func rozet(_ n: Int) {
-        Task {
-            if n > 0 {
-                let izin = await izinVar(sor: true)
-                guard izin else { return }
-            }
-            try? await merkez.setBadgeCount(max(0, n))
+        Task { await rozetYaz(n) }
+    }
+
+    /// `rozet(_:)`, yazılana kadar bekler (Z10a: kapanırken)
+    func rozetYaz(_ n: Int) async {
+        if n > 0 {
+            guard await izinVar(sor: true) else { return }
         }
+        try? await merkez.setBadgeCount(max(0, n))
     }
 
     // MARK: UNUserNotificationCenterDelegate
