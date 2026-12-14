@@ -283,7 +283,7 @@ struct BugunSekmesi: View {
         kabuk.adresIslendi(.bugun)
       }
       #if DEBUG
-      .task(id: notBoylari.count) { await ciKaydir(s, sahne, kaydir) }
+      .task { ciKaydirBaslat(s, sahne, kaydir) }
       #endif
       .onAppear {
         #if DEBUG
@@ -427,30 +427,36 @@ struct BugunSekmesi: View {
   #if DEBUG
   /// CI (Testler/ci/ekran.sh, bugun): `-bugunKaydir <bölüm>` (kapak, ayrinti, hayati, hikayeler, karsilastir, eserler)
   /// o bölüme gider; durum `tmp/bugun-durum`'a, bölümün adı `tmp/bugun-hazir`'a yazılır. `-bugunAdim n`: n. ayrıntı.
-  private func ciKaydir(_ s: BugunTablosu, _ sahne: BugunSahnesi, _ kaydir: ScrollViewProxy) async {
-    guard !ciHazir, let bolum = NoraSanatApp.arguman("-bugunKaydir"), notBoylari.count >= sahne.notSayisi else { return }
+  /// Not yükseklikleri ölçülene dek (en çok 10 sn) bekler. Görünümün görevine bağlı değil: ölçüler ya da sanatçı
+  /// değişip görünüm yeniden kurulunca iptal olmaz (ilk sürümde `.task(id:)` iptal olup `bugun-hazir` hiç yazılmıyordu).
+  private func ciKaydirBaslat(_ s: BugunTablosu, _ sahne: BugunSahnesi, _ kaydir: ScrollViewProxy) {
+    guard !ciHazir, let bolum = NoraSanatApp.arguman("-bugunKaydir") else { return }
     ciHazir = true
-    do {
-      try await Task.sleep(for: .milliseconds(600))
+    let notSayisi = sahne.notSayisi
+    Task { @MainActor in
+      for _ in 0..<50 where notBoylari.count < notSayisi {
+        try? await Task.sleep(for: .milliseconds(200))
+      }
+      try? await Task.sleep(for: .milliseconds(600))
       switch bolum {
       case "ayrinti":
         let n = Int(NoraSanatApp.arguman("-bugunAdim") ?? "") ?? 2
-        kaydir.scrollTo("adim\(min(n, sahne.notSayisi))", anchor: .top)
+        kaydir.scrollTo("adim\(min(n, notSayisi))", anchor: .top)
       case "hayati": kaydir.scrollTo("hayat", anchor: .top)
       case "hikayeler": kaydir.scrollTo("raf", anchor: .top)
       case "karsilastir": kaydir.scrollTo("karsilastir", anchor: .top)
       case "eserler": kaydir.scrollTo("galeri", anchor: .top)
       default: break
       }
-      try await Task.sleep(for: .seconds(3))
+      try? await Task.sleep(for: .seconds(3))
       let d = sahne.durum(kayma)
       let durum = "sanatci \(s.tablo.sanatciId) kayma \(Int(kayma)) adim \(String(format: "%.2f", d.k)) "
-        + "cikis \(String(format: "%.2f", d.cikis)) not \(sahne.notSayisi) imza \(depo.imza != nil) "
+        + "cikis \(String(format: "%.2f", d.cikis)) not \(notSayisi) olculen \(notBoylari.count) imza \(depo.imza != nil) "
         + "raf \(BugunKagidi.yapraklar(s.tablo.sanatciId).count) eser \(depo.eserler.count)"
       let tmp = FileManager.default.temporaryDirectory
-      try Data(durum.utf8).write(to: tmp.appendingPathComponent("bugun-durum"), options: .atomic)
-      try Data(bolum.utf8).write(to: tmp.appendingPathComponent("bugun-hazir"), options: .atomic)
-    } catch {}
+      try? Data(durum.utf8).write(to: tmp.appendingPathComponent("bugun-durum"), options: .atomic)
+      try? Data(bolum.utf8).write(to: tmp.appendingPathComponent("bugun-hazir"), options: .atomic)
+    }
   }
 
   /// CI (Testler/ci/ekran.sh, bugun): `-paylasKartiCiz` ile kartın iki boyu ve iki teması tmp/paylas-<boy>-<tema>.png'ye
