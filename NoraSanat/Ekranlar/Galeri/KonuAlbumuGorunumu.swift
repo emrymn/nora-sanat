@@ -30,6 +30,8 @@ struct KonuAlbumuGorunumu: View {
     @State private var kapakKaymasi: CGFloat = 0
     /// Kapak şeridinin sahnedeki yeri (sürüklemenin nerede başladığını ayırmak için)
     @State private var kapakAlani: CGRect = .zero
+    /// Z11b: yana kaydırınca parmak kalktığında düğmeler dokunma saymaz (kaydırınca albüm ya da konu açılıyordu)
+    @State private var dokunma = DokunmaSuzgeci()
     /// Hareket saatleri: kapakların ilk gelişi, başlık seçiminin çizimleri, iç sayfanın açılışı, kapağa dönüş
     @State private var giris: Saat?
     @State private var murekkep: Saat?
@@ -159,6 +161,12 @@ struct KonuAlbumuGorunumu: View {
 
     // MARK: Hareket
 
+    /// Düğme eylemi yalnız gerçek dokunmada (yana kaydırmanın sonunda değil)
+    private func dokun(_ f: () -> Void) {
+        guard dokunma.gecerli() else { return }
+        f()
+    }
+
     private func saatiCalistir(_ ms: Double) {
         guard !az else { return }
         saatAcik = true
@@ -218,6 +226,7 @@ struct KonuAlbumuGorunumu: View {
                     kapakSurukleme = y && !acik && kapakAlani.contains(v.startLocation)
                 }
                 guard yatay == true else { return }
+                dokunma.kaydiriyor()
                 var t = Transaction()
                 t.disablesAnimations = true
                 if kapakSurukleme == true {
@@ -235,6 +244,7 @@ struct KonuAlbumuGorunumu: View {
                     kapakSurukleme = nil
                 }
                 guard yatay == true else { return }
+                dokunma.bitti()
                 if kapakSurukleme == true {
                     let adim = KonuAlbumu.kapakAdimi(fark: Double(v.translation.width),
                                                      tahmini: Double(v.predictedEndTranslation.width), genislik: Double(w))
@@ -289,7 +299,7 @@ struct KonuAlbumuGorunumu: View {
                                 .font(Yazi.okuma(kisa ? 16 : 18))
                                 .foregroundStyle(Color(Self.soru))
                                 .multilineTextAlignment(.center)
-                            Button { eylem.git(.konu(ornek.id)) } label: {
+                            Button { dokun { eylem.git(.konu(ornek.id)) } } label: {
                                 HStack(spacing: 9) {
                                     Text(KonuAlbumu.incele(ornek.baglar.count)).font(Yazi.okuma(17, italik: true))
                                     AlbumOku().stroke(style: StrokeStyle(lineWidth: 1.15, lineCap: .round, lineJoin: .round))
@@ -424,7 +434,7 @@ struct KonuAlbumuGorunumu: View {
         let b = KonuAlbumu.basliklar[i]
         let e = konu(b.ornek).flatMap(kapak)
         let n = gruplar[i].count
-        return Button { s ? cevir(true) : sec(i) } label: {
+        return Button { dokun { s ? cevir(true) : sec(i) } } label: {
             ZStack {
                 Color(Self.resimZemin)
                 if let e {
@@ -449,7 +459,7 @@ struct KonuAlbumuGorunumu: View {
     /// `.captionOpen`: başlığın adı (italik Bodoni); dokununca konular açılır
     private func baslikDugmesi(_ l: [[GaleriKonusu]], kisa: Bool, w: CGFloat) -> some View {
         let g = gelis(donus ?? murekkep, donus != nil ? 135 : (ilkMurekkep ? 265 : 80), donus != nil ? 5 : 8)
-        return Button { cevir(true) } label: {
+        return Button { dokun { cevir(true) } } label: {
             Text(ad(secili))
                 .font(Yazi.serif(kisa ? 30 : min(44, max(32, w * 0.1)), italik: true, stil: .title1))
                 .tracking(-1.35)
@@ -489,7 +499,7 @@ struct KonuAlbumuGorunumu: View {
             ForEach(0..<KonuAlbumu.basliklar.count, id: \.self) { i in
                 let s = i == secili
                 let g = gelis(ilk, 290 + Double(i) * 50)
-                Button { s ? cevir(true) : sec(i) } label: {
+                Button { dokun { s ? cevir(true) : sec(i) } } label: {
                     Text(ad(i))
                         .font(Yazi.okuma(18, italik: s))
                         .foregroundStyle(Color(s ? Self.etiketSecili : Self.etiket))
@@ -515,7 +525,7 @@ struct KonuAlbumuGorunumu: View {
         let g = gelis(ilk ? m : nil, 560)
         let t = (az ? nil : m?.ms).map { KonuAlbumu.asama($0, gecikme: ilk ? 800 : 510, sure: 750) } ?? 1
         let yokla = -9 * (t < 0.5 ? t * 2 : (1 - t) * 2)
-        return Button { cevir(true) } label: {
+        return Button { dokun { cevir(true) } } label: {
             HStack(spacing: 10) {
                 AlbumOku().stroke(style: StrokeStyle(lineWidth: 1.15, lineCap: .round, lineJoin: .round))
                     .frame(width: 30, height: 19)
@@ -589,7 +599,7 @@ struct KonuAlbumuGorunumu: View {
         let baslikRenk = GaleriRenk.karis(accent, RGBA(css: "#21170c")!, 0.6)
         return VStack(spacing: 0) {
             HStack {
-                Button { cevir(false) } label: {
+                Button { dokun { cevir(false) } } label: {
                     Text("‹   Tüm başlıklar")
                         .font(Yazi.okuma(17, italik: true))
                         .padding(.vertical, 10)
@@ -694,7 +704,7 @@ struct KonuAlbumuGorunumu: View {
         let acilT = z.map { KonuAlbumu.asama($0, gecikme: 190, sure: 680) } ?? 1
         let yaziT = z.map { KonuAlbumu.asama($0, gecikme: 535, sure: 440) } ?? 1
         let kartT = (z != nil && i <= 6 && !ilkKart) ? KonuAlbumu.asama(z!, gecikme: 375 + Double(i) * 65, sure: 450) : 1
-        return Button { eylem.git(.konu(k.id)) } label: {
+        return Button { dokun { eylem.git(.konu(k.id)) } } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Color(Self.resimZemin)
                     .aspectRatio(genis ? KonuAlbumu.panoramaOrani(k.id) : 1.03, contentMode: .fit)

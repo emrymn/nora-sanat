@@ -227,6 +227,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z7f | Galeri düzeltmeleri (Emre, telefonda): Konular'da kapaklar yana kaydırılınca başlık değişir; Akımlar sayfası ölçüleri sayfa yüksekliğinden, alt yazılar sekme çubuğunun üstünde | K | Z7e | 1 | birleşti (#128, 2026-12-14) |
 | Z9a | Yolculuk dersi 1/2 (Atlas-Ders-Eser-Claude 01-Ders): sanatçı tanıtımı (kırpılmamış tablo, çizilen dallar, küçük görseller, kayan seçim çerçevesi, "Teste geç") ve tablodan doğrudan ortak eser detayı; detayda yanıtı gizleyen kip | K | Z7f | 1 | birleşti (#129, 2026-12-14) |
 | Z9b | Yolculuk dersi 2/2 (01-Ders): soru ve cevap ekranı (kemerli dört şık, portreler, mühür, sallanma, kazanan portrenin biyografi kemerine geçişi, "Bilmiyorum"); tablodan yanıt öncesi gizli eser detayı | K | Z9a | 1 | sürüyor (Claude, 2026-12-14) |
+| Z11b | Yana kaydırma (Emre, telefonda): kaydırınca kart açılmaz (Çalış kapağı/başlığı/okları, Konular, Başyapıtlar); Çalış dönemleri ve Başyapıtlar öne çıkanları parmağı izler | K | Z10b | 1 | sürüyor (Claude, 2026-12-14) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1610,6 +1611,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Sorun:** `SiteVerisi()` 16 yerde ayrı ayrı kuruluyor (Galeri, Bugün, Ben, Yolculuk, Hikâyeler, Dinle, Çalış, sayaçlar, tema, Spotlight, her görüntüleyici açılışı). Her örnek kendi `URLSession`'ını açıyordu (hiçbiri kapatılmıyordu) ve `katalog()` çağıran her örnek 13 JSON dosyasını okuyup kataloğu ayrıca kuruyor, bellekte ayrı bir kopyasını tutuyordu.
 - **Çözüm:** `SiteVerisi.ortakOturum` (ayarlar aynı: 20 sn, yerel önbelleksiz) ve `SiteVerisi.kataloglar` (`OrtakBellek<SiteKatalogu>`, anahtar klasör + kök): katalog `omur` (6 sa) boyunca bütün örneklerde ortak, aynı anda gelen istekler tek kurulumu bekler, hata saklanmaz. `hepsiniEskit` (Ayarlar › Denetle) artık ortak kataloğu da unutur: bütün ekranlar yeni veriyi alır (önceden yalnız Ben'in örneği). `sonHata` örneğe özgü kaldı (Bugün kendi hatasını gösterir). Widget kendi klasörüyle ayrı anahtar alır. Testler `OrtakBellekTests`.
 - **Görülmedi:** telefonda; Z10b-1.
+
+### Z11b · Yana kaydırma: kaydırınca açılma, öne çıkanlar (Claude)
+**Devir notu:** Claude, 2026-12-14 · dal `claude/Z11b-kaydirma`. Kaynak: Emre'nin telefondaki bulguları: "Çalış'ta sağa sola kaydırma sorunlu", "Konular'da sağa kaydırınca içine giriyor", "Başyapıtlar'da öne çıkanlar hiç sağa sola kaymıyor". Çalış'a Emre'nin isteğiyle (yalnız bu kaydırma için) dokunuldu.
+- **Kök:** kaydırılan kartlar `Button`; SwiftUI düğmesi parmak düğmenin içinde kaldıkça sürüklemeden sonra da eylemini çalıştırıyor. Çalış'ta kapağı/başlığı kaydırınca yeni dönemin dersi açılıyordu, oktan başlayan kaydırma iki dönem atlıyordu; Konular'da ortadaki kapağı ya da albümde bir konuyu kaydırınca açılıyordu; Başyapıtlar'da kaydırınca ayrıntı açılıyordu (vitrin "kaymıyor" görünüyordu).
+- **Çekirdek** `Hareket/YatayKaydirma.swift` (`YatayKaydirmaTests`): `DokunmaSuzgeci` (kaydırma sürerken ve bıraktıktan 0,35 sn sonrasına dek dokunma geçersiz; sistem sürüklemeyi iptal ederse kilit 1 sn'de kalkar), `YatayKaydirma.yonu` (8 pt), `adim` (44 pt ya da genişliğin %12'si; hızlı itiş), `kayma` (parmağın yarısı, en çok %30).
+- **Ekranlar:** `CalisAnaGorunumu` (kapak, başlık, oklar; resim ve yazı parmağı izler, eşik 48 → 44 pt, en az mesafe 24 → 8 pt), `KonuAlbumuGorunumu` (bütün düğmeler `dokun { }` ile), `BasyapitListesi` (vitrin: resim %40, ad %60 oranında izler; oklar korundu).
+- **Görülmedi:** telefonda; Z11b-1…3.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
