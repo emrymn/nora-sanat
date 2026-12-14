@@ -228,6 +228,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z13 | Bugün yeni tasarımı (Bugun-Ton-Claude, Emre): tam ekran eser ve imza, ayrıntıların kendi kadrajına kayan kamera, tablonun tam kadraja dönüp renginin biyografiye yayılması, "Hikâyelerde" (hikâye + dizi bölümleri), karşılaştırma, eser seçkisi, menü ve sanatçı seçici | K | Z10b | 1 | PR açık (#137, 2026-12-14) |
 | Z9a | Yolculuk dersi 1/2 (Atlas-Ders-Eser-Claude 01-Ders): sanatçı tanıtımı (kırpılmamış tablo, çizilen dallar, küçük görseller, kayan seçim çerçevesi, "Teste geç") ve tablodan doğrudan ortak eser detayı; detayda yanıtı gizleyen kip | K | Z7f | 1 | birleşti (#129, 2026-12-14) |
 | Z9b | Yolculuk dersi 2/2 (01-Ders): soru ve cevap ekranı (kemerli dört şık, portreler, mühür, sallanma, kazanan portrenin biyografi kemerine geçişi, "Bilmiyorum"); tablodan yanıt öncesi gizli eser detayı | K | Z9a | 1 | sürüyor (Claude, 2026-12-14) |
+| Z11a | Harita (Emre, telefonda): saklı motiflere dokunma yeniden çalışır; motif kart dönüşü (Atlas-Motif-Kart) #109'daki gibi | K | Z10b | 1 | sürüyor (Claude, 2026-12-14) |
+| Z11c | Yakınlaşma ve iPhone 13 ölçüsü (Emre, telefonda): tam ekran görüntüleyicide yakınlaşınca siyah şerit kalmaz; en büyük kopyası olmayan eser yakınlaşınca daha büyük kopyayla netleşir (Galeri ve ders sorusu); Galeri sayfaları dişlinin üstünde biter, Başyapıt ayrıntısı ve Konular kapağı ekrana sığar | K | Z10b | 1 | birleşti (#136, 2026-12-14) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1620,6 +1622,20 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Kararlar:** prototipin alt menüsü yerine uygulamanın sekme çubuğu; prototipin "Paylaş"ı uygulamanın paylaş kartı. Karşılaştırmada sayfa kaydırması bozulmasın diye yalnız çizginin çevresi sürüklenir, başka yere dokunmak çizgiyi oraya getirir. Küçük kareler ve sondaki soru eklenmedi (Emre).
 - **CI:** `ekran (bugun)` siteyle yan yana çekimi bıraktı (tasarım ayrıldı); `-bugunKaydir kapak|ayrinti|hayati|hikayeler|karsilastir|eserler` Van Gogh, Giorgione (imzasız) ve Fra Angelico (imzasız, hikâyesiz) ile. `Testler/bugun-site-cekimi.mjs` kalktı.
 - **Görülmedi:** simülatör/telefon; Z13-1…7. Not yükseklikleri ölçülünce kamera yeniden kurulur; ilk karede tahmini yükseklik.
+### Z11a · Harita: saklı motiflere dokunma (Claude)
+**Devir notu:** Claude, 2026-12-14 · dal `claude/Z11a-harita-motif`. Kaynak: Emre'nin telefondaki bulgusu ("haritada gizli resimlere tıklama gitmiş") ve yüklediği `Atlas-Motif-Kart.zip` (Claude-Motif-Kart.txt, Atlas-Motif-Kart.js, video).
+- **Sorun:** #109'da motif düğmesi saydam bir alan + arkasında (`background`) ölçü için `GeometryReader` olarak yazılmış, dokunma arkadakine konmuştu. Öndeki `contentShape`li saydam alan dokunuşu alıyor ama eylemi yoktu; motifler hiç açılmıyordu.
+- **Çözüm:** `MotifDugmesi` (YolculukSekmesi.swift): dokunma alanı motifin kendisi, ekrandaki yeri `onGeometryChange` ile ölçülür; yer `offset` yerine dolguyla verilir (ölçülen kutu motifin gerçek yeri).
+- **Tasarım paketi:** Atlas-Motif-Kart.js'teki kart dönüşü (kesit ön yüz 360 ms, %42'de 12°, sonda 90°; tablo arka yüz 430 ms / 360 ms gecikme; pencere 230 ms sonra 340 ms; yazılar 515 ms + 33 ms; sade kipte 140 ms solma; tablo 320 ms'de hazır değilse 190 ms solma; harita sabit; hareket kapalı/azaltılmışsa yok) #109'da `MotifKarti`/`MotifKesiti`/`KartArkaYuzu` olarak zaten vardı; değerler karşılaştırıldı, aynı. Durak etiketi motifi örtmez (`etiketUstte`). Videodaki dokunma göstergesi ve gizli etiket yalnız video için; uygulamaya alınmadı.
+- **Görülmedi:** telefonda; Z11a-1.
+### Z11c · Yakınlaşma ve iPhone 13 ölçüsü (Claude)
+**Devir notu:** Claude, 2026-12-14 · dal `claude/Z11c-yakinlasma-alt-bosluk`. Kaynak: Emre'nin telefondaki bulguları (iPhone 13): "resimlerde yaklaşma bozuk, çizgiler siyah şerit kalıyor" (Ophelia, tam ekran), "soru kısmında da var" (ders sorusunda eser detayı, yakınlaşınca bulanık), "Galeri sayfaları iPhone 13'e göre değil, Yakından incele ayarların altında kalıyor".
+- **Siyah şerit** (`Goruntuleyici`): #109'un giriş hareketi (`GoruntuleyiciGirisi`) kırpımı yakınlaşmadan *sonra* uyguluyordu; kırpım görselin büyümemiş çerçevesine yapıldığından yakın görüntü ilk şeridin içinde kalıyordu. Giriş hareketi artık yakınlaşmadan önce.
+- **Bulanıklık:** en büyük kopyası (d/) olmayan eserde en çok 1280 px'lik kopya vardı; 2–3 kat büyütünce bulanık. Çekirdek `GorselAdresleri.yakinKopyalar` (`YakinKopyaTests`, uygulamaya özgü, sitede yok): d/ varsa o; Commons'ta 3840 sonra 1920 px küçük resim (Wikimedia'nın hazır basamakları; görsel küçükse 3840 yoktur, 1920 denenir), NGA'da IIIF 3000 px. `GoruntuleyiciGorselAdresleri.yakin`. Tam ekran görüntüleyici (`GoruntuleyiciGorseli`) ve eser detayı (`KeskinGorsel`, ders sorusu da bunu kullanır) yalnız yakınlaşınca indirir. Eser detayında yakın görüntünün kutuya kırpılması tasarımın kendisi (Eser.js), değişmedi.
+- **Alt pay:** kabuk her sekmeye sekme çubuğu kadar pay ekliyor; çubuğa binen dil (dişli, 20 pt) dışarıda kalıyordu. `GaleriSekmesi` bütün Galeri sayfalarına `SayfaSigdirma.dilPayi` (20 pt) ekler (öbür sekmeler değişmedi).
+- **Başyapıt ayrıntısı:** tablo yazılardan kalan yere sığar (`SayfaSigdirma.gorselBoyu`: sayfa − yazı bloğu − 84; en az %28, en çok %51 — eskisi hep %51); yazı bloğu `onGeometryChange` ile ölçülür. Uzun notta sayfa yine kayar. Alt boşluk 45 → 24.
+- **Konular kapağı:** kemerli kapağın boyu sayfanın kendi yüksekliğinden (`KonuAlbumu.kapakBoyu`: sayfa − 350, kısa ekranda − 300); kaydırma ipucu ekranda kalır. iPhone 13'te kapak ~290 → ~240 pt.
+- **Görülmedi:** telefonda; Z11c-1…4. Yazı bloklarının payları (350/300) ölçüyle değil koddan tahmin; telefonda ipucu hâlâ kesiliyorsa artırılmalı.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)

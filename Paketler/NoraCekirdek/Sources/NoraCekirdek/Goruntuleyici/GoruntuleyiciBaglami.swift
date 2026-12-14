@@ -7,12 +7,15 @@ public struct GoruntuleyiciGorselAdresleri: Equatable, Sendable {
     public var birincil: URL?
     public var yedek: URL?
     public var devasa: URL?
+    /// Z11c: yakınlaşınca sırayla denenen büyük kopyalar (`GorselAdresleri.yakinKopyalar`; en büyük kopya varsa o)
+    public var yakin: [URL]
 
-    public init(isik: URL? = nil, birincil: URL? = nil, yedek: URL? = nil, devasa: URL? = nil) {
+    public init(isik: URL? = nil, birincil: URL? = nil, yedek: URL? = nil, devasa: URL? = nil, yakin: [URL] = []) {
         self.isik = isik
         self.birincil = birincil
         self.yedek = yedek
         self.devasa = devasa
+        self.yakin = yakin
     }
 }
 
@@ -87,7 +90,8 @@ public struct GoruntuleyiciBaglami: Sendable {
         let yedek = GorselAdresleri.url(gorselAdresleri.yedek(gorsel))
         let devasaStr = gorselAdresleri.devasaUrl(gorsel)
         let devasa = devasaStr.isEmpty ? nil : GorselAdresleri.url(devasaStr)
-        return GoruntuleyiciGorselAdresleri(isik: isik, birincil: birincil, yedek: yedek, devasa: devasa)
+        let yakin = gorselAdresleri.yakinKopyalar(gorsel).compactMap(GorselAdresleri.url)
+        return GoruntuleyiciGorselAdresleri(isik: isik, birincil: birincil, yedek: yedek, devasa: devasa, yakin: yakin)
     }
 
     public func eserNotu(_ eser: Eser) -> String {

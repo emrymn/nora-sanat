@@ -187,17 +187,22 @@ public struct Goruntuleyici: View {
                         GoruntuleyiciGorseli(
                             birincil: adresler.birincil,
                             yedek: adresler.yedek,
-                            devasa: adresler.devasa
+                            devasa: adresler.devasa,
+                            yakin: adresler.yakin,
+                            yakinlasti: olcek > 1.01
                         ) { boyut in
                             dogalUzunKenar = max(Double(boyut.width), Double(boyut.height))
                         }
-                        .scaleEffect(olcek * CGFloat(1.0 - cekOrani * 0.45))
-                        .offset(x: kayma.width, y: kayma.height)
+                        // Z11c: giriş hareketinin kırpımı yakınlaşmadan önce. Önceden kırpım büyütmeden sonra, görselin
+                        // büyümemiş çerçevesine uygulanıyordu: yakınlaşınca tablo ilk şeridin içinde kalıyor, üstü ve altı
+                        // siyah şerit oluyordu.
                         .modifier(GoruntuleyiciGirisi(
                             p: giris,
                             kaynak: girisKaynagi.map { $0.offsetBy(dx: -geo.frame(in: .global).minX, dy: -geo.frame(in: .global).minY) },
                             hedef: CGRect(x: (sahneBoyutu.width - tabanBoyutu.width) / 2, y: (sahneBoyutu.height - tabanBoyutu.height) / 2,
                                           width: tabanBoyutu.width, height: tabanBoyutu.height)))
+                        .scaleEffect(olcek * CGFloat(1.0 - cekOrani * 0.45))
+                        .offset(x: kayma.width, y: kayma.height)
 
                         if odakModu, let r = tuvalCercevesi(taban: tabanBoyutu, sahne: sahneBoyutu) {
                             Rectangle()
