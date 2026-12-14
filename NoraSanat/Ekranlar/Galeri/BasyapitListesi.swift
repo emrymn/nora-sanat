@@ -39,6 +39,10 @@ struct BasyapitListesi: View {
     /// Öne çıkanlarda görünen eser ve son adımın yönü (geçişin yönü)
     @State private var one = 0
     @State private var yon: CGFloat = 1
+    /// Z11b: öne çıkanlarda yana kaydırma: yön, parmağı izleyen kayma, kaydırınca gelen dokunmanın süzgeci
+    @State private var vitrinYatay: Bool?
+    @State private var vitrinKay: CGFloat = 0
+    @State private var dokunma = DokunmaSuzgeci()
     /// Ayrıntı: açık eser ve görselin geldiği yer (eşleşen görsel kimliği)
     @State private var ayrinti: Basyapit?
     @State private var ayrintiKaynak = ""
@@ -204,6 +208,7 @@ struct BasyapitListesi: View {
         return VStack(spacing: 0) {
             ZStack(alignment: .bottom) {
                 Button {
+                    guard dokunma.gecerli() else { return }
                     acilisiBitir()
                     ac(b, kaynak: "")
                 } label: {
@@ -217,6 +222,7 @@ struct BasyapitListesi: View {
                                         resim.odakli(e, 900).id(b.anahtar).transition(gecis)
                                     }
                                 }
+                                .offset(x: vitrinKay * 0.4)
                             }
                             .clipped()
                             .mask {
@@ -233,7 +239,8 @@ struct BasyapitListesi: View {
                                 .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.75)
                                 .foregroundStyle(Color(r.murekkep))
                                 .id(b.anahtar).transition(.opacity)
-                        }, 0.32, dy: 9)
+                        }
+                        .offset(x: vitrinKay * 0.6), 0.32, dy: 9)
                         .padding(.horizontal, 48).padding(.top, 2).padding(.bottom, 8)
                         kalk(ZStack {
                             sanatciSatiri(b).id(b.anahtar).transition(.opacity)
@@ -261,11 +268,32 @@ struct BasyapitListesi: View {
             SusCizgisi(acik: acilis || acilisKimligi > 0, sakin: sakin || acilisKimligi > 0)
                 .padding(.horizontal, 24).padding(.top, 16)
         }
-        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in
-            let dx = v.translation.width
-            guard abs(dx) > 50, abs(dx) > abs(v.translation.height) else { return }
-            acilisiBitir()
-            adimAt(dx < 0 ? 1 : -1, l.count)
+        // Z11b: yön ilk 8 pt'de belli olur; yatayda resim ve ad parmağı yarı hızla izler, bırakınca 44 pt ya da hızlı itiş
+        // bir eser geçer. Önceden kaydırma eşiği 50 pt'ydi, parmak hiçbir şey göstermiyordu ve bırakınca düğme de dokunma
+        // sayıp ayrıntıyı açıyordu (vitrin kaymıyor gibi görünüyordu).
+        .simultaneousGesture(DragGesture(minimumDistance: 8).onChanged { v in
+            let dx = Double(v.translation.width), dy = Double(v.translation.height)
+            if vitrinYatay == nil {
+                guard let y = YatayKaydirma.yonu(dx: dx, dy: dy) else { return }
+                vitrinYatay = y
+            }
+            guard vitrinYatay == true, l.count > 1 else { return }
+            dokunma.kaydiriyor()
+            guard !sakin else { return }
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) { vitrinKay = CGFloat(YatayKaydirma.kayma(fark: dx, genislik: Double(UIScreen.main.bounds.width))) }
+        }.onEnded { v in
+            defer { vitrinYatay = nil }
+            guard vitrinYatay == true, l.count > 1 else { return }
+            dokunma.bitti()
+            let adim = YatayKaydirma.adim(fark: Double(v.translation.width), tahmini: Double(v.predictedEndTranslation.width),
+                                          genislik: Double(UIScreen.main.bounds.width))
+            withAnimation(sakin ? nil : .easeOut(duration: 0.3)) { vitrinKay = 0 }
+            if adim != 0 {
+                acilisiBitir()
+                adimAt(adim, l.count)
+            }
         })
     }
 
@@ -283,6 +311,7 @@ struct BasyapitListesi: View {
     /// `.step`: 43 × 45, ok 25 pt ince
     private func okDugmesi(_ fark: Int, _ adet: Int) -> some View {
         Button {
+            guard dokunma.gecerli() else { return }
             acilisiBitir()
             adimAt(fark, adet)
         } label: {
