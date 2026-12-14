@@ -1572,7 +1572,7 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 ### Z9b · Yolculuk dersi: soru ve cevap ekranı (Claude)
 **Devir notu:** Claude, 2026-12-14 · dal `claude/Z9b-ders-sorusu`. Kaynak: aynı paket (`Atlas-Ders-Eser-Claude.zip`, 01-Ders: Ders.js soru/cevap aşamaları, Kemerler.jpg).
 - `NoraSanat/Ekranlar/Yolculuk/DersSorusu.swift`: Yolculuk'ta `ters == nil` kartlar bunu kullanır. Çalış'ın `BolumSoruKarti`'na dokunulmadı.
-- Şık portreleri `kunye.json` → `kunye[id].portre` (`DersPortreleri.shared`); portre yoksa baş harf. Uzun adlar kemerde kısalmaz, iki satıra iner.
+- Şık portreleri `kunye.json` → `kunye[id].portre` (`DersPortreleri.shared`); portre yoksa baş harf. Uzun adlar kemerin altında üç satıra kadar iner, gerekirse biraz küçülür.
 - Cevap sırası tasarımdaki gibi: 275 ms mühür, 475 ms sallanma/sönme, 220 ms sonra kazanan portre biyografi kemerine geçer (matchedGeometry). Hareketi Azalt'ta geçişler kapalı.
 - Tabloya dokunmak ortak `EserDetayi`'ni açar; yanıt verilmeden `gizli` kipte (ad ve açıklama saklı), sonra tam.
 - "Ayrıntılar" (Leitner kutusu, seviye, kaynak) ve karşılaştırma şeridi `BolumSoruKarti`'nın mantığından kopyalandı; ikisi değişirse birlikte güncellenmeli.
