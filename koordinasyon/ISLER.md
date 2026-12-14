@@ -229,7 +229,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z9b | Yolculuk dersi 2/2 (01-Ders): soru ve cevap ekranı (kemerli dört şık, portreler, mühür, sallanma, kazanan portrenin biyografi kemerine geçişi, "Bilmiyorum"); tablodan yanıt öncesi gizli eser detayı | K | Z9a | 1 | sürüyor (Claude, 2026-12-14) |
 | Z11a | Harita (Emre, telefonda): saklı motiflere dokunma yeniden çalışır; motif kart dönüşü (Atlas-Motif-Kart) #109'daki gibi | K | Z10b | 1 | birleşti (#134, 2026-12-14) |
 | Z11c | Yakınlaşma ve iPhone 13 ölçüsü (Emre, telefonda): tam ekran görüntüleyicide yakınlaşınca siyah şerit kalmaz; en büyük kopyası olmayan eser yakınlaşınca daha büyük kopyayla netleşir (Galeri ve ders sorusu); Galeri sayfaları dişlinin üstünde biter, Başyapıt ayrıntısı ve Konular kapağı ekrana sığar | K | Z10b | 1 | birleşti (#136, 2026-12-14) |
-| Z11b | Yana kaydırma (Emre, telefonda): kaydırınca kart açılmaz (Çalış kapağı/başlığı/okları, Konular, Başyapıtlar); Çalış dönemleri ve Başyapıtlar öne çıkanları parmağı izler | K | Z10b | 1 | sürüyor (Claude, 2026-12-14) |
+| Z11b | Yana kaydırma (Emre, telefonda): kaydırınca kart açılmaz (Çalış kapağı/başlığı/okları, Konular, Başyapıtlar); Çalış dönemleri ve Başyapıtlar öne çıkanları parmağı izler | K | Z10b | 1 | birleşti (#135, 2026-12-14) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
