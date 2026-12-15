@@ -28,8 +28,6 @@ struct BasyapitSergiGorunumu: View {
     let eylem: GaleriEylemleri
     /// Galeri bölüm menüsü ("Başyapıtlar ⌄")
     let menu: () -> Void
-    /// Z14b: satırın altına eklenen keşif (yoksa nil)
-    var kesif: (SergiSatiri, SergiKaynagi, CGFloat) -> AnyView? = { _, _, _ in nil }
 
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketAz
@@ -407,11 +405,11 @@ struct BasyapitSergiGorunumu: View {
                 switch blok {
                 case let .satir(_, s):
                     SergiSatirGorunumu(satir: s, en: en, ilk: i == 0 && s.stil == .intro, kaynak: kaynak, gorulen: gorulen,
-                                       sakin: sakin, ac: { ac($0) }, ek: kesif(s, kaynak, en))
+                                       sakin: sakin, ac: { ac($0) })
                         .id(blok.id)
                 case let .bolum(n, satirlar):
                     SergiBolumGorunumu(sira: n, satirlar: satirlar, en: en, kaynak: kaynak, gorulen: gorulen, sakin: sakin,
-                                       ac: { ac($0) }, ek: { kesif($0, kaynak, en) })
+                                       ac: { ac($0) })
                         .id(blok.id)
                 }
             }
@@ -516,6 +514,11 @@ struct SergiPenceresi: View {
                     .accessibilityLabel("Kapat")
                 }
                 Menu {
+                    Section("Yeni keşifler") {
+                        ForEach(SergiKesfi.atlamalar, id: \.self) { k in
+                            Button(k.baslik) { atla(k.eser ?? "") }
+                        }
+                    }
                     Section("Sergideki bölümler") {
                         ForEach(Array(BasyapitSergisi.kuruluAtlamalar.enumerated()), id: \.offset) { _, a in
                             Button(a.ad) { atla(a.hedef) }

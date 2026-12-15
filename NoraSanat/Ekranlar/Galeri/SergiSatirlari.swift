@@ -196,8 +196,11 @@ struct SergiSatirGorunumu: View {
     let gorulen: SergiGorulenler
     let sakin: Bool
     let ac: (Basyapit) -> Void
-    /// Z14b: keşfin eklendiği yer (satırın altında)
-    var ek: AnyView? = nil
+    /// Z14b: satırın keşfi açık mı; Monet paletinde seçili ton
+    @State private var kesifAcik = false
+    @State private var ton = -1
+
+    private var kesif: SergiKesfi? { SergiKesfi.bul(satir, folyoda: motif != nil) }
 
     var body: some View {
         let u = SatirUslubu.al(satir.stil, en: en, motif: motif)
@@ -209,9 +212,16 @@ struct SergiSatirGorunumu: View {
                     .padding(.bottom, 18)
             }
             eserler(u, yan: yan)
+            if kesif == .palet {
+                KesifPaleti(ton: $ton, en: en)
+            } else if satir.stil == .sun && motif == nil {
+                SergiPaleti(en: en)
+            }
             if !satir.not.isEmpty { ipucu(u) }
-            if satir.stil == .sun && motif == nil && ek == nil { SergiPaleti(en: en) }
-            if let ek { ek }
+            if let k = kesif, k != .palet {
+                KesifPaneli(kesif: k, acik: $kesifAcik, satir: satir, en: en, motif: motif, kaynak: kaynak, sakin: sakin)
+                    .padding(.horizontal, k.eser != nil ? -yan : 0)
+            }
         }
         .padding(.horizontal, yan)
         .padding(.top, u.ust)
@@ -264,8 +274,10 @@ struct SergiSatirGorunumu: View {
         let ciftBoyu = folio ? min(22, max(18, en * 0.05)) : 20
         return Button { ac(b) } label: {
             VStack(alignment: merkez ? .center : .leading, spacing: 0) {
-                SergiGorseli(b: b, kaynak: kaynak, genislik: genislik, golge: !(s == .sun && motif == nil),
+                SergiGorseli(b: b, kaynak: kaynak, genislik: genislik, golge: !(s == .sun && motif == nil) && kesif != .ayna,
                              kenarSolma: s == .sun && motif == nil)
+                    .modifier(KesifGorseli(kesif: kesif, sira: satir.eserler.firstIndex(of: b.anahtar) ?? 0, acik: kesifAcik, ton: ton,
+                                           b: b, kaynak: kaynak, sakin: sakin, bitti: { kesifAcik = false }))
                 Group {
                     if s == .print && motif == nil {
                         baslik(b, SergiYazi.bodoni(en * 0.071), u.murekkep, izleme: -1.3, ust: 20)
@@ -511,7 +523,6 @@ struct SergiBolumGorunumu: View {
     let gorulen: SergiGorulenler
     let sakin: Bool
     let ac: (Basyapit) -> Void
-    var ek: (SergiSatiri) -> AnyView? = { _ in nil }
 
     var body: some View {
         let b = BasyapitSergisi.bolumler[sira]
@@ -538,7 +549,7 @@ struct SergiBolumGorunumu: View {
             }
             .clipped()
             ForEach(Array(satirlar.enumerated()), id: \.element.id) { i, s in
-                SergiSatirGorunumu(satir: s, en: en, motif: b.motif, kaynak: kaynak, gorulen: gorulen, sakin: sakin, ac: ac, ek: ek(s))
+                SergiSatirGorunumu(satir: s, en: en, motif: b.motif, kaynak: kaynak, gorulen: gorulen, sakin: sakin, ac: ac)
                 if i == 0 {
                     (Text("✧  ").foregroundStyle(soft) + Text(b.not))
                         .font(SergiYazi.news(19)).lineSpacing(6).foregroundStyle(SergiBoya.c(r.murekkep))
