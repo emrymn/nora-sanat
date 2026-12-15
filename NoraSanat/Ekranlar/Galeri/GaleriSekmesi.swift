@@ -75,6 +75,9 @@ struct GaleriSekmesi: View {
     @State private var gorulen: Set<GaleriBolumu> = [.akimlar]
     @State private var hafiza = GaleriBolumHafizasi<GaleriYolu>()
     @State private var menuAcik = false
+    /// Z19: görsel denetimi (menüden; menü kapanınca açılır)
+    @State private var denetimBekliyor = false
+    @State private var denetimAcik = false
     @State private var konularGrup = ""
     /// Zaman'ın seçili yılı (bölümler arasında korunur)
     @State private var zamanYili: Int?
@@ -275,6 +278,12 @@ struct GaleriSekmesi: View {
                                  kapak: yasayan.flatMap { k.kucukGorselAdresi($0.sanatci.id, genislik: 200, kotuler: il.kotuGorseller) })]
     }
 
+    /// Z19: menüdeki "Görsel denetimi" satırının notu (işaretli görsel sayısı)
+    private var denetimNotu: String {
+        let n = GorselIsaretDeposu.shared.isaretler.kayitlar.count
+        return n == 0 ? "" : "\(n) işaretli"
+    }
+
     /// Dört bölümün kökü üst üste; yalnız seçili olan görünür ve dokunulur. Bir kez açılan bölüm yaşamaya devam eder.
     private func bolumler(_ g: GaleriKatalogu, _ il: Ilerleme) -> some View {
         ZStack {
@@ -288,10 +297,20 @@ struct GaleriSekmesi: View {
                 }
             }
         }
-        .fullScreenCover(isPresented: $menuAcik) {
-            GaleriMenusu(secili: bolum, satirlar: menuSatirlari(g, il)) { menuSecimi($0) }
+        .fullScreenCover(isPresented: $menuAcik, onDismiss: {
+            guard denetimBekliyor else { return }
+            denetimBekliyor = false
+            denetimAcik = true
+        }) {
+            GaleriMenusu(secili: bolum, satirlar: menuSatirlari(g, il), sec: { menuSecimi($0) },
+                         denetim: { denetimBekliyor = true }, denetimNotu: denetimNotu)
                 .environment(tema)
                 .presentationBackground(.clear)
+        }
+        .background {
+            Color.clear.fullScreenCover(isPresented: $denetimAcik) {
+                GorselDenetimEkrani(galeri: g, il: il).environment(tema)
+            }
         }
     }
 
