@@ -237,7 +237,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z15b | Dinleme özelliklerini gizle (Emre: seslendirme yeniden yapılana dek): bütün Dinle/kulaklık/hoparlör girişleri `SesOzelligi.acik` bayrağına bağlı, kod silinmedi | K | Z15 | 1 | birleşti (#142, 2026-12-15) |
 | Z16 | Bugün ve Hikâyeler düzeltmeleri (Emre, 2026-12-15): Bugün'de bir kaydırma en çok bir not; karşılaştırmada soldaki resim; hikâye başındaki çift süs ve boşluk; Hikâyeler kapaklarında eserin odağı, öne çıkanlar her gün değişir, tam ekran kapak en büyük kopyadan | K | Z15b | 1 | PR açık |
 | Z17 | Başyapıtlar detayında ışık animasyonu (Emre: Atlas-Metinler-ve-Animasyon-Claude.zip, 05-Animasyon): Yakın okuma kapağında açılışta bir kez; dört esere özel hareket, kalanında ilk üç ayrıntı bölgesi. Paketin 01–04 metinleri Z15'te zaten uygulanmıştı (içerikte değişiklik yok) | K | Z16 | 1 | PR açık |
-| Z19 | Görsel denetimi (Emre: "çıkar ve değiştir butonu… iyi, çok iyi ve orta seçenekleri de ekle"): Galeri menüsünden bütün eser görsellerine tek tek bakıp Çok iyi · İyi · Orta · Değiştir · Çıkar işaretleme; telefonda kayıt; dışa aktarma (Değiştir → bul.py girdisi, Çıkar → `cikarilan_gorseller.json` anahtarları, hepsi CSV) | K | Z17 | 1 | PR açık |
+| Z19 | Görsel denetimi (Emre: "çıkar ve değiştir butonu… iyi, çok iyi ve orta seçenekleri de ekle"): Galeri menüsünden bütün eser görsellerine tek tek bakıp Çok iyi · İyi · Orta · Değiştir · Çıkar işaretleme; telefonda kayıt; dışa aktarma (Değiştir → bul.py girdisi, Çıkar → `cikarilan_gorseller.json` anahtarları, hepsi CSV) | K | Z17 | 1 | PR açık (#144) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
