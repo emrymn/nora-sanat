@@ -56,6 +56,17 @@ final class GorselDenetimiTests: XCTestCase {
         XCTAssertEqual(GorselDenetimSirasi.sanatciBasi(l, ilk.sanatciId), l.firstIndex { $0.sanatciId == ilk.sanatciId })
     }
 
+    /// Z19b: eser detayındaki düğmeler aynı kimliği ve adresleri kullanır (işaret iki yerde aynı)
+    func testDetaydakiGorselSiradakiyleAyni() throws {
+        let (k, l) = try XCTUnwrap(Self.hazir)
+        for g in l.prefix(300) {
+            let d = DenetimGorseli(eser: g.eser, gorsel: g.gorsel, adresler: k.gorsel, sanatci: g.sanatci, akim: g.akim)
+            XCTAssertEqual(d.kimlik, g.kimlik)
+            XCTAssertEqual(d.mevcutUrl, g.mevcutUrl)
+            XCTAssertEqual(d.kaynak, g.kaynak)
+        }
+    }
+
     func testIsaretlemeVeKaldirma() throws {
         let l = try liste()
         var i = GorselIsaretleri()

@@ -28,7 +28,7 @@ public struct DenetimGorseli: Equatable, Hashable, Sendable, Identifiable {
     public let kimlik: String
     public let gorsel: Gorsel
     public let eser: Eser
-    public let sanatciId: String
+    public internal(set) var sanatciId: String
     public let sanatci: String
     public let akim: String
     /// R2'deki 1280 px kopya (`bul.py liste`: `mevcut_url`)
@@ -41,6 +41,16 @@ public struct DenetimGorseli: Equatable, Hashable, Sendable, Identifiable {
     public var yerel: Bool { Self.yerelAdMi(kimlik) }
 
     static func yerelAdMi(_ s: String) -> Bool { s.range(of: "^[0-9a-f]{16}$", options: .regularExpression) != nil }
+}
+
+public extension DenetimGorseli {
+    /// Eser detayında gösterilen görsel için (Z19b: derece düğmeleri detayda da). Kimlik ve adresler sıradakiyle aynı kural.
+    init(eser e: Eser, gorsel g: Gorsel, adresler: GorselAdresleri, sanatci: String, akim: String) {
+        // bul.py liste: Commons dosya sayfası (dosya adı olduğu gibi), yoksa `s` ya da `u`
+        let kaynak = g.k == "commons" ? "https://commons.wikimedia.org/wiki/File:" + (g.d ?? "") : (dolu(g.s) ?? dolu(g.u) ?? "")
+        self.init(kimlik: adresler.yerelAd(g) ?? "g:" + g.anahtar, gorsel: g, eser: e, sanatciId: e.sid, sanatci: sanatci,
+                  akim: akim, mevcutUrl: adresler.url(g, genislik: 1280), kaynak: kaynak)
+    }
 }
 
 /// Denetlenecek görsellerin sırası: akımlar sırasıyla, akımın sanatçıları, sanatçının eserleri (en bilinenler önce).
@@ -57,12 +67,10 @@ public enum GorselDenetimSirasi {
         for s in sanatcilar {
             for e in eserler[s.id] ?? [] {
                 guard let g = GorselAdresleri.secilen(e, kotuler: kotuler) else { continue }
-                let kimlik = k.gorsel.yerelAd(g) ?? "g:" + g.anahtar
-                guard goruldu.insert(kimlik).inserted else { continue }
-                // bul.py liste: Commons dosya sayfası (dosya adı olduğu gibi), yoksa `s` ya da `u`
-                let kaynak = g.k == "commons" ? "https://commons.wikimedia.org/wiki/File:" + (g.d ?? "") : (dolu(g.s) ?? dolu(g.u) ?? "")
-                sonuc.append(DenetimGorseli(kimlik: kimlik, gorsel: g, eser: e, sanatciId: s.id, sanatci: s.ad, akim: s.akim,
-                                            mevcutUrl: k.gorsel.url(g, genislik: 1280), kaynak: kaynak))
+                var x = DenetimGorseli(eser: e, gorsel: g, adresler: k.gorsel, sanatci: s.ad, akim: s.akim)
+                guard goruldu.insert(x.kimlik).inserted else { continue }
+                x.sanatciId = s.id
+                sonuc.append(x)
             }
         }
         return sonuc

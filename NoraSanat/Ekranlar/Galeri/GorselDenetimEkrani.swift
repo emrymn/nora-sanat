@@ -71,8 +71,38 @@ final class GorselIsaretDeposu {
     }
 }
 
+/// Z19b: eser detayındaki derece şeridi (Emre: "bu derecelendirme şeyleri yok"). Aynı kayıt; aynı düğme işareti kaldırır.
+struct GorselDereceSeridi: View {
+    let gorsel: DenetimGorseli
+    var titresim = true
+    @State private var depo = GorselIsaretDeposu.shared
+
+    var body: some View {
+        let secili = depo.isaretler.puan(gorsel.kimlik)
+        HStack(spacing: 5) {
+            ForEach(GorselPuani.allCases, id: \.self) { p in
+                let bu = secili == p
+                Button {
+                    Titresim.secim(acik: titresim)
+                    depo.degistir(gorsel, p)
+                } label: {
+                    Text(p.ad).font(Yazi.sans(12, agirlik: 600, stil: .caption1)).lineLimit(1).minimumScaleFactor(0.75)
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                        .foregroundStyle(bu ? Color.white : p.renk)
+                        .background(Capsule().fill(bu ? p.renk : p.renk.opacity(0.1)))
+                        .overlay(Capsule().stroke(p.renk.opacity(bu ? 0 : 0.45), lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Görsel: \(p.ad)")
+                .accessibilityAddTraits(bu ? .isSelected : [])
+            }
+        }
+    }
+}
+
 /// Puanın rengi: üç iyi derece yeşilden sarıya, Değiştir turuncu, Çıkar kırmızı
-private extension GorselPuani {
+extension GorselPuani {
     var renk: Color {
         switch self {
         case .cokIyi: return Color(red: 0.18, green: 0.55, blue: 0.34)
