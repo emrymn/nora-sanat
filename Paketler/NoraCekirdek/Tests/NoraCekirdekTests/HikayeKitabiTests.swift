@@ -30,7 +30,7 @@ final class HikayeKitabiTests: XCTestCase {
         XCTAssertFalse(l.qidMi)
         XCTAssertEqual(l.yil, "1601")
         XCTAssertTrue(k.eserler["Q2097931"]!.qidMi)
-        XCTAssertEqual(k.eserler["Q318947"]?.yil, "1601")  // sayı olarak yazılmış yıl
+        XCTAssertEqual(k.eserler["Q2293936"]?.yil, "1595")  // sayı olarak yazılmış yıl
         XCTAssertNil(HikayeKitabi.coz(nil).kayitlar["caravaggio"])
         XCTAssertTrue(HikayeKitabi.coz(Data("<html>".utf8)).bosMu)
     }
