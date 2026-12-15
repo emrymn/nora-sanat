@@ -633,7 +633,9 @@ struct HikayeAna: View {
         let l = depo.devamEt
         if !l.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(l, id: \.hikaye.id) { d in
+                ForEach(l, id: \.hikaye.id) { d0 in
+                    // Z15b: dinleme kapalıyken dinlemede kalınan yazı okumaya açılır
+                    let d = Self.sessizse(d0)
                     let s = depo.satir(d.hikaye)
                     let oran = d.dinleme ? dinlemeOrani(d) : d.yer.oran
                     let yuzde = Int((min(1, max(0, oran)) * 100).rounded())
@@ -655,6 +657,13 @@ struct HikayeAna: View {
             .padding(.horizontal, kenar)
             .padding(.top, 14)
         }
+    }
+
+    /// Z15b: dinleme kapalıyken dinlemede kalınan yazı okumaya açılır
+    private static func sessizse(_ d: HikayeVitrini.Devam) -> HikayeVitrini.Devam {
+        var x = d
+        if !SesOzelligi.acik { x.dinleme = false }
+        return x
     }
 
     private func dinlemeOrani(_ d: HikayeVitrini.Devam) -> Double {

@@ -108,7 +108,7 @@ struct SanatciKapagi: View {
                         Text(p.ilk).font(Yazi.okuma(40, italik: true, stil: .title1))
                             .foregroundStyle(Color(r.murekkep))
                     }
-                    if kayit?["dil"]?.metin != nil { hoparlor(r) }
+                    if SesOzelligi.acik, kayit?["dil"]?.metin != nil { hoparlor(r) }
                 }
                 .birKezBelir(0.35, dy: 12, sure: 0.48)
                 Text(p.son).font(Yazi.serif(62, stil: .largeTitle)).tracking(-1.5)

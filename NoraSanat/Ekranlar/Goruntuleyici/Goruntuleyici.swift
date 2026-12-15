@@ -565,7 +565,7 @@ public struct Goruntuleyici: View {
 
             Spacer()
 
-            if !gizli {
+            if !gizli && SesOzelligi.acik {
                 // Y1: yer varsa yazıyla, yoksa yalnız simge
                 Button {
                     dinleAcik = true

@@ -233,7 +233,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z11b | Yana kaydırma (Emre, telefonda): kaydırınca kart açılmaz (Çalış kapağı/başlığı/okları, Konular, Başyapıtlar); Çalış dönemleri ve Başyapıtlar öne çıkanları parmağı izler | K | Z10b | 1 | birleşti (#135, 2026-12-14) |
 | Z14a | Galeri › Başyapıtlar yeni tasarımı 1/2 (Basyapitlar-Claude, Basyapitlar-11.html): öne çıkanlar başlığı (beş eser, kaydırma, ilerleme çizgisi, kaydet), yapışkan araç çubuğu, arama penceresi (bölüme atla, arama, akım, sıralama, kaydedilenler), kompakt görünüm, 6 karşılaşma + 42 tematik bölüm, koyu ayrıntı | K | Z11c | 1 | birleşti (#139, 2026-12-14) |
 | Z14b | Galeri › Başyapıtlar yeni tasarımı 2/2 (Basyapitlar-Claude): 11 keşif (aynalar, Monet paleti, Büyük Dalga çizgileri, gökyüzleri, Klimt altını, Atina Okulu perspektifi, Dürer'in karesi, Bruegel mevsimleri, Seurat büyüteci, Felemenk Atasözleri, Âdem'in parmakları), "Yeni keşifler" atlaması | K | Z14a | 1 | birleşti (#140, 2026-12-15) |
-| Z15 | Atlas toplu metinler (Emre: Atlas-Toplu-Metinler + Atlas-Basyapit-Redaksiyon): içerik sanat-atlasi'de ayrı dalda (Galeri metinleri, 153 biyografi + 155 eser notu, başyapıt redaksiyonu, `data/hikaye_kitabi.json`); uygulamada hikâyelerin kısa/uzun sürümü, satır içi görseller, dönüm noktası; biyografinin altında eser görselleri | K | Z14b | 1 | PR açık |
+| Z15 | Atlas toplu metinler (Emre: Atlas-Toplu-Metinler + Atlas-Basyapit-Redaksiyon): içerik sanat-atlasi'de ayrı dalda (Galeri metinleri, 153 biyografi + 155 eser notu, başyapıt redaksiyonu, `data/hikaye_kitabi.json`); uygulamada hikâyelerin kısa/uzun sürümü, satır içi görseller, dönüm noktası; biyografinin altında eser görselleri | K | Z14b | 1 | birleşti (#141, 2026-12-15) |
+| Z15b | Dinleme özelliklerini gizle (Emre: seslendirme yeniden yapılana dek): bütün Dinle/kulaklık/hoparlör girişleri `SesOzelligi.acik` bayrağına bağlı, kod silinmedi | K | Z15 | 1 | PR açık |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1668,6 +1669,12 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Ses:** eski kayıtlar metnin sha1'iyle anıldığından yeni metinle eşleşmez, otomatik çalmaz: hikâyelerde 4748 paragraftan 3'ünün kaydı var (sanatçı hikâyesinde sistem sesi, dizi bölümünde Dinle gizli); biyografi ve yeni eser notlarında kayıt yok; eski ayrıntı notlarının 1180 kaydı ve eser notlarının 85 kaydı artık kullanılmıyor.
 - **Görülmedi:** simülatör/telefon; Z15-1…4. İçerik canlıya gitmedikçe (sanat-atlasi main) uygulama eski metinleri gösterir.
 
+
+### Z15b · Dinleme özellikleri gizli (Claude)
+**Devir notu:** Claude, 2026-12-15 · dal `claude/Z15b-dinleme-gizli`. Emre: "dinleme özelliği olan her şeyi çıkar, kulaklık sembolü falan; seslendirmeyi yapınca geri koyarız". Z15 metinleriyle eski kayıtlar uyuşmuyor.
+- **Ne yapıldı:** `NoraSanat/Kabuk/SesOzelligi.swift` (`acik = false`). Bağlananlar: `HikayeDeposu.dinlenebilir` (hikâye okuma, öne çıkan kapak, sanatçı kartı, dizi satırları), "Devam et"te dinlemede kalınan yazı okumaya açılır, dizi rozetinde kulaklık yerine kitap; Görüntüleyici ve eser detayı "Dinleyerek bak"/"Dinle"; Bugün kapağı ve menüsü; Galeri ve Bugün'de adın okunuşu (hoparlör).
+- **Geri getirmek:** `SesOzelligi.acik = true`; başka değişiklik gerekmez. Ses kodu ve CI kancaları (`-ekran dinle`) yerinde.
+- **Görülmedi:** simülatör/telefon; Z15b-1.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması

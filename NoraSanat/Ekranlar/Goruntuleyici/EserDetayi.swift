@@ -475,10 +475,10 @@ struct EserDetayi: View {
                     eylem(DetaySimgesi.tara, "\(k.noktalar.count) \(k.birim)") { ozelInceleme = nil; incelemeyeGec(0) }
                         .accessibilityHint("Ayrıntıları sırayla gösterir")
                 }
-                if k != nil && baglam != nil {
+                if k != nil && baglam != nil && SesOzelligi.acik {
                     Rectangle().fill(renk.cizgi).frame(width: 1, height: 40)
                 }
-                if baglam != nil {
+                if baglam != nil && SesOzelligi.acik {
                     eylem(DetaySimgesi.kulaklik, "Dinle") { dinleAcik = true }
                         .accessibilityHint("Eseri sesli rehberle anlatır")
                 }

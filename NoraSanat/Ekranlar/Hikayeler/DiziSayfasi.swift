@@ -468,7 +468,7 @@ struct DiziSayfasi: View {
             .foregroundStyle(c.dogru)
         case .yarim(let dk, let dinleme):
             HStack(spacing: 4) {
-                Image(systemName: dinleme ? "headphones" : "book")
+                Image(systemName: dinleme && SesOzelligi.acik ? "headphones" : "book")
                     .font(.system(size: 10.5, weight: .semibold))
                 Text("\(dk) dk kaldı")
                     .font(Yazi.sans(11.5, agirlik: 600))

@@ -146,15 +146,17 @@ struct BugunKagidi: View {
       .accessibilityElement(children: .combine)
       .accessibilityLabel(s.tablo.sanatci)
       .accessibilityAddTraits(.isHeader)
-      Button(action: ad) {
-        TonIkon(simge: .ses).foregroundStyle(TonRenk.vurgu)
-          .frame(width: 44, height: 44)
-          .overlay(Circle().strokeBorder(TonRenk.hex("#ab835a", 0x7a / 255), lineWidth: 1))
-          .contentShape(Circle())
+      if SesOzelligi.acik {
+        Button(action: ad) {
+          TonIkon(simge: .ses).foregroundStyle(TonRenk.vurgu)
+            .frame(width: 44, height: 44)
+            .overlay(Circle().strokeBorder(TonRenk.hex("#ab835a", 0x7a / 255), lineWidth: 1))
+            .contentShape(Circle())
+        }
+        .buttonStyle(TonBasma())
+        .accessibilityLabel("Adını dinle")
+        .accessibilityHint(ipa.map { "Okunuşu: " + $0 } ?? "")
       }
-      .buttonStyle(TonBasma())
-      .accessibilityLabel("Adını dinle")
-      .accessibilityHint(ipa.map { "Okunuşu: " + $0 } ?? "")
     }
   }
 
