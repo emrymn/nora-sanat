@@ -20,6 +20,10 @@ struct GaleriMenusu: View {
     let satirlar: [GaleriMenuSatiri]
     /// nil: yalnız kapat
     let sec: (GaleriBolumu?) -> Void
+    /// Z19: menünün altındaki "Görsel denetimi" (Emre'nin görselleri işaretleme aracı); nil ise satır yok.
+    /// Çağrılınca menü kapanır, denetim menü kapandıktan sonra açılır (`GaleriSekmesi`).
+    var denetim: (() -> Void)? = nil
+    var denetimNotu = ""
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketAz
     @State private var acik = false
@@ -72,6 +76,7 @@ struct GaleriMenusu: View {
             .padding(.leading, 23).padding(.trailing, 12)
             VStack(spacing: 0) {
                 ForEach(satirlar) { s in satir(s) }
+                if denetim != nil { denetimSatiri }
             }
             .padding(.horizontal, 22).padding(.bottom, 19)
         }
@@ -124,6 +129,32 @@ struct GaleriMenusu: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(s.bolum.ad), \(s.not)")
         .accessibilityAddTraits(bu ? .isSelected : [])
+    }
+
+    /// Z19: bölüm satırlarından küçük, ayraçlı tek satır (tasarımın dört satırı değişmez)
+    private var denetimSatiri: some View {
+        let r = tema.renkler
+        return Button {
+            guard !kapaniyor else { return }
+            denetim?()
+            kapat(nil)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "checklist").font(.system(size: 15))
+                Text("Görsel denetimi").font(Yazi.sans(15, stil: .subheadline))
+                Spacer()
+                if !denetimNotu.isEmpty {
+                    Text(denetimNotu).font(Yazi.okuma(14, italik: true, stil: .footnote))
+                }
+                GaleriIkon(simge: .ileri, boyut: 14, kalinlik: 1.4)
+            }
+            .foregroundStyle(Color(r.murekkep2))
+            .frame(minHeight: 48)
+            .overlay(alignment: .top) { Ayrac() }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(denetimNotu.isEmpty ? "Görsel denetimi" : "Görsel denetimi, \(denetimNotu)")
     }
 
     private func kapat(_ b: GaleriBolumu?) {

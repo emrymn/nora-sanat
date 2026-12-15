@@ -237,6 +237,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z15b | Dinleme özelliklerini gizle (Emre: seslendirme yeniden yapılana dek): bütün Dinle/kulaklık/hoparlör girişleri `SesOzelligi.acik` bayrağına bağlı, kod silinmedi | K | Z15 | 1 | birleşti (#142, 2026-12-15) |
 | Z16 | Bugün ve Hikâyeler düzeltmeleri (Emre, 2026-12-15): Bugün'de bir kaydırma en çok bir not; karşılaştırmada soldaki resim; hikâye başındaki çift süs ve boşluk; Hikâyeler kapaklarında eserin odağı, öne çıkanlar her gün değişir, tam ekran kapak en büyük kopyadan | K | Z15b | 1 | PR açık |
 | Z17 | Başyapıtlar detayında ışık animasyonu (Emre: Atlas-Metinler-ve-Animasyon-Claude.zip, 05-Animasyon): Yakın okuma kapağında açılışta bir kez; dört esere özel hareket, kalanında ilk üç ayrıntı bölgesi. Paketin 01–04 metinleri Z15'te zaten uygulanmıştı (içerikte değişiklik yok) | K | Z16 | 1 | PR açık |
+| Z19 | Görsel denetimi (Emre: "çıkar ve değiştir butonu… iyi, çok iyi ve orta seçenekleri de ekle"): Galeri menüsünden bütün eser görsellerine tek tek bakıp Çok iyi · İyi · Orta · Değiştir · Çıkar işaretleme; telefonda kayıt; dışa aktarma (Değiştir → bul.py girdisi, Çıkar → `cikarilan_gorseller.json` anahtarları, hepsi CSV) | K | Z17 | 1 | PR açık |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1690,6 +1691,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Çekirdek** `Basyapit/EserIsigiKurali.swift` (`EserIsigiTests`, gerçek 264 kayıt): dört özel eser, süreler (açılış 4.9 s, seçim 1.55 s), bölgeler (0–1, sol üst; geçersiz nokta sıfır dikdörtgen), gösterilir mi (kayıt yoksa ya da kayıt başka görsel için işaretlenmişse yok).
 - **Ekran:** `Galeri/EserIsigi.swift` paketin SwiftUI taslağı; değişen: her açılışta bir kez (arka plandan dönünce ya da ekran dönünce yeniden başlamaz), uygulamanın Hareketi azalt ayarı da durdurur. `YakinOkuma` kapağında resmin kırpılmamış çerçevesine `.overlay`, aynı kaydırmayla. Kapakta yakınlaştırma ve ayrıntı seçimi yok; seçim hep nil. Tam ekran görüntüleyicide (ayrıntı seçimi orada) bağlanmadı. Web (`Isik.js`) bağlanmadı.
 - **Görülmedi:** simülatör/telefon; Z17-1. Dört özel eser farklı ekran boyutlarında görsel olarak incelenmedi.
+
+### Z19 · Görsel denetimi (Claude)
+**Devir notu:** Claude, 2026-12-15 · dal `claude/project-thread-k9w9vn`. Emre: "uygulamaya çıkar ve değiştir butonu ekle, ben bütün resimlere tek tek bakacağım… bunları kaydeden bir sistem ayarla", sonra "iyi, çok iyi ve orta seçenekleri de ekle, bunları daha sonra kullanırız". Sitede yok.
+- **Çekirdek** `Galeri/GorselDenetimi.swift` (`GorselDenetimiTests`): `GorselDenetimSirasi.liste` her eserin gösterilen görseli (`secilen`, kötü işaretleri dışında), akımlar → sanatçılar → eserler sırasıyla, tekil; kimlik = yerel ad (16 hex). `GorselIsaretleri` (aynı düğme işareti kaldırır, JSON kaydı, sayılar) ve üç dışa aktarma: `degistirCSV` (sanat-atlasi `scripts/gorsel_bul/bul.py` `SUTUNLAR`, grup = degistir), `cikarJSON` (`data/cikarilan_gorseller.json` biçimi, eserler.js `cikarAnahtari`), `tumuCSV` (puanlar dahil). Kâhin: `bul.py liste` (sanat-atlasi PR #318, 447f4ca) aynı örnek dosyalarla, her 20. satır (`Ornekler/gorsel_denetimi/bul_liste.json`): kimlik, `mevcut_url`, `kaynak`, wikidata.
+- **Ekran** `Galeri/GorselDenetimEkrani.swift`: Galeri menüsünün altında küçük "Görsel denetimi" satırı (dört bölüm satırı değişmedi). Görsel (1280 px), künye, beş düğme; işaretleyince sıradakine (varsayılan: sıradaki işaretsiz) geçer; yana kaydırma ve ‹ › komşu görsel; iki dokunuş görüntüleyicide yakından bakış; sanatçıya atlama (işaretli/toplam); dışa aktarma sayfası (sayılar + dört dosya paylaşma). Kayıt `Application Support/GorselDenetimi/gorsel_isaretleri.json`, son bakılan görsel UserDefaults `gorselDenetimiSon`.
+- **Bilerek yok:** uygulama hiçbir görseli kendisi gizlemez/silmez, R2'ye yazmaz. `cikarilacaklar.json` siteye elle eklenir (sonra yayın); `degistir.csv` ile `python3 scripts/gorsel_bul/bul.py calistir degistir.csv`. Ayarlar'da gizleme anahtarı yok (tek kullanıcı; Galeri dışına dokunulmadı).
+- **Görülmedi:** simülatör/telefon; Z19-1…3. Linux'ta Swift yok: çekirdek testleri yalnız CI'da.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
