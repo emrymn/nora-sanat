@@ -97,7 +97,10 @@ private struct SanatciAkisi: View {
                               geri: eylem.geri, isikDegistir: isikDegistir, hayati: { hayataIn(kaydir) },
                               resim: resim, kapakEseri: enBilinen, eserAc: detayAc)
                     .padding(.horizontal, -BenOlcu.yan)
-                SanatciBiyografisi(s: s, biyografi: galeri.biyografiler[s.id], dersSatirlari: dersSatirlari) {
+                SanatciBiyografisi(s: s, biyografi: galeri.biyografiler[s.id], dersSatirlari: dersSatirlari,
+                                   eserler: Biyografi.eserleriBul(galeri.biyografiler[s.id]?.eserler ?? [], sanatci: s.id,
+                                                                  eserler: eserler),
+                                   resim: resim, eserAc: { detayAc($0, nil) }) {
                     eylem.git(.akim(s.akim))
                 }
                 .padding(.top, 18)

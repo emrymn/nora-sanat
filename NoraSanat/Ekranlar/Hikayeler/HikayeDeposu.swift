@@ -36,6 +36,11 @@ final class HikayeDeposu {
     private(set) var hikayeler: [SanatciHikayesi] = []
     /// Z4h: data/diziler.json (K3: SiteVerisi ile iner ve önbelleğe alınır)
     private(set) var diziKatalogu = DiziKatalogu.bos
+    /// Z15: data/hikaye_kitabi.json (Atlas toplu metin paketi). Varsa `hikayeler` ve dizi bölümleri kitabın uzun
+    /// sürümü; kısa sürüm (seçki) `kisaSurum` ile. Yoksa eski metinler.
+    private(set) var kitap = HikayeKitabiVerisi()
+    @ObservationIgnored private var kisalar: [String: SanatciHikayesi] = [:]
+    @ObservationIgnored private var qidDizini: [String: (sanatci: String, eser: Eser)]?
     private(set) var katalog: SiteKatalogu?
     private(set) var dizin: SesDizini?
     private(set) var yerler: [String: OkumaYeri] = [:]
@@ -78,16 +83,26 @@ final class HikayeDeposu {
         let site = self.site
         async let veri = site.veri(HikayeVerisi.dosya, zorla: zorla)
         async let diziVeri = site.veri(DiziVerisi.dosya, zorla: zorla)
+        async let kitapVeri = site.veri(HikayeKitabiVerisi.dosya, zorla: zorla)
         async let kat = SayacDeposu.katalogu()
         async let sesDizini = DinleSesKaynagi.shared.dizin()
-        let l = HikayeVerisi.coz(await veri)
-        let dz = DiziVerisi.coz(await diziVeri)
+        let eskiler = HikayeVerisi.coz(await veri)
+        let eskiDiziler = DiziVerisi.coz(await diziVeri)
+        let kt = HikayeKitabiVerisi.coz(await kitapVeri)
+        let l = eskiler.map { kt.hikaye($0, .uzun) ?? $0 }
+        let dz = kt.dizi(eskiDiziler, .uzun)
+        var ks: [String: SanatciHikayesi] = [:]
+        for h in eskiler { if let k = kt.hikaye(h, .kisa) { ks[h.id] = k } }
+        for b in eskiDiziler.bolumler.values { if let k = kt.hikaye(b.hikaye, .kisa) { ks[b.id] = k } }
         let k = await kat
         let d = await sesDizini
         let il = try? await IlerlemeKoprusu.shared.oku()
         eserBellegi = [:]
         satirBellegi = [:]
         sureBellegi = [:]
+        qidDizini = nil
+        kitap = kt
+        kisalar = ks
         katalog = k
         dizin = d
         kotuler = il?.kotuGorseller ?? [:]
@@ -191,6 +206,9 @@ final class HikayeDeposu {
     }
 
     func dinlenebilir(_ h: SanatciHikayesi) -> Bool { HikayeSesi.dinlenebilir(h, dizin: dizin) }
+
+    /// Z15: yazının kısa sürümü (seçki); kitapta yoksa nil
+    func kisaSurum(_ h: SanatciHikayesi) -> SanatciHikayesi? { kisalar[h.id] }
 
     func yaziVeyaBolum(_ id: String) -> SanatciHikayesi? { hikaye(id) ?? diziBolumu(id)?.hikaye }
 
@@ -326,6 +344,7 @@ final class HikayeDeposu {
     /// Z4h: hem `qid` hem `commons` (Wikimedia Commons dosya adı) destekli eser çözücü.
     func eser(_ e: HikayeEseri, varsayilanSanatci sid: String, genislik: Int = 1280) -> HikayeEserBilgisi? {
         let s = e.sanatciKimligi(varsayilan: sid)
+        if let w = e.kitap { return kitapEseri(e, w, sanatci: s, genislik: genislik) }
         if !e.qid.isEmpty { return eser(e.qid, sanatci: s, genislik: genislik) }
         guard let dosya = e.commons, !dosya.isEmpty else { return nil }
         let norm = SiteYazisi.dosyaNormal(dosya)
@@ -356,6 +375,32 @@ final class HikayeDeposu {
             url: GorselAdresleri.url(GorselAdresleri.commonsKucuk(norm, genislik: genislik)),
             yedek: GorselAdresleri.url(SiteYazisi.resimUrl(norm, genislik: 800)),
             oran: nil)
+    }
+
+    /// Z15 · hikâye kitabı: önce katalog (sanatçının eserleri, sonra bütün katalog; QID ile), bulunamazsa paketin
+    /// kendi görseli ve künyesi (anahtar aynen; "london" gibi yardımcı anahtarlar dahil)
+    private func kitapEseri(_ e: HikayeEseri, _ w: HikayeKitabiEseri, sanatci s: String, genislik: Int) -> HikayeEserBilgisi? {
+        if w.qidMi {
+            if let b = eser(w.anahtar, sanatci: s, genislik: genislik) { return b }
+            if let x = qidBul(w.anahtar), let b = eser(w.anahtar, sanatci: x.sanatci, genislik: genislik) { return b }
+        }
+        guard let u = GorselAdresleri.url(w.url) else { return nil }
+        var es = Eser(anahtar: "k:" + w.anahtar, kaynak: "kitap", kaynaklar: ["kitap"], baslik: w.ad, tarih: w.yil,
+                      yil: Int(w.yil), muze: w.muze, kursKonu: nil, qid: w.qidMi ? w.anahtar : nil,
+                      gorseller: [Gorsel(k: "kitap", u: w.url)], pekistirme: false, sl: 0)
+        es.sid = s
+        return HikayeEserBilgisi(eser: es, url: u, yedek: nil, oran: w.oran)
+    }
+
+    private func qidBul(_ q: String) -> (sanatci: String, eser: Eser)? {
+        if qidDizini == nil, let k = katalog {
+            var m: [String: (sanatci: String, eser: Eser)] = [:]
+            for s in k.tumSanatcilar {
+                for e in k.eserler(s.id) { if let x = e.qid, m[x] == nil { m[x] = (s.id, e) } }
+            }
+            qidDizini = m
+        }
+        return qidDizini?[q]
     }
 
     func kapakEseri(_ h: SanatciHikayesi, genislik: Int = 1280) -> HikayeEserBilgisi? {

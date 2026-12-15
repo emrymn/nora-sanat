@@ -65,6 +65,9 @@ struct HikayeOkuma: View {
     /// Z4e: dokunulan eser tam ekranda (hikâyedeki ya da "Daha fazla eser"deki eserler arasında kaydırılır)
     @State private var goruntu: GoruntuSecimi?
     @State private var olcu = OkumaOlcusu()
+    /// Z15 · hikâye kitabı: kısa sürüm (seçki) mi okunuyor? Uzun okuma varsayılan; dinlerken hep uzun (ses ve okuma
+    /// yeri uzun sürümün paragraflarıyla). Kısa okurken okuma yeri yazılmaz.
+    @State private var kisa = false
     /// Okuma içi çalar açık (bu yazı dinleniyor)
     private var dinleme: Bool { calar.hikaye?.id == hikaye.id }
     /// Z4h: dizi bölümü mü, yoksa tek sanatçı hikâyesi mi?
@@ -72,9 +75,14 @@ struct HikayeOkuma: View {
     /// Z4h: ses kaydı yoksa (dizi bölümleri ses eklenene dek) dinle düğmesi gizlenir
     private var dinlenebilir: Bool { depo.dinlenebilir(hikaye) }
 
-    private var bloklar: [HikayeBlogu] { hikaye.bloklar }
-    private var kapak: HikayeEseri? { hikaye.kapakEseri }
-    private var kapakBolumu: Int? { hikaye.bolumler.firstIndex { !$0.eserler.isEmpty } }
+    /// Z15: kitapta kısa sürümü olan yazı (görseller satırlarında; başta ayrı kapak yok)
+    private var kisaSurum: SanatciHikayesi? { depo.kisaSurum(hikaye) }
+    private var kitapMi: Bool { depo.kitap.kayitlar[hikaye.id] != nil }
+    /// Ekrandaki sürüm
+    private var gosterilen: SanatciHikayesi { kisa && !dinleme ? (kisaSurum ?? hikaye) : hikaye }
+    private var bloklar: [HikayeBlogu] { gosterilen.bloklar }
+    private var kapak: HikayeEseri? { kitapMi ? nil : hikaye.kapakEseri }
+    private var kapakBolumu: Int? { kitapMi ? nil : hikaye.bolumler.firstIndex { !$0.eserler.isEmpty } }
     private var gece: Bool { okumaTemasi == 0 ? TemaDeposu.shared.renkler.koyu : okumaTemasi == 2 }
     private var b: CGFloat { CGFloat(yaziBoyu) }
 
@@ -192,7 +200,7 @@ struct HikayeOkuma: View {
             Button { kapat() } label: { HikayeIkon(simge: .geri, boyut: 21, kalinlik: 1.55) }
                 .buttonStyle(HikayeKagitDugmesi())
                 .accessibilityLabel(diziMi ? "Diziye dön" : "Hikâyelere dön")
-            Text("\(s.okumaDk) dk okuma")
+            Text("\(kisa && !dinleme ? HikayeAkisi.okumaDakikasi(kelime: gosterilen.kelime) : s.okumaDk) dk okuma")
                 .font(HikayeYazi.outfit(14))
                 .foregroundStyle(c.yazi)
                 .lineLimit(1)
@@ -289,10 +297,44 @@ struct HikayeOkuma: View {
                 dinleSatiri(c, s)
                     .padding(.top, 10)
             }
+            if kitapMi { surumSatiri(c).padding(.top, 12) }
             if let k = kapak { eser(k, c, kapakMi: true) }
             HikayeKurali()
         }
         .padding(.top, 30)
+    }
+
+    /// Z15 · hikâye kitabı (paketin önizlemesindeki gibi): "Kısa oku" / "Uzun okuma" ve varsa "Dönüm noktası ↓"
+    private func surumSatiri(_ c: HikayeRenk) -> some View {
+        let donum = HikayeKitabiVerisi.donumBolumu(gosterilen)
+        return HStack(spacing: 22) {
+            if kisaSurum != nil {
+                Button {
+                    Titresim.secim()
+                    if dinleme { calar.kapat() }
+                    kisa.toggle()
+                    gorunen = "ust"
+                } label: {
+                    Text(kisa ? "Uzun okuma" : "Kısa oku").font(HikayeYazi.outfit(15))
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(kisa ? "Yazının uzun sürümünü açar" : "Yazının kısa sürümünü (seçkiyi) açar")
+                .accessibilityIdentifier("hikaye-surum")
+            }
+            if let d = donum {
+                Button {
+                    Titresim.secim()
+                    withAnimation(.easeInOut(duration: 0.4)) { gorunen = "h\(d)" }
+                } label: {
+                    Text("Dönüm noktası ↓").font(HikayeYazi.outfit(15))
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("hikaye-donum")
+            }
+        }
+        .foregroundStyle(c.pirinc)
     }
 
     /// Ses kaydı olan yazıda başta "Dinle · n dk" (dinlerken "Dinleniyor"); dokununca ekrandaki paragraftan
@@ -313,6 +355,12 @@ struct HikayeOkuma: View {
 
     private func dinleDugmesi() {
         Titresim.dokunus()
+        if kisa && !dinleme {
+            // Ses uzun sürümün; kısa okurken dinlemek uzun sürüme geçer, baştan
+            kisa = false
+            calar.baslat(hikaye, paragraf: nil)
+            return
+        }
         if dinleme {
             calar.degistir()
         } else {
@@ -354,7 +402,7 @@ struct HikayeOkuma: View {
     private func paragraf(_ no: Int, _ metin: String, _ c: HikayeRenk) -> some View {
         let okunan = dinleme && calar.paragraf == no
         let ui = HikayeYazi.uiNews(b)
-        let basi: HikayeTasarimi.ParagrafBasi = (no == 0 && !hikaye.giris.isEmpty && !okunan)
+        let basi: HikayeTasarimi.ParagrafBasi = (no == 0 && (!gosterilen.giris.isEmpty || kitapMi) && !okunan)
             ? HikayeTasarimi.paragrafBasi(metin) : .yok
         return Group {
             switch basi {
@@ -394,7 +442,9 @@ struct HikayeOkuma: View {
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Buradan dinle") {
             guard dinlenebilir else { return }
-            calar.baslat(hikaye, paragraf: no)
+            let k = kisa
+            kisa = false
+            calar.baslat(hikaye, paragraf: k ? nil : no)
         }
     }
 
@@ -789,7 +839,7 @@ struct HikayeOkuma: View {
     /// Ekranın üstündeki bloğa göre okunan paragraf (o bloğun ya da ondan önceki son paragrafın numarası)
     private func ekrandakiParagraf() -> Int {
         guard let g = gorunen else { return 0 }
-        if g == "son" { return max(0, hikaye.paragraflar.count - 1) }
+        if g == "son" { return max(0, gosterilen.paragraflar.count - 1) }
         var son = 0
         for b in bloklar {
             if case .paragraf(let no, _) = b { son = no }
@@ -799,6 +849,7 @@ struct HikayeOkuma: View {
     }
 
     private func yeriYaz(sonda: Bool) {
+        guard !(kisa && !dinleme) else { return }
         let p = ekrandakiParagraf()
         let onceki = depo.yer(hikaye.id)
         let y = HikayeAkisi.ilerle(onceki, paragraf: p, toplam: hikaye.paragraflar.count, sonda: sonda)
