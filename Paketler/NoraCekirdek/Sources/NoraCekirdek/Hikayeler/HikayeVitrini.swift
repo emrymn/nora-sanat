@@ -66,6 +66,21 @@ public enum HikayeVitrini {
         Array(enYeni(l).filter { yerler[$0.id]?.bitti != true }.prefix(enCok))
     }
 
+    /// Günün öne çıkanları (Emre: "öne çıkanlar her gün değişsin"): bitirilmemiş yazılar (en yeniden eskiye) her gün
+    /// `enCok` kaydırılarak sırayla döner; bütün yazılar bitmişse hepsi aynı kuralla. Aynı gün hep aynı liste.
+    /// - Parameter gun: "yyyy-MM-dd" (`GunTarihi.gun`)
+    public static func gununOneCikanlari(_ l: [SanatciHikayesi], yerler: [String: OkumaYeri], gun: String,
+                                         enCok: Int = 5) -> [SanatciHikayesi] {
+        let hepsi = enYeni(l)
+        let acik = hepsi.filter { yerler[$0.id]?.bitti != true }
+        let havuz = acik.isEmpty ? hepsi : acik
+        guard havuz.count > enCok, enCok > 0 else { return havuz }
+        let no = GunTarihi.gunNo(gun) ?? 0
+        let n = havuz.count
+        let bas = ((no * enCok) % n + n) % n
+        return (0..<enCok).map { havuz[(bas + $0) % n] }
+    }
+
     /// "Yeni" etiketi alacak yazılar: son `HikayeAkisi.yeniGun` günde eklenenlerin en yeni `enCok` tanesi (hepsine
     /// "Yeni" yazınca etiket anlamını yitiriyordu).
     public static func yeniler(_ l: [SanatciHikayesi], bugun: Date = Date(), enCok: Int = 4) -> Set<String> {

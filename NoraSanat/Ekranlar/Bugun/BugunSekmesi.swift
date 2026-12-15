@@ -259,6 +259,8 @@ struct BugunSekmesi: View {
         .modifier(BugunKaymaIzi(icerik: true) { kaydi($0, sahne) })
       }
       .scrollIndicators(.hidden)
+      // Bir kaydırmada en çok bir not (Emre: "yanlışlıkla iki sayfa iniyor")
+      .scrollTargetBehavior(BugunAdimDavranisi(sahne: sahne))
       .modifier(BugunKaymaIzi(icerik: false) { kaydi($0, sahne) })
       .background(TonRenk.komur)
       .onChange(of: hedefBolum) { _, hedef in
@@ -487,6 +489,17 @@ struct BugunSekmesi: View {
   private func git(_ adres: String, _ sekme: Sekme) {
     kabuk.sec(sekme)
     Gezgin.shared.git(adres)
+  }
+}
+
+/// Bırakılan kaydırmayı sahnenin duraklarına yaslar (`BugunSahnesi.yaslanma`): bir el hareketi en çok bir not ilerler,
+/// biyografide kaydırma serbest.
+private struct BugunAdimDavranisi: ScrollTargetBehavior {
+  let sahne: BugunSahnesi
+  func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+    let enCok = max(0, Double(context.contentSize.height - context.containerSize.height))
+    let y = sahne.yaslanma(baslangic: Double(context.originalTarget.rect.minY), hedef: Double(target.rect.minY))
+    target.rect.origin.y = CGFloat(min(max(0, y), enCok))
   }
 }
 

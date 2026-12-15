@@ -126,7 +126,8 @@ struct HikayeListeSayfasi: View {
                     }
                     ForEach(g.1) { h in
                         let s = depo.satir(h)
-                        HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, ust: "\(s.sanatci) · \(s.okumaDk) dk",
+                        HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, odak: depo.kapakOdagi(s, varsayilan: [50, 28]),
+                                         ust: "\(s.sanatci) · \(s.okumaDk) dk",
                                          baslik: h.baslik,
                                          ilerleme: depo.yer(h.id).flatMap { $0.yarim ? $0.oran : nil },
                                          kimlik: "hikaye-\(h.id)") { ac(h.id) }
@@ -203,7 +204,8 @@ struct HikayeKaydedilenler: View {
             let ust = h.dizi != nil
                 ? "\(depo.diziAdi(h) ?? "Dizi") · \(h.bolumSirasi.map { "\($0). bölüm" } ?? s.sanatci)"
                 : "\(s.sanatci) · \(s.okumaDk) dk"
-            HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, ust: ust, baslik: h.baslik,
+            HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, odak: depo.kapakOdagi(s, varsayilan: [50, 28]),
+                             ust: ust, baslik: h.baslik,
                              ilerleme: depo.yer(h.id).flatMap { $0.yarim ? $0.oran : nil },
                              kimlik: "kayitli-\(h.id)") { ac(h.id) }
         }

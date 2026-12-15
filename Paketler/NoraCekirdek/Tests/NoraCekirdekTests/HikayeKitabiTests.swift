@@ -126,4 +126,17 @@ final class HikayeKitabiTests: XCTestCase {
         XCTAssertEqual(h.bloklar, [.araBaslik(bolum: 0, baslik: "Bir", yillar: ""), .paragraf(no: 0, metin: "a"),
                                    .eser(bolum: 0, sira: 0, e1), .paragraf(no: 1, metin: "b"), .eser(bolum: 0, sira: 1, e2)])
     }
+
+    /// Uzun sürüm doğrudan ara başlıkla başlar: başlığın altında ikinci bir kural (ve aradaki boşluk) olmaz.
+    /// Kısa sürüm başlıksız satırlarla başlar: kural kalır.
+    func testBasKurali() throws {
+        let k = try kitap()
+        let uzun = try XCTUnwrap(k.hikaye(eski("caravaggio"), .uzun))
+        guard case .araBaslik = uzun.bloklar.first else { return XCTFail("uzun sürüm ara başlıkla başlar") }
+        XCTAssertFalse(uzun.basKuraliGerekir)
+        let kisa = try XCTUnwrap(k.hikaye(eski("dostluklar-manet-degas", dizi: "dostluklar"), .kisa))
+        XCTAssertTrue(kisa.basKuraliGerekir)
+        // Eski veride giriş paragrafı var: kural kalır
+        XCTAssertTrue(eski("caravaggio").basKuraliGerekir)
+    }
 }

@@ -132,6 +132,12 @@ extension BugunDeposu {
     baglam?.katalog?.gorselAdresi(e, genislik: genislik, kotuler: kotuler)
   }
 
+  /// Birincil adres açılmazsa (ör. R2'de kopya yok) denenecek adres (`katalog.gorsel.yedek`: Commons 800 px)
+  func yedekAdres(_ e: Eser) -> URL? {
+    guard let k = baglam?.katalog, let g = GorselAdresleri.secilen(e, kotuler: kotuler) else { return nil }
+    return GorselAdresleri.url(k.gorsel.yedek(g))
+  }
+
   /// Z13: "Eseri kaydet" (koleksiyon; Galeri'deki Koleksiyonum ile aynı kayıt)
   func koleksiyonDegistir() async -> Bool? {
     guard let e = sayfa?.eser else { return nil }

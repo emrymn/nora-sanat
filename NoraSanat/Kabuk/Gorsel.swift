@@ -21,6 +21,8 @@ struct UzakGorsel: View {
     var odak: [Double]? = nil
     /// Görsel ilk kez gösterildiğinde (bölüm açılışı kapağın yüklenip yüklenmediğine göre oynar)
     var yuklendi: (() -> Void)? = nil
+    /// Elde zaten olan resim (indirilmez; ör. Bugün'de sahnenin yüklediği günün eseri)
+    var hazir: UIImage? = nil
 
     @Environment(\.displayScale) private var olcek
     @Environment(TemaDeposu.self) private var tema
@@ -50,8 +52,9 @@ struct UzakGorsel: View {
                     }
                 }
             }
-            .task(id: "\(url?.absoluteString ?? "")|\(piksel)") {
+            .task(id: "\(url?.absoluteString ?? "")|\(piksel)|\(hazir.map { ObjectIdentifier($0).hashValue } ?? 0)") {
                 guard piksel > 0 else { return }
+                if let hazir { resim = hazir; yuklendi?(); return }
                 if let hazir = GorselCozucu.shared.bellekte(url, piksel) { resim = hazir; yuklendi?(); return }
                 var r = await GorselCozucu.shared.resim(url, piksel: piksel)
                 if r == nil, let yedek { r = await GorselCozucu.shared.resim(yedek, piksel: piksel) }

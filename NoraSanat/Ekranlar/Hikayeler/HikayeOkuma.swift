@@ -299,7 +299,8 @@ struct HikayeOkuma: View {
             }
             if kitapMi { surumSatiri(c).padding(.top, 12) }
             if let k = kapak { eser(k, c, kapakMi: true) }
-            HikayeKurali()
+            // İlk blok ara başlıksa onun kuralı yeter (iki kural arasında boşluk kalmasın)
+            if gosterilen.basKuraliGerekir || kapak != nil { HikayeKurali() }
         }
         .padding(.top, 30)
     }
@@ -751,7 +752,7 @@ struct HikayeOkuma: View {
             ac(b.id)
         } label: {
             HStack(spacing: 13) {
-                UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 30])
+                UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 30]))
                     .frame(width: 68, height: 68)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 0) {
@@ -809,7 +810,7 @@ struct HikayeOkuma: View {
             ac(h.id)
         } label: {
             HStack(spacing: 13) {
-                UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 30])
+                UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 30]))
                     .frame(width: 68, height: 68)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 0) {

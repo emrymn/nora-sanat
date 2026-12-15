@@ -41,6 +41,30 @@ final class HikayeVitriniTests: XCTestCase {
         XCTAssertEqual(HikayeVitrini.oneCikanlar(l, yerler: [:], enCok: 1).map(\.id), ["vincent-van-gogh"])
     }
 
+    /// Öne çıkanlar her gün değişir; aynı gün aynı liste, bitirilenler girmez
+    func testGununOneCikanlariHerGunDoner() throws {
+        let l = try tarihli()  // en yeniden: van gogh, rembrandt, vermeer
+        func f(_ g: String, _ n: Int, _ y: [String: OkumaYeri] = [:]) -> [String] {
+            HikayeVitrini.gununOneCikanlari(l, yerler: y, gun: g, enCok: n).map(\.id)
+        }
+        // 2026-12-15 gün no 20802 (≡ 0 mod 3)
+        XCTAssertEqual(f("2026-12-15", 1), ["vincent-van-gogh"])
+        XCTAssertEqual(f("2026-12-16", 1), ["rembrandt-van-rijn"])
+        XCTAssertEqual(f("2026-12-17", 1), ["johannes-vermeer"])
+        XCTAssertEqual(f("2026-12-18", 1), ["vincent-van-gogh"])
+        XCTAssertEqual(f("2026-12-16", 2), ["johannes-vermeer", "vincent-van-gogh"])
+        XCTAssertEqual(f("2026-12-16", 2), f("2026-12-16", 2))
+        // Havuz `enCok`tan küçükse hepsi, sırayla
+        XCTAssertEqual(f("2026-12-16", 5), ["vincent-van-gogh", "rembrandt-van-rijn", "johannes-vermeer"])
+        let bitti = ["vincent-van-gogh": OkumaYeri(paragraf: 30, toplam: 30, bitti: true)]
+        XCTAssertFalse(f("2026-12-15", 1, bitti).contains("vincent-van-gogh"))
+        XCTAssertEqual(f("2026-12-15", 1, bitti), ["rembrandt-van-rijn"])
+        XCTAssertEqual(f("2026-12-16", 1, bitti), ["johannes-vermeer"])
+        // Hepsi bitmişse hepsi döner
+        let hepsi = Dictionary(uniqueKeysWithValues: l.map { ($0.id, OkumaYeri(paragraf: 1, toplam: 1, bitti: true)) })
+        XCTAssertEqual(f("2026-12-16", 1, hepsi), ["rembrandt-van-rijn"])
+    }
+
     func testYeniEtiketiYalnizEnYenilerde() throws {
         let l = try tarihli()
         XCTAssertEqual(HikayeVitrini.yeniler(l, bugun: gun("2026-11-27"), enCok: 2), ["vincent-van-gogh", "rembrandt-van-rijn"])

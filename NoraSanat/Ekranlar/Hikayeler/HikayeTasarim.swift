@@ -396,7 +396,7 @@ struct HikayeKitabi: View {
         Button { ac(hikaye.id) } label: {
             ZStack(alignment: .top) {
                 HikayeBoya.kapakKoyu
-                UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 30])
+                UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 30]))
                     .frame(width: genislik, height: yukseklik)
                     .clipped()
                 LinearGradient(stops: [.init(color: Color(red: 0.067, green: 0.055, blue: 0.035).opacity(0.73), location: 0),
@@ -496,6 +496,8 @@ struct HikayeKitapRafi: View {
 struct HikayeSatirOgesi: View {
     let kapak: URL?
     var yedek: URL? = nil
+    /// Kırpma odağı (eserin odağı; yoksa [50, 28])
+    var odak: [Double]? = nil
     let ust: String
     let baslik: String
     var ilerleme: Double? = nil
@@ -508,7 +510,7 @@ struct HikayeSatirOgesi: View {
         let r = tema.renkler
         Button(action: eylem) {
             HStack(spacing: 15) {
-                UzakGorsel(url: kapak, icerik: .fill, yedek: yedek, odak: [50, 28])
+                UzakGorsel(url: kapak, icerik: .fill, yedek: yedek, odak: odak ?? [50, 28])
                     .frame(width: 62, height: 81)
                     .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                 VStack(alignment: .leading, spacing: 7) {
@@ -554,7 +556,7 @@ struct HikayeDiziAfisi: View {
             ZStack(alignment: .bottomLeading) {
                 HikayeBoya.kapakKoyu
                 // `filter: sepia(.3) brightness(.7)`
-                UzakGorsel(url: kapak?.url, icerik: .fill, yedek: kapak?.yedek, odak: [50, 35])
+                UzakGorsel(url: kapak?.url, icerik: .fill, yedek: kapak?.yedek, odak: depo.eserOdagi(kapak?.eser, varsayilan: [50, 35]))
                     .saturation(0.76)
                     .colorMultiply(Color(red: 0.74, green: 0.68, blue: 0.58))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

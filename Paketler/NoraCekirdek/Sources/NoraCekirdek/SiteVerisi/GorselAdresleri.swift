@@ -152,6 +152,14 @@ public struct GorselAdresleri: Sendable {
         }
     }
 
+    /// Tam ekran kapak (Hikâyeler'in öne çıkanları; Emre: "kapak fotosu kaliteli olmalı, bozuk çıkmasın"): 1280 px
+    /// kopya telefonda kapağı doldururken büyütülüp bulanıklaşıyordu. Önce en büyük kopya (`yakinKopyalar`), yoksa
+    /// verilen 1280 px adresin (b/) en büyük kopyası (`ustKopya`, ör. hikâye kitabının kendi görselleri); hiçbiri yoksa "".
+    public func kapakKopyasi(_ g: Gorsel?, adres: String) -> String {
+        if let g, let b = yakinKopyalar(g).first { return b }
+        return ustKopya(adres, buyuk: true)
+    }
+
     /// `devasaKaynagi(g)`: en büyük kopya başka kaynaktan (müzeden) geldiyse o kaynağın adı
     public func devasaKaynagi(_ g: Gorsel) -> String {
         guard let ad = yerelAd(g), devasa.contains(ad), let m = muze[ad], m != g.k else { return "" }
