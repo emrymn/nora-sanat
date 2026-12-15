@@ -13,17 +13,26 @@ public struct HikayeEseri: Equatable, Hashable, Sendable {
     public var sanatci: String?
     /// Z4h: katalogda QID'si olmayan heykeltıraş/mimar eserleri için Wikimedia Commons dosya adı
     public var commons: String?
+    /// Z15 · hikâye kitabı: eser bölümün bu sıradaki paragrafının hemen ardından gösterilir (-1: bölüm başlığından
+    /// hemen sonra). nil: eski kural (bölümün i. eseri i. paragraftan sonra).
+    public var sonra: Int?
+    /// Z15 · hikâye kitabı: paketin `works` kaydı (katalogda bulunmayan eserin görseli ve künyesi; anahtarı aynen)
+    public var kitap: HikayeKitabiEseri?
 
-    public init(qid: String = "", bag: String, sanatci: String? = nil, commons: String? = nil) {
+    public init(qid: String = "", bag: String, sanatci: String? = nil, commons: String? = nil, sonra: Int? = nil,
+                kitap: HikayeKitabiEseri? = nil) {
         self.qid = qid
         self.bag = bag
         self.sanatci = sanatci
         self.commons = commons
+        self.sonra = sonra
+        self.kitap = kitap
     }
 
     /// Eserin tekil anahtarı (tekrar ayıklama ve tam ekran görüntüleyici eşleştirme için)
     public var kimlik: String {
         if !qid.isEmpty { return "q:\(qid)" }
+        if let kitap { return "k:\(kitap.anahtar)" }
         if let commons, !commons.isEmpty { return "c:\(SiteYazisi.dosyaNormal(commons).lowercased())" }
         return ""
     }
@@ -36,12 +45,15 @@ public struct HikayeBolumu: Equatable, Sendable {
     public var yillar: String
     public var paragraflar: [String]
     public var eserler: [HikayeEseri]
+    /// Z15 · hikâye kitabı: sanatçının yaşamındaki dönüm noktası (`kind: "turn"`)
+    public var donum: Bool
 
-    public init(baslik: String, yillar: String, paragraflar: [String], eserler: [HikayeEseri]) {
+    public init(baslik: String, yillar: String, paragraflar: [String], eserler: [HikayeEseri], donum: Bool = false) {
         self.baslik = baslik
         self.yillar = yillar
         self.paragraflar = paragraflar
         self.eserler = eserler
+        self.donum = donum
     }
 }
 
@@ -173,7 +185,22 @@ public struct SanatciHikayesi: Equatable, Sendable, Identifiable {
         // Paragrafı ve eseri olmayan bölüm ekranda yok (Rembrandt'ın verisinde boş bir "Kapanış" bölümü var; başlığı
         // yine de okunur: ses_uret.py öyle kaydetti)
         for (bi, b) in bolumler.enumerated() where !b.paragraflar.isEmpty || !b.eserler.isEmpty {
-            l.append(.araBaslik(bolum: bi, baslik: b.baslik, yillar: b.yillar))
+            // Z15: kısa sürümün başındaki başlıksız satırlar başlıksız bir bölümde
+            if !b.baslik.isEmpty || !b.yillar.isEmpty {
+                l.append(.araBaslik(bolum: bi, baslik: b.baslik, yillar: b.yillar))
+            }
+            // Z15 · hikâye kitabı: her eser kendi satırının metninin hemen ardından (görseller sona taşınmaz)
+            if b.eserler.contains(where: { $0.sonra != nil }) {
+                let yerli: [(Int, HikayeEseri, Int)] = b.eserler.enumerated().map { ($0.offset, $0.element, $0.element.sonra ?? Int.max) }
+                for (ei, e, _) in yerli where e.sonra.map({ $0 < 0 }) ?? false { l.append(.eser(bolum: bi, sira: ei, e)) }
+                for (pi, p) in b.paragraflar.enumerated() {
+                    l.append(.paragraf(no: no, metin: p))
+                    no += 1
+                    for (ei, e, y) in yerli where y == pi { l.append(.eser(bolum: bi, sira: ei, e)) }
+                }
+                for (ei, e, y) in yerli where y >= b.paragraflar.count { l.append(.eser(bolum: bi, sira: ei, e)) }
+                continue
+            }
             for (pi, p) in b.paragraflar.enumerated() {
                 l.append(.paragraf(no: no, metin: p))
                 no += 1

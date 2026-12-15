@@ -246,6 +246,10 @@ struct SanatciBiyografisi: View {
     let biyografi: Biyografi?
     /// "1853–1890 · Kursta Konu 36" ve seviye satırı
     let dersSatirlari: [String]
+    /// Z15: biyografinin altındaki eserler (anahtar sırasıyla) ve görselleri
+    var eserler: [Eser] = []
+    var resim: GaleriResim?
+    var eserAc: ((Eser) -> Void)?
     let akimaGit: () -> Void
     @Environment(TemaDeposu.self) private var tema
     @State private var tamAcik = false
@@ -289,7 +293,9 @@ struct SanatciBiyografisi: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .sheet(isPresented: $tamAcik) {
-            if let b = biyografi { BiyografiSayfasi(ad: s.ad, b: b).environment(tema) }
+            if let b = biyografi {
+                BiyografiSayfasi(ad: s.ad, b: b, eserler: eserler, resim: resim, eserAc: eserAc).environment(tema)
+            }
         }
     }
 }
@@ -298,6 +304,10 @@ struct SanatciBiyografisi: View {
 struct BiyografiSayfasi: View {
     let ad: String
     let b: Biyografi
+    /// Z15: biyografinin altında eser görselleri (mevcut görsel kaynağından, kırpmasız); dokununca eser detayı
+    var eserler: [Eser] = []
+    var resim: GaleriResim?
+    var eserAc: ((Eser) -> Void)?
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.dismiss) private var kapat
     @Environment(\.openURL) private var adresAc
@@ -312,6 +322,9 @@ struct BiyografiSayfasi: View {
                     ForEach(Array(b.paragraflar.enumerated()), id: \.offset) { _, p in
                         Text(p).font(Yazi.okuma(19)).lineSpacing(6).foregroundStyle(Color(r.murekkep))
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let resim {
+                        ForEach(eserler, id: \.anahtar) { e in eserSatiri(e, resim, r) }
                     }
                     if !b.kaynakAd.isEmpty {
                         Button {
@@ -338,6 +351,34 @@ struct BiyografiSayfasi: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDragIndicator(.visible)
+    }
+
+    /// Z15: kırpmasız eser, altında adı ve yılı; dokununca sayfa kapanır, eserin detayı açılır
+    private func eserSatiri(_ e: Eser, _ resim: GaleriResim, _ r: TemaRenkleri) -> some View {
+        let yil = e.yil.map { SiteYazisi.yilYaz($0) } ?? e.tarih
+        return Button {
+            guard let eserAc else { return }
+            kapat()
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(350))
+                eserAc(e)
+            }
+        } label: {
+            VStack(spacing: 8) {
+                resim.gorsel(e, 1200, kip: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: 420)
+                Text([e.gorunenAd, yil].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(Yazi.okuma(16, italik: true)).foregroundStyle(Color(r.murekkep2))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 10)
+        .accessibilityLabel(e.gorunenAd)
+        .accessibilityHint(eserAc == nil ? "" : "Eserin detayını açar")
     }
 }
 
