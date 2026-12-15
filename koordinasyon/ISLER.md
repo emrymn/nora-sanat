@@ -237,7 +237,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z15b | Dinleme özelliklerini gizle (Emre: seslendirme yeniden yapılana dek): bütün Dinle/kulaklık/hoparlör girişleri `SesOzelligi.acik` bayrağına bağlı, kod silinmedi | K | Z15 | 1 | birleşti (#142, 2026-12-15) |
 | Z16 | Bugün ve Hikâyeler düzeltmeleri (Emre, 2026-12-15): Bugün'de bir kaydırma en çok bir not; karşılaştırmada soldaki resim; hikâye başındaki çift süs ve boşluk; Hikâyeler kapaklarında eserin odağı, öne çıkanlar her gün değişir, tam ekran kapak en büyük kopyadan | K | Z15b | 1 | PR açık |
 | Z17 | Başyapıtlar detayında ışık animasyonu (Emre: Atlas-Metinler-ve-Animasyon-Claude.zip, 05-Animasyon): Yakın okuma kapağında açılışta bir kez; dört esere özel hareket, kalanında ilk üç ayrıntı bölgesi. Paketin 01–04 metinleri Z15'te zaten uygulanmıştı (içerikte değişiklik yok) | K | Z16 | 1 | PR açık |
-| Z19 | Görsel denetimi (Emre: "çıkar ve değiştir butonu… iyi, çok iyi ve orta seçenekleri de ekle"): Galeri menüsünden bütün eser görsellerine tek tek bakıp Çok iyi · İyi · Orta · Değiştir · Çıkar işaretleme; telefonda kayıt; dışa aktarma (Değiştir → bul.py girdisi, Çıkar → `cikarilan_gorseller.json` anahtarları, hepsi CSV) | K | Z17 | 1 | PR açık (#144) |
+| Z19 | Görsel denetimi (Emre: "çıkar ve değiştir butonu… iyi, çok iyi ve orta seçenekleri de ekle"): Galeri menüsünden bütün eser görsellerine tek tek bakıp Çok iyi · İyi · Orta · Değiştir · Çıkar işaretleme; telefonda kayıt; dışa aktarma (Değiştir → bul.py girdisi, Çıkar → `cikarilan_gorseller.json` anahtarları, hepsi CSV) | K | Z17 | 1 | birleşti (#144, 2026-12-15) |
+| Z19b | Görsel denetimi düzeltmeleri (Emre, telefonda): eser detayında beş derece düğmesi, detaydan siyah tam ekran görüntüleyici (⤢); Berlinghieri sitede çıkarıldı (sanat-atlasi #319) | K | Z19 | 1 | PR açık |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1698,6 +1699,8 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Ekran** `Galeri/GorselDenetimEkrani.swift`: Galeri menüsünün altında küçük "Görsel denetimi" satırı (dört bölüm satırı değişmedi). Görsel (1280 px), künye, beş düğme; işaretleyince sıradakine (varsayılan: sıradaki işaretsiz) geçer; yana kaydırma ve ‹ › komşu görsel; iki dokunuş görüntüleyicide yakından bakış; sanatçıya atlama (işaretli/toplam); dışa aktarma sayfası (sayılar + dört dosya paylaşma). Kayıt `Application Support/GorselDenetimi/gorsel_isaretleri.json`, son bakılan görsel UserDefaults `gorselDenetimiSon`.
 - **Bilerek yok:** uygulama hiçbir görseli kendisi gizlemez/silmez, R2'ye yazmaz. `cikarilacaklar.json` siteye elle eklenir (sonra yayın); `degistir.csv` ile `python3 scripts/gorsel_bul/bul.py calistir degistir.csv`. Ayarlar'da gizleme anahtarı yok (tek kullanıcı; Galeri dışına dokunulmadı).
 - **Görülmedi:** simülatör/telefon; Z19-1…3. Linux'ta Swift yok: çekirdek testleri yalnız CI'da.
+
+- **Z19b** (aynı gün, Emre ekran görüntüleriyle: "berlingeriyi toptan çıkar, sanatçı sayfasında tam ekran bakamıyorum, derecelendirme şeyleri yok"): `EserDetayi`'de rayın altında `GorselDereceSeridi` (aynı kayıt; yanıt gizliyken yok) ve rayda ⤢ ile `Goruntuleyici` (Z5d'de kalkan siyah tam ekran; kapanınca detay o esere geçer). `DenetimGorseli(eser:gorsel:adresler:sanatci:akim:)` sıradakiyle aynı kimlik (`testDetaydakiGorselSiradakiyleAyni`). Berlinghieri: sanat-atlasi `eser_turleri.json` `ana_ugras_disi` (#319), uygulamada kod yok; site yayınlanınca kaybolur. Goruntuleyici klasörüne Emre'nin açık isteğiyle dokunuldu.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)

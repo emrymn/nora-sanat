@@ -99,6 +99,8 @@ struct EserDetayi: View {
     @State private var hedef: CGRect = .zero
     @State private var metinBoyu: CGFloat = 0
     @State private var kapaniyor = false
+    /// Z19b: siyah tam ekran görüntüleyici (Emre: "sanatçı sayfasında tam ekran bakamıyorum")
+    @State private var tamEkran = false
 
     init(eserler: [Eser], baslangic: Int, sanatci: String, akim: String, resim: EserGorselKaynagi, kaynak: CGRect? = nil,
          gizli: Bool = false, donusAdi: String = "Galeriye dön",
@@ -183,6 +185,13 @@ struct EserDetayi: View {
         .onAppear(perform: ac)
         .fullScreenCover(isPresented: $dinleAcik) {
             if let e = eser, let b = baglam { DinleEkrani(eser: e, baglam: b, gorsel: gorsel) }
+        }
+        .background {
+            Color.clear.fullScreenCover(isPresented: $tamEkran) {
+                Goruntuleyici(eserler: eserler, baslangic: i, gizli: gizli, baglam: baglam,
+                              kapaninca: { yeni in if !gizli, eserler.indices.contains(yeni), yeni != i { git(yeni) } })
+                    .environment(tema)
+            }
         }
         .accessibilityAction(.escape) { kapatDugmesi() }
     }
@@ -273,6 +282,12 @@ struct EserDetayi: View {
                         .padding(.top, kisa ? 2 : 10)
                     Group {
                         ray(W: W, kisa: kisa)
+                        // Z19b: görsel derecesi (Görsel denetimiyle aynı kayıt); yanıt gizliyken yok
+                        if !gizli, let dg = denetimGorseli(e) {
+                            GorselDereceSeridi(gorsel: dg)
+                                .padding(.horizontal, yan(W))
+                                .padding(.bottom, 6)
+                        }
                         if gizli {
                             Text("Yanıtladıktan sonra eserin adı ve açıklaması burada görünür.")
                                 .font(Yazi.okuma(17, italik: true, stil: .body))
@@ -374,7 +389,13 @@ struct EserDetayi: View {
             }
     }
 
-    /// `#rail`: ‹ · Yakınlaştır / Tümünü göster · ›
+    /// Z19b: derece düğmelerinin görseli (detayda gösterilen görsel)
+    private func denetimGorseli(_ e: Eser) -> DenetimGorseli? {
+        guard let g = gorsel, let b = baglam else { return nil }
+        return DenetimGorseli(eser: e, gorsel: g, adresler: b.gorselAdresleri, sanatci: sanatci, akim: akim)
+    }
+
+    /// `#rail`: ‹ · Yakınlaştır / Tümünü göster · ⤢ · ›
     private func ray(W: CGFloat, kisa: Bool) -> some View {
         let kutu = (w: Double(hedef.width), h: Double(hedef.height))
         return HStack(spacing: 10) {
@@ -396,6 +417,13 @@ struct EserDetayi: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // Z19b: tam ekran (çimdikle yakınlaşma, yana kaydırınca eserler)
+            Button { tamEkran = true } label: {
+                Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 14, weight: .regular))
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Tam ekran")
             Spacer(minLength: 0)
             Button { git(i + 1) } label: {
                 GaleriIkon(simge: .ileri, boyut: 21, kalinlik: 1.45).frame(width: 44, height: 44).contentShape(Rectangle())
