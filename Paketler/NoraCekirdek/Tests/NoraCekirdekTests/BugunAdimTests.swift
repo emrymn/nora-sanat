@@ -17,7 +17,7 @@ final class BugunAdimTests: XCTestCase {
         let s = sahne()
         XCTAssertEqual(s.adim, 625)
         XCTAssertEqual(s.notSayisi, 4)
-        XCTAssertEqual(s.duraklar, [0, 625, 1250, 1875, 2500, 2500 + 844])
+        XCTAssertEqual(s.duraklar, [0, 625, 1250, 1875, 2500, 3344])
         XCTAssertEqual(s.duraklar.last, s.kagitUstu)
     }
 
