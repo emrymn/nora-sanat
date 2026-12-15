@@ -38,7 +38,7 @@ final class HikayeDeposu {
     private(set) var diziKatalogu = DiziKatalogu.bos
     /// Z15: data/hikaye_kitabi.json (Atlas toplu metin paketi). Varsa `hikayeler` ve dizi bölümleri kitabın uzun
     /// sürümü; kısa sürüm (seçki) `kisaSurum` ile. Yoksa eski metinler.
-    private(set) var kitap = HikayeKitabi()
+    private(set) var kitap = HikayeKitabiVerisi()
     @ObservationIgnored private var kisalar: [String: SanatciHikayesi] = [:]
     @ObservationIgnored private var qidDizini: [String: (sanatci: String, eser: Eser)]?
     private(set) var katalog: SiteKatalogu?
@@ -83,12 +83,12 @@ final class HikayeDeposu {
         let site = self.site
         async let veri = site.veri(HikayeVerisi.dosya, zorla: zorla)
         async let diziVeri = site.veri(DiziVerisi.dosya, zorla: zorla)
-        async let kitapVeri = site.veri(HikayeKitabi.dosya, zorla: zorla)
+        async let kitapVeri = site.veri(HikayeKitabiVerisi.dosya, zorla: zorla)
         async let kat = SayacDeposu.katalogu()
         async let sesDizini = DinleSesKaynagi.shared.dizin()
         let eskiler = HikayeVerisi.coz(await veri)
         let eskiDiziler = DiziVerisi.coz(await diziVeri)
-        let kt = HikayeKitabi.coz(await kitapVeri)
+        let kt = HikayeKitabiVerisi.coz(await kitapVeri)
         let l = eskiler.map { kt.hikaye($0, .uzun) ?? $0 }
         let dz = kt.dizi(eskiDiziler, .uzun)
         var ks: [String: SanatciHikayesi] = [:]

@@ -6,10 +6,10 @@ import XCTest
 /// Gauguin, "Kesilen Portre" dizi bölümü) ve eserleri. Beklenen sayılar paketin kuralının Python karşılığıyla
 /// (başlıklı satır yeni bölüm, başlıksız satır devam, eser satırının metninden hemen sonra) aynı dosyadan alındı.
 final class HikayeKitabiTests: XCTestCase {
-    private func kitap() throws -> HikayeKitabi {
+    private func kitap() throws -> HikayeKitabiVerisi {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "hikaye_kitabi", withExtension: "json",
                                                   subdirectory: "Ornekler/hikaye_kitabi"))
-        return HikayeKitabi.coz(try Data(contentsOf: url))
+        return HikayeKitabiVerisi.coz(try Data(contentsOf: url))
     }
 
     private func eski(_ id: String, dizi: String? = nil) -> SanatciHikayesi {
@@ -31,8 +31,8 @@ final class HikayeKitabiTests: XCTestCase {
         XCTAssertEqual(l.yil, "1601")
         XCTAssertTrue(k.eserler["Q2097931"]!.qidMi)
         XCTAssertEqual(k.eserler["Q2293936"]?.yil, "1595")  // sayı olarak yazılmış yıl
-        XCTAssertNil(HikayeKitabi.coz(nil).kayitlar["caravaggio"])
-        XCTAssertTrue(HikayeKitabi.coz(Data("<html>".utf8)).bosMu)
+        XCTAssertNil(HikayeKitabiVerisi.coz(nil).kayitlar["caravaggio"])
+        XCTAssertTrue(HikayeKitabiVerisi.coz(Data("<html>".utf8)).bosMu)
     }
 
     func testSurumlerAyriVeSiraKorunur() throws {
@@ -40,7 +40,7 @@ final class HikayeKitabiTests: XCTestCase {
         func say(_ id: String, _ s: HikayeKitabiKaydi.Surum) throws -> (Int, Int, Int, Int?, Int) {
             let h = try XCTUnwrap(k.hikaye(eski(id), s))
             return (h.bolumler.count, h.paragraflar.count, h.bolumler.flatMap(\.eserler).count,
-                    HikayeKitabi.donumBolumu(h), h.kelime)
+                    HikayeKitabiVerisi.donumBolumu(h), h.kelime)
         }
         XCTAssertTrue(try say("caravaggio", .uzun) == (7, 78, 23, 4, 2699))
         XCTAssertTrue(try say("caravaggio", .kisa) == (11, 30, 11, 6, 831))

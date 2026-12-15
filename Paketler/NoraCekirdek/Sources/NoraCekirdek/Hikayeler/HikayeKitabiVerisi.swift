@@ -28,7 +28,7 @@ public struct HikayeKitabiEseri: Equatable, Hashable, Sendable {
     }
 
     /// Wikidata kimliği mi (Q + rakam)? Öbür anahtarlar ("london", "c3832…") yardımcı anahtardır.
-    public var qidMi: Bool { HikayeKitabi.qidMi(anahtar) }
+    public var qidMi: Bool { HikayeKitabiVerisi.qidMi(anahtar) }
 
     /// Görselin en/boy oranı
     public var oran: Double? {
@@ -75,7 +75,7 @@ public struct HikayeKitabiKaydi: Equatable, Sendable {
 }
 
 /// Ayrıştırılmış dosya
-public struct HikayeKitabi: Equatable, Sendable {
+public struct HikayeKitabiVerisi: Equatable, Sendable {
     public static let dosya = "hikaye_kitabi.json"
     /// Bölüm başındaki küçük yazı: dönüm noktası satırında `"Dönüm noktası · <dönem>"`
     public static let donumEtiketi = "Dönüm noktası"
@@ -95,8 +95,8 @@ public struct HikayeKitabi: Equatable, Sendable {
     }
 
     /// Dosya okunamazsa ya da bozuksa boş kitap (uygulama eski hikâyelerle sürer)
-    public static func coz(_ veri: Data?) -> HikayeKitabi {
-        guard let v = veri, let j = try? JSONDeger.coz(v) else { return HikayeKitabi() }
+    public static func coz(_ veri: Data?) -> HikayeKitabiVerisi {
+        guard let v = veri, let j = try? JSONDeger.coz(v) else { return HikayeKitabiVerisi() }
         func metin(_ d: JSONDeger?) -> String {
             guard let d else { return "" }
             if case .bos = d { return "" }
@@ -131,7 +131,7 @@ public struct HikayeKitabi: Equatable, Sendable {
             guard !k.uzun.isEmpty || !k.kisa.isEmpty else { continue }
             kayitlar[id] = k
         }
-        return HikayeKitabi(kayitlar: kayitlar, eserler: eserler)
+        return HikayeKitabiVerisi(kayitlar: kayitlar, eserler: eserler)
     }
 
     /// Satırlar → bölümler. Başlıklı satır yeni bölüm açar (dönüm noktasında yıllar satırı "Dönüm noktası · dönem");

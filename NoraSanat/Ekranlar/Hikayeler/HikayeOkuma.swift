@@ -306,7 +306,7 @@ struct HikayeOkuma: View {
 
     /// Z15 · hikâye kitabı (paketin önizlemesindeki gibi): "Kısa oku" / "Uzun okuma" ve varsa "Dönüm noktası ↓"
     private func surumSatiri(_ c: HikayeRenk) -> some View {
-        let donum = HikayeKitabi.donumBolumu(gosterilen)
+        let donum = HikayeKitabiVerisi.donumBolumu(gosterilen)
         return HStack(spacing: 22) {
             if kisaSurum != nil {
                 Button {
