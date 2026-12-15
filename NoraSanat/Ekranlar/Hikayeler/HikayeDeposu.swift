@@ -205,7 +205,7 @@ final class HikayeDeposu {
         DiziKurallari.donemSanatcisi(d, katalog: diziKatalogu).flatMap(donem)
     }
 
-    func dinlenebilir(_ h: SanatciHikayesi) -> Bool { HikayeSesi.dinlenebilir(h, dizin: dizin) }
+    func dinlenebilir(_ h: SanatciHikayesi) -> Bool { SesOzelligi.acik && HikayeSesi.dinlenebilir(h, dizin: dizin) }
 
     /// Z15: yazının kısa sürümü (seçki); kitapta yoksa nil
     func kisaSurum(_ h: SanatciHikayesi) -> SanatciHikayesi? { kisalar[h.id] }

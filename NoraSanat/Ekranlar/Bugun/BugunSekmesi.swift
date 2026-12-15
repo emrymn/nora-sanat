@@ -226,7 +226,7 @@ struct BugunSekmesi: View {
                 kapakAlti: BugunTonu.kapakAlti(yukseklik: H, altGuvenli: ekranAlti), ust: ekranUstu,
                 imza: depo.imza, yikamaResmi: depo.yikama, imzaAcik: imzaAcik || durgun, yaziAcik: yaziAcik || durgun,
                 durgun: durgun, egim: hareket.deger, koleksiyonda: depo.koleksiyonda, sikisik: sikisik,
-                dinlenir: s.eser != nil && depo.baglam != nil,
+                dinlenir: SesOzelligi.acik && s.eser != nil && depo.baglam != nil,
                 eylem: { sahneEylemi($0, kaydir) },
                 notBoyu: { j, h in notOlculdu(j, h, H: H, baslik: notlar(s)[j].baslik) }
               )
@@ -359,7 +359,7 @@ struct BugunSekmesi: View {
     l.append(.init(ad: tur.adet > 0 ? "\(tur.baslik) · \(tur.alt)" : tur.baslik) { git(tur.adres, .calis) })
     if let e = s.eser, depo.baglam?.ayrinti(e) != nil { l.append(.init(ad: "İncele") { acilan = .incele }) }
     if let e = s.eser, depo.baglam?.hikaye(e) != nil { l.append(.init(ad: "Eserin hikâyesi") { acilan = .hikaye }) }
-    if s.eser != nil, depo.baglam != nil { l.append(.init(ad: "Dinleyerek bak") { acilan = .dinle }) }
+    if SesOzelligi.acik, s.eser != nil, depo.baglam != nil { l.append(.init(ad: "Dinleyerek bak") { acilan = .dinle }) }
     if !durgun, hareket.varMi {
       l.append(.init(ad: depo.egimAcik ? "Telefonu eğince tablo oynasın: açık" : "Telefonu eğince tablo oynasın: kapalı") {
         egimDegistir()

@@ -240,7 +240,7 @@ struct KucukPortreKapagi: View {
                     .accessibilityAddTraits(.isHeader)
                     // `#sound`: adın sağında, 44 pt
                     .overlay(alignment: .bottomTrailing) {
-                        if kayit?["dil"]?.metin != nil { hoparlor(r).offset(x: 48, y: -2) }
+                        if SesOzelligi.acik, kayit?["dil"]?.metin != nil { hoparlor(r).offset(x: 48, y: -2) }
                     }
             }
             .padding(.top, kisa ? 9 : 14)
