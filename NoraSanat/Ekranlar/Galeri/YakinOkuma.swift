@@ -179,6 +179,17 @@ struct YakinOkuma: View {
 
     // MARK: Kapak
 
+    /// Z17 · ışık katmanı (`EserIsigiKurali`): kaydı olmayan ya da kaydı başka görsel için işaretlenmiş eserde yok.
+    /// Kapakta ayrıntı seçimi olmadığından yalnız açılış oynar.
+    @ViewBuilder private var isik: some View {
+        if let kayit, let g = gorsel,
+           EserIsigiKurali.gosterilir(anahtar: b.anahtar, noktalar: kayit.noktalar, kayitGorseli: kayit.gorsel,
+                                      gosterilenGorsel: k.gorsel.yerelAd(g)) {
+            EserIsigi(anahtar: b.anahtar, noktalar: EserIsigiKurali.bolgeler(kayit.noktalar), secim: nil,
+                      durgun: tema.ayar.hareketAzaltilmis)
+        }
+    }
+
     /// `.bsy-kapak`: kenardan kenara (en çok ekranın %74'ü, `object-position: 50% 28%`); üstte gölge, altta zemine
     /// eriyen geçiş (dik tablolarda %42 yükseklikte), sol üstte geri, sağ üstte koleksiyon yer imi (B1; sitede kalp)
     private var kapak: some View {
@@ -195,6 +206,8 @@ struct YakinOkuma: View {
                         let ih = w * CGFloat(oran ?? 1.25)
                         resim.gorsel(e, 1200, kip: .fill)
                             .frame(width: w, height: max(ih, g.size.height))
+                            // Z17: kısa ışık, resmin kırpılmamış çerçevesinde (aynı kaydırmayla birlikte); her açılışta bir kez
+                            .overlay { isik }
                             .offset(y: -max(0, ih - g.size.height) * 0.28)
                     }
                     .clipped()

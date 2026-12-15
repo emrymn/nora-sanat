@@ -236,6 +236,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z15 | Atlas toplu metinler (Emre: Atlas-Toplu-Metinler + Atlas-Basyapit-Redaksiyon): içerik sanat-atlasi'de ayrı dalda (Galeri metinleri, 153 biyografi + 155 eser notu, başyapıt redaksiyonu, `data/hikaye_kitabi.json`); uygulamada hikâyelerin kısa/uzun sürümü, satır içi görseller, dönüm noktası; biyografinin altında eser görselleri | K | Z14b | 1 | birleşti (#141, 2026-12-15) |
 | Z15b | Dinleme özelliklerini gizle (Emre: seslendirme yeniden yapılana dek): bütün Dinle/kulaklık/hoparlör girişleri `SesOzelligi.acik` bayrağına bağlı, kod silinmedi | K | Z15 | 1 | birleşti (#142, 2026-12-15) |
 | Z16 | Bugün ve Hikâyeler düzeltmeleri (Emre, 2026-12-15): Bugün'de bir kaydırma en çok bir not; karşılaştırmada soldaki resim; hikâye başındaki çift süs ve boşluk; Hikâyeler kapaklarında eserin odağı, öne çıkanlar her gün değişir, tam ekran kapak en büyük kopyadan | K | Z15b | 1 | PR açık |
+| Z17 | Başyapıtlar detayında ışık animasyonu (Emre: Atlas-Metinler-ve-Animasyon-Claude.zip, 05-Animasyon): Yakın okuma kapağında açılışta bir kez; dört esere özel hareket, kalanında ilk üç ayrıntı bölgesi. Paketin 01–04 metinleri Z15'te zaten uygulanmıştı (yalnız 4 kesme işareti farkı içerikte) | K | Z16 | 1 | PR açık |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1683,6 +1684,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Hikâye başı:** kitabın uzun sürümü doğrudan ara başlıkla başlıyor; başlığın altındaki kural ile ara başlığın kuralı arka arkaya boşluk bırakıyordu. `SanatciHikayesi.basKuraliGerekir` (`HikayeKitabiTests.testBasKurali`).
 - **Kapaklar:** `HikayeSatiri.kapakEser`; `HikayeDeposu.kapakOdagi/eserOdagi` (`GorselOdaklari`: gorsel_odak.json, yüz bulma, elle odak) bütün hikâye kapaklarında ve dizi afişlerinde sabit [50, 30] yerine. Öne çıkanlar `HikayeVitrini.gununOneCikanlari` (bitirilmemişler her gün 5 kaydırılarak döner). Tam ekran kapak `GorselAdresleri.kapakKopyasi` (en büyük kopya: d/, Commons 3840, NGA 3000; kitap görselinde b/ → d/), açılmazsa 1280 px.
 - **Görülmedi:** simülatör/telefon; Z16-1…4.
+### Z17 · Başyapıtlar detayında ışık (Claude)
+**Devir notu:** Claude, 2026-12-15 · dal `claude/project-thread-leoxwl` (Z16 ile aynı PR). Kaynak: Emre'nin yüklediği `Atlas-Tek-Prompt.txt` ve `Atlas-Metinler-ve-Animasyon-Claude.zip`.
+- **Metinler (sanat-atlasi):** 01 `book.json` mevcut `data/hikaye_kitabi.json` ile birebir aynı (102 kaydın short/full'u, 1302 eser); 02 ve 03 `uygula.py` "0 alan" (Z15'te uygulanmış); 04'te 4 kayıt yalnız düz/kıvrık kesme işareti (' / ’) farkıyla çakıştı, elle uygulandı (eser_ayrintilari Q4693305/3, Q219344/4, Q45585/4, Q151047/4). İçerik dalı `claude/atlas-metinler-animasyon`.
+- **Çekirdek** `Basyapit/EserIsigiKurali.swift` (`EserIsigiTests`, gerçek 264 kayıt): dört özel eser, süreler (açılış 4.9 s, seçim 1.55 s), bölgeler (0–1, sol üst; geçersiz nokta sıfır dikdörtgen), gösterilir mi (kayıt yoksa ya da kayıt başka görsel için işaretlenmişse yok).
+- **Ekran:** `Galeri/EserIsigi.swift` paketin SwiftUI taslağı; değişen: her açılışta bir kez (arka plandan dönünce ya da ekran dönünce yeniden başlamaz), uygulamanın Hareketi azalt ayarı da durdurur. `YakinOkuma` kapağında resmin kırpılmamış çerçevesine `.overlay`, aynı kaydırmayla. Kapakta yakınlaştırma ve ayrıntı seçimi yok; seçim hep nil. Tam ekran görüntüleyicide (ayrıntı seçimi orada) bağlanmadı. Web (`Isik.js`) bağlanmadı.
+- **Görülmedi:** simülatör/telefon; Z17-1. Dört özel eser farklı ekran boyutlarında görsel olarak incelenmedi.
+
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması

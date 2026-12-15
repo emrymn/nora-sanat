@@ -180,6 +180,7 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 - [ ] (Z16-2) Bugün › "Nasıl tanırım? Yan yana iki eser": iki resim de görünür (Raphael'de solda Atina Okulu).
 - [ ] (Z16-3) Bir hikâye aç (ör. Raphael): "Kısa oku / Dönüm noktası" altında tek süs, ardından hemen ilk bölüm; iki süs arasında boşluk yok.
 - [ ] (Z16-4) Hikâyeler: üstteki büyük kapak keskin (bulanık değil), kapaklarda yüzler/özne kadrajda; öne çıkanlar ertesi gün başka hikâyelerle gelir.
+- [ ] (Z17-1) Galeri › Başyapıtlar › Yıldızlı Gece, Arnolfini, Çığlık, Mona Lisa ve herhangi bir başka eser: açılışta resmin üstünde ~5 sn'lik hafif ışık bir kez geçer (Yıldızlı Gece'de girdap ve yıldızlar; diğerlerinde ilk üç ayrıntı sırayla). Uygulamayı arka plana alıp dönünce yeniden oynamaz; Hareketi azalt açıkken hiç oynamaz.
 - [ ] (B2) Yolculuk'ta bilerek yanlış cevap ver: "Sonraki"nin üstünde ipucunun ilk cümlesi; karışık kartta akımın adı geçmez. Hikâyeyi tam ekran dinle, sonuna sar: son 15 sn'de "Sıradaki · Burada dur"; "Burada dur" deyince yazı bitince durur.
 - [ ] (B3) Yolculuk haritası: madalyon halkaları daha iri, kilitli semboller sıcak sepya; en dibe kaydırınca altta siyah şerit yok.
 - [ ] (A1) Çalış'ta yarım kalan turun ×'i "Turu sil?" sorar; Vazgeç turu korur. Ben › Kurs konuları › "1–N arası hepsi işlendi" önce yalnız işlenmemiş konuları sayar. Ayarlar › Yedek › "Dosyalar'a kaydet": kaydedince "Son yedek: bugün"; vazgeçince ya da panoya kopyalayınca tarih değişmez.
