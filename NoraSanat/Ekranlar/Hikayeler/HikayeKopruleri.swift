@@ -91,7 +91,7 @@ struct SanatciHikayeKarti: View {
         return VStack(alignment: .leading, spacing: 14) {
             Button { HikayeKoprusu.oku(h.id) } label: {
                 HStack(alignment: .top, spacing: 14) {
-                    UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 30])
+                    UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 30]))
                         .frame(width: 76, height: 96)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .accessibilityHidden(true)
@@ -217,7 +217,7 @@ struct HikayeSeridi: View {
             HikayeKoprusu.oku(h.id)
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 30])
+                UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 30]))
                     .frame(width: 112, height: 140)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(renk.kenar, lineWidth: 0.5))

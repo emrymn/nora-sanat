@@ -101,7 +101,7 @@ struct HikayeTamCalar: View {
         let satir = depo.satir(s)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                UzakGorsel(url: satir.kapak, icerik: .fill, yedek: satir.kapakYedek, odak: [50, 30])
+                UzakGorsel(url: satir.kapak, icerik: .fill, yedek: satir.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(satir, varsayilan: [50, 30]))
                     .frame(width: 40, height: 40)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .accessibilityHidden(true)
@@ -577,7 +577,7 @@ struct HikayeBolumlerYapragi: View {
                                 kapat()
                             } label: {
                                 HStack(spacing: 12) {
-                                    UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 30])
+                                    UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 30]))
                                         .frame(width: 48, height: 48)
                                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                     VStack(alignment: .leading, spacing: 2) {

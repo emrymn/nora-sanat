@@ -61,7 +61,7 @@ struct DiziKolaj: View {
     }
 
     private func parca(_ e: HikayeEserBilgisi, w: CGFloat, h: CGFloat) -> some View {
-        UzakGorsel(url: e.url, icerik: .fill, yedek: e.yedek, odak: [50, 14])
+        UzakGorsel(url: e.url, icerik: .fill, yedek: e.yedek, odak: HikayeDeposu.shared.eserOdagi(e.eser, varsayilan: [50, 14]))
             .frame(width: max(1, w), height: max(1, h))
             .clipped()
     }
@@ -375,7 +375,7 @@ struct DiziSayfasi: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 14) {
-                    UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 16])
+                    UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 16]))
                         .frame(width: 72, height: 92)
                         .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                         .overlay(alignment: .topLeading) {

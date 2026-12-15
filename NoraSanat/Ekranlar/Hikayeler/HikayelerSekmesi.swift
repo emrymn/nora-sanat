@@ -103,6 +103,8 @@ struct HikayelerSekmesi: View {
         .sekmeCubuguGizli(!yol.isEmpty, sekme: .hikayeler)
         .task {
             await depo.yukle()
+            // Kapakların kırpma odakları (gorsel_odak.json); gelince kapaklar odağa kayar
+            await GorselOdaklari.shared.yukle()
             #if DEBUG
             HikayeProva.sekmeAcildi()
             // CI: `-hikayeListe tumu|kaydedilenler|<raf>` liste sayfasını açar; eski `-hikayeSuzgec begendiklerim|sonraOku`
@@ -443,7 +445,9 @@ struct HikayeAna: View {
             } label: {
                 ZStack {
                     HikayeBoya.kapakKoyu
-                    UzakGorsel(url: s.kapak, icerik: .fill, yedek: s.kapakYedek, odak: [50, 35])
+                    // Tam ekran kapak en büyük kopyadan (1280 px büyütülünce bulanıklaşıyordu); açılmazsa 1280 px
+                    UzakGorsel(url: s.kapakBuyuk ?? s.kapak, icerik: .fill, yedek: s.kapakBuyuk == nil ? s.kapakYedek : s.kapak,
+                               odak: depo.kapakOdagi(s, varsayilan: [50, 35]))
                         .frame(width: genislik, height: yukseklik)
                         .scaleEffect(yerlesti ? 1 : 1.055)
                         .animation(oynar ? .kapakAcilisi : nil, value: yerlesti)
@@ -639,7 +643,7 @@ struct HikayeAna: View {
                     let s = depo.satir(d.hikaye)
                     let oran = d.dinleme ? dinlemeOrani(d) : d.yer.oran
                     let yuzde = Int((min(1, max(0, oran)) * 100).rounded())
-                    HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek,
+                    HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 28]),
                                      ust: "\(d.dinleme ? "Dinlemeye devam" : "Devam et") · %\(yuzde)",
                                      baslik: d.hikaye.baslik, ilerleme: oran, kimlik: "devam-\(d.hikaye.id)") {
                         Titresim.secim()
@@ -764,13 +768,13 @@ struct HikayeArama: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(bolumSonucu) { b in
                         let s = depo.satir(b.hikaye)
-                        HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek,
+                        HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 28]),
                                          ust: "\(depo.dizi(b.dizi)?.ad ?? "Dizi") · \(b.sira). bölüm",
                                          baslik: b.baslik) { sec(b.id) }
                     }
                     ForEach(sonuc) { h in
                         let s = depo.satir(h)
-                        HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek,
+                        HikayeSatirOgesi(kapak: s.kapak, yedek: s.kapakYedek, odak: HikayeDeposu.shared.kapakOdagi(s, varsayilan: [50, 28]),
                                          ust: "\(s.sanatci) · \(s.okumaDk) dk", baslik: h.baslik) { sec(h.id) }
                     }
                     if sonuc.isEmpty && bolumSonucu.isEmpty {

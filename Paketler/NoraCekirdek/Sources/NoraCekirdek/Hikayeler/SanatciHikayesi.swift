@@ -222,6 +222,13 @@ public struct SanatciHikayesi: Equatable, Sendable, Identifiable {
         return l
     }
 
+    /// Başlığın altındaki süs kuralı (`.rule`) gerekir mi? Ara başlık kendi kuralıyla açılır; yazı doğrudan bir ara
+    /// başlıkla başlıyorsa (hikâye kitabının uzun sürümünde giriş yok) iki kural arka arkaya boş bir aralık bırakır.
+    public var basKuraliGerekir: Bool {
+        if case .araBaslik = bloklar.first { return false }
+        return true
+    }
+
     /// Paragrafın bulunduğu bölümün başlığı (giriş ve kapanışta nil)
     public func bolum(paragraf no: Int) -> Int? {
         var n = giris.count

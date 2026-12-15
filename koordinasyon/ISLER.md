@@ -234,7 +234,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z14a | Galeri › Başyapıtlar yeni tasarımı 1/2 (Basyapitlar-Claude, Basyapitlar-11.html): öne çıkanlar başlığı (beş eser, kaydırma, ilerleme çizgisi, kaydet), yapışkan araç çubuğu, arama penceresi (bölüme atla, arama, akım, sıralama, kaydedilenler), kompakt görünüm, 6 karşılaşma + 42 tematik bölüm, koyu ayrıntı | K | Z11c | 1 | birleşti (#139, 2026-12-14) |
 | Z14b | Galeri › Başyapıtlar yeni tasarımı 2/2 (Basyapitlar-Claude): 11 keşif (aynalar, Monet paleti, Büyük Dalga çizgileri, gökyüzleri, Klimt altını, Atina Okulu perspektifi, Dürer'in karesi, Bruegel mevsimleri, Seurat büyüteci, Felemenk Atasözleri, Âdem'in parmakları), "Yeni keşifler" atlaması | K | Z14a | 1 | birleşti (#140, 2026-12-15) |
 | Z15 | Atlas toplu metinler (Emre: Atlas-Toplu-Metinler + Atlas-Basyapit-Redaksiyon): içerik sanat-atlasi'de ayrı dalda (Galeri metinleri, 153 biyografi + 155 eser notu, başyapıt redaksiyonu, `data/hikaye_kitabi.json`); uygulamada hikâyelerin kısa/uzun sürümü, satır içi görseller, dönüm noktası; biyografinin altında eser görselleri | K | Z14b | 1 | birleşti (#141, 2026-12-15) |
-| Z15b | Dinleme özelliklerini gizle (Emre: seslendirme yeniden yapılana dek): bütün Dinle/kulaklık/hoparlör girişleri `SesOzelligi.acik` bayrağına bağlı, kod silinmedi | K | Z15 | 1 | PR açık |
+| Z15b | Dinleme özelliklerini gizle (Emre: seslendirme yeniden yapılana dek): bütün Dinle/kulaklık/hoparlör girişleri `SesOzelligi.acik` bayrağına bağlı, kod silinmedi | K | Z15 | 1 | birleşti (#142, 2026-12-15) |
+| Z16 | Bugün ve Hikâyeler düzeltmeleri (Emre, 2026-12-15): Bugün'de bir kaydırma en çok bir not; karşılaştırmada soldaki resim; hikâye başındaki çift süs ve boşluk; Hikâyeler kapaklarında eserin odağı, öne çıkanlar her gün değişir, tam ekran kapak en büyük kopyadan | K | Z15b | 1 | PR açık |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1675,6 +1676,13 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Ne yapıldı:** `NoraSanat/Kabuk/SesOzelligi.swift` (`acik = false`). Bağlananlar: `HikayeDeposu.dinlenebilir` (hikâye okuma, öne çıkan kapak, sanatçı kartı, dizi satırları), "Devam et"te dinlemede kalınan yazı okumaya açılır, dizi rozetinde kulaklık yerine kitap; Görüntüleyici ve eser detayı "Dinleyerek bak"/"Dinle"; Bugün kapağı ve menüsü; Galeri ve Bugün'de adın okunuşu (hoparlör).
 - **Geri getirmek:** `SesOzelligi.acik = true`; başka değişiklik gerekmez. Ses kodu ve CI kancaları (`-ekran dinle`) yerinde.
 - **Görülmedi:** simülatör/telefon; Z15b-1.
+### Z16 · Bugün kaydırması ve Hikâyeler düzeltmeleri (Claude)
+**Devir notu:** Claude, 2026-12-15 · dal `claude/project-thread-leoxwl`. Emre (ekran görüntüleriyle): "ana sayfada detay için her iniş daha yavaş olsun, yanlışlıkla iki sayfa iniyor", "ikinci resim çıkmıyor", "hikâyelerde her hikâyede boş kısım var"; sonra "hikâyelerdeki resimler ortalı değil, öne çıkanlar her gün değişsin, önerilenlerin kapak fotosu kaliteli olsun". Proje kuralı yalnız Galeri'ydi; Bugün ve Hikâyeler Emre'nin açık isteği.
+- **Bugün kaydırma:** `BugunSahnesi.duraklar` (kapak, her not, biyografinin başı) ve `yaslanma(baslangic:hedef:)` (`BugunAdimTests`): bir el hareketi en çok bir durak; savurmak da yalnız bir sonrakine; adımın %12'sinden kısa çekiş yerine döner; biyografide serbest, aşağıdan yukarı savrulunca biyografinin başında durur. Ekranda `BugunAdimDavranisi` (ScrollTargetBehavior). Prototipte kaydırma serbestti; bu bilinçli sapma.
+- **Karşılaştırma:** soldaki günün eseri artık sahnede zaten yüklü resimle (`UzakGorsel.hazir`); iki görsele de `yedek` (Commons 800) verildi. Atina Okulu'nun 1280 px kopyası (b/…-2f2ce9e5) açılmıyordu, yedeği yoktu; bulut ortamından R2'ye erişilemediği için kopyanın kendisi denetlenemedi.
+- **Hikâye başı:** kitabın uzun sürümü doğrudan ara başlıkla başlıyor; başlığın altındaki kural ile ara başlığın kuralı arka arkaya boşluk bırakıyordu. `SanatciHikayesi.basKuraliGerekir` (`HikayeKitabiTests.testBasKurali`).
+- **Kapaklar:** `HikayeSatiri.kapakEser`; `HikayeDeposu.kapakOdagi/eserOdagi` (`GorselOdaklari`: gorsel_odak.json, yüz bulma, elle odak) bütün hikâye kapaklarında ve dizi afişlerinde sabit [50, 30] yerine. Öne çıkanlar `HikayeVitrini.gununOneCikanlari` (bitirilmemişler her gün 5 kaydırılarak döner). Tam ekran kapak `GorselAdresleri.kapakKopyasi` (en büyük kopya: d/, Commons 3840, NGA 3000; kitap görselinde b/ → d/), açılmazsa 1280 px.
+- **Görülmedi:** simülatör/telefon; Z16-1…4.
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
 - Spotlight'ta sanatçı ve eser araması

@@ -26,4 +26,15 @@ final class YakinKopyaTests: XCTestCase {
         XCTAssertEqual(a.yakinKopyalar(Gorsel(k: "aic", i: "x")), [])
         XCTAssertEqual(a.yakinKopyalar(Gorsel(k: "commons", d: " ")), [])
     }
+
+    /// Hikâyeler'in tam ekran kapağı: en büyük kopya; yoksa verilen 1280 px adresin (b/) büyüğü; yoksa boş
+    func testKapakKopyasi() throws {
+        let a = GorselAdresleri(yerel: try JSONDeger.coz(Data(#"{"gorseller":{"commons:A.jpg":"a1"}}"#.utf8)),
+                                kaynak: try JSONDeger.coz(Data(#"{"adres":"https://g.example","buyuk":true,"devasa":["a1","b2"]}"#.utf8)))
+        XCTAssertEqual(a.kapakKopyasi(Gorsel(k: "commons", d: "A.jpg"), adres: ""), "https://g.example/d/a1.jpg")
+        // Hikâye kitabının kendi görseli (katalogda yok): b/ adresinden d/
+        XCTAssertEqual(a.kapakKopyasi(Gorsel(k: "kitap", u: "https://g.example/b/b2-1d016d10.jpg"),
+                                      adres: "https://g.example/b/b2-1d016d10.jpg"), "https://g.example/d/b2.jpg")
+        XCTAssertEqual(a.kapakKopyasi(nil, adres: "https://g.example/b/c3.jpg"), "")
+    }
 }

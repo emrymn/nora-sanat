@@ -13,6 +13,10 @@ struct HikayeSatiri: Identifiable {
     let dinlemeDk: Int
     let kapak: URL?
     let kapakYedek: URL?
+    /// Kapağın eseri (odak noktası için)
+    var kapakEser: Eser? = nil
+    /// Tam ekran kapak için en büyük kopya (yoksa nil; `kapak` kullanılır)
+    var kapakBuyuk: URL? = nil
     var id: String { hikaye.id }
 }
 
@@ -146,7 +150,21 @@ final class HikayeDeposu {
 
     var begenilenler: [SanatciHikayesi] { kitaplik.begenilenler(tumYazilar) }
     var sonraOkunacaklar: [SanatciHikayesi] { kitaplik.sonraOkunacaklar(tumYazilar, yerler: yerler) }
-    var oneCikanlar: [SanatciHikayesi] { HikayeVitrini.oneCikanlar(hikayeler, yerler: yerler) }
+    /// Öne çıkanlar her gün değişir (Emre)
+    var oneCikanlar: [SanatciHikayesi] {
+        HikayeVitrini.gununOneCikanlari(hikayeler, yerler: yerler, gun: GunTarihi.gun(Date()))
+    }
+
+    /// Kapağın kırpma odağı: eserin odağı (`gorsel_odak.json`, yüz bulma, elle işaretlenen); bilinmiyorsa `varsayilan`
+    /// (Emre: "resimler ortalı değil")
+    func kapakOdagi(_ s: HikayeSatiri, varsayilan: [Double]) -> [Double] {
+        eserOdagi(s.kapakEser, varsayilan: varsayilan)
+    }
+
+    func eserOdagi(_ e: Eser?, varsayilan: [Double]) -> [Double] {
+        guard let e, let k = katalog else { return varsayilan }
+        return GorselOdaklari.shared.odak(e, adresler: k.gorsel, kotuler: kotuler) ?? varsayilan
+    }
     var devamEt: [HikayeVitrini.Devam] { HikayeVitrini.devamEt(tumYazilar, yerler: yerler) }
     var enYeni: [SanatciHikayesi] { HikayeVitrini.enYeni(hikayeler) }
     var donemler: [HikayeVitrini.DonemGrubu] { HikayeVitrini.donemler(hikayeler) { self.sanatci($0)?.dogum } }
@@ -416,6 +434,13 @@ final class HikayeDeposu {
         return k.gorselAdresi(e, genislik: genislik, kotuler: kotuler)
     }
 
+    /// Tam ekran kapağın en büyük kopyası (`GorselAdresleri.kapakKopyasi`); yoksa nil
+    private func buyukKapak(_ b: HikayeEserBilgisi?) -> URL? {
+        guard let b, let k = katalog else { return nil }
+        let g = GorselAdresleri.secilen(b.eser, kotuler: kotuler) ?? b.eser.gorseller.first
+        return GorselAdresleri.url(k.gorsel.kapakKopyasi(g, adres: b.url?.absoluteString ?? ""))
+    }
+
     /// Ana ekranın satırı (süreler bir kez hesaplanır)
     func satir(_ h: SanatciHikayesi) -> HikayeSatiri {
         if let s = satirBellegi[h.id] { return s }
@@ -424,7 +449,8 @@ final class HikayeDeposu {
         let kapak = kapakEseri(h, genislik: 1280)
         let s = HikayeSatiri(hikaye: h, sanatci: sanatciAdlari(h), yillar: h.dizi == nil ? yillar(h.id) : "",
                              okumaDk: HikayeAkisi.okumaDakikasi(kelime: h.kelime), dinlemeDk: HikayeAkisi.dakika(sn),
-                             kapak: kapak?.url, kapakYedek: kapak?.yedek)
+                             kapak: kapak?.url, kapakYedek: kapak?.yedek, kapakEser: kapak?.eser,
+                             kapakBuyuk: buyukKapak(kapak))
         satirBellegi[h.id] = s
         return s
     }

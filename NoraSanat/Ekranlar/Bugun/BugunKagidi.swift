@@ -229,7 +229,11 @@ struct BugunKagidi: View {
         .foregroundStyle(TonRenk.fildisi).tracking(-0.7)
         .padding(.top, 11).padding(.bottom, 17)
         .accessibilityAddTraits(.isHeader)
+      // Soldaki günün eseri: sahnede zaten açık olan resim kullanılır (Emre: "ikinci resim çıkmıyor"; 1280 px kopya
+      // açılmayınca yer tutucu kalıyordu). Ötekiler için yedek adres de verilir.
       BugunKarsilastirma(sol: depo.adres(a, genislik: 1280), sag: depo.adres(b, genislik: 1280),
+                         solYedek: depo.yedekAdres(a), sagYedek: depo.yedekAdres(b),
+                         solHazir: a.id == s.eser?.id ? depo.resim : nil,
                          solAd: a.gorunenAd, sagAd: b.gorunenAd)
       HStack(alignment: .top, spacing: 20) {
         Text(kunye(a)).frame(maxWidth: .infinity, alignment: .leading)
@@ -251,6 +255,10 @@ struct BugunKagidi: View {
 struct BugunKarsilastirma: View {
   let sol: URL?
   let sag: URL?
+  var solYedek: URL? = nil
+  var sagYedek: URL? = nil
+  /// Elde olan resim (günün eseri sahnede zaten yüklü)
+  var solHazir: UIImage? = nil
   let solAd: String
   let sagAd: String
   @State private var bolum = 0.52
@@ -259,8 +267,8 @@ struct BugunKarsilastirma: View {
     GeometryReader { g in
       let w = Double(g.size.width)
       ZStack(alignment: .topLeading) {
-        UzakGorsel(url: sag, icerik: .fill, odak: [50, 14])
-        UzakGorsel(url: sol, icerik: .fill, odak: [50, 23])
+        UzakGorsel(url: sag, icerik: .fill, yedek: sagYedek, odak: [50, 14])
+        UzakGorsel(url: sol, icerik: .fill, yedek: solYedek, odak: [50, 23], hazir: solHazir)
           .mask(alignment: .leading) { Rectangle().frame(width: w * bolum) }
         Rectangle().fill(TonRenk.fildisi).frame(width: 1).offset(x: w * bolum)
           .accessibilityHidden(true)

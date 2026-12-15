@@ -167,6 +167,34 @@ public struct BugunSahnesi: Equatable, Sendable {
     /// n. adımın kaydırma konumu (`step(i)`: `(i + 1) · stride`; 0 kapak)
     public func adimKonumu(_ n: Int) -> Double { Double(max(0, min(n, notSayisi))) * adim }
 
+    /// Kaydırmanın durakları: kapak, her not (`adimKonumu`) ve biyografinin başı (`kagitUstu`)
+    public var duraklar: [Double] { (0...notSayisi).map(adimKonumu) + [kagitUstu] }
+
+    /// Parmak bırakılınca kaydırmanın varacağı yer (Emre: "her iniş daha yavaş olsun, yanlışlıkla iki sayfa iniyor").
+    /// Prototipte kaydırma serbestti; burada bir el hareketi sahnede en çok bir durak ilerler: savurmak da yalnız bir
+    /// sonraki nota (ya da son nottan biyografinin başına) götürür. Kısa bir çekiş (`adim`ın %12'sinden az) bulunduğu
+    /// durağa geri bırakır. Biyografinin içinde kaydırma serbesttir; aşağıdan yukarı savrulunca biyografinin başında
+    /// durur.
+    /// - Parameters:
+    ///   - baslangic: el hareketi başlarken kaydırma konumu
+    ///   - hedef: sistemin önerdiği varış (hız dahil)
+    public func yaslanma(baslangic y0: Double, hedef y1: Double) -> Double {
+        let kagit = kagitUstu
+        let pay = 1.0
+        if y0 > kagit + pay { return max(y1, kagit) }
+        let d = duraklar
+        let fark = y1 - y0
+        if abs(fark) < adim * 0.12 {
+            if y0 >= kagit - pay, y1 >= kagit { return y1 }
+            return d.min { abs($0 - y0) < abs($1 - y0) } ?? y1
+        }
+        if fark > 0 {
+            guard let sonraki = d.first(where: { $0 > y0 + pay }) else { return y1 }
+            return sonraki
+        }
+        return d.last(where: { $0 < y0 - pay }) ?? 0
+    }
+
     // MARK: Yardımcılar
 
     /// `clamp(v, l, h) = max(l, min(h, v))`
