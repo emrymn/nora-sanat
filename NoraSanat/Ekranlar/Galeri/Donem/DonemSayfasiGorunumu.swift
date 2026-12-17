@@ -2,7 +2,7 @@
 // (Claude-24-08-09 › 01-Donemler, index.html: `page`, `wall`, `historyPart`, `essayHTML`, `compare`, `ground`).
 // Veri `DonemSayfalari.paket` (NoraCekirdek, katalog anahtarlarıyla). D'de olmayan akımlar eski `AkimSalonu`'nda kalır.
 // Z21a: kapak, sanatçılar, dönemin hikâyesi, eserin hikâyesi, iki eserde üslup, kaynaklar, akımları karşılaştır.
-// Yakından bak ve İncele'nin büyüteci Z21b'de, öne çıkan eserin etkileşimleri Z21c'de eklenir.
+// Z21b: Yakından bak (`DonemYakindan`) ve İncele stüdyosu (`DonemIncelemeStudyosu`). Öne çıkan eserin etkileşimleri Z21c'de.
 // Prototipin sol üstteki dönem seçicisi yalnız önizleme içindi; yerinde geri düğmesi var.
 import SwiftUI
 import NoraCekirdek
@@ -54,6 +54,14 @@ struct DonemOrtami {
     func eser(_ d: DonemEseri) -> Eser? { eserler[d] }
     func adres(_ d: DonemEseri, _ boy: Int = 800) -> URL? { eserler[d].flatMap { resim.url($0, boy) } }
     func yedek(_ d: DonemEseri) -> URL? { eserler[d].flatMap { resim.yedek($0) } }
+    /// Z21b: yüzde koordinatlı kılavuz (iğneler, pencereler, çizgiler, mercek noktaları) bu esere uygulanır mı: seçilen
+    /// görsel paketteki görselin kendisi ve en-boy oranı aynı (kullanıcı onu "kötü" işaretlediyse başka görsel seçilir)
+    func kilavuzlu(_ d: DonemEseri) -> Bool {
+        guard let e = eserler[d], let g = GorselAdresleri.secilen(e, kotuler: resim.il.kotuGorseller) else { return false }
+        let k = galeri.katalog.gorsel
+        return k.yerelAd(g) == d.gorsel && d.kilavuzUyar(k.oran(g))
+    }
+
     /// Sanatçı sayfası yalnız görünür (resim) sanatçılar için var
     func sanatciVar(_ id: String) -> Bool { galeri.katalog.harita[id] != nil }
 
@@ -71,6 +79,9 @@ struct DonemSayfasiGorunumu: View {
     let eylem: GaleriEylemleri
     @State private var karsilastirilan: DonemSayfasi?
     @State private var okuma = DonemOkuma()
+    /// İncele stüdyosu (kapak eserine ya da "İncele"ye dokununca)
+    @State private var studyo = false
+    @Environment(TemaDeposu.self) private var tema
 
     var body: some View {
         let o = DonemOrtami(sayfa: sayfa, sekiller: sayfalar.sekiller, galeri: galeri, il: il)
@@ -79,12 +90,13 @@ struct DonemSayfasiGorunumu: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         DonemKapagi(o: o, ust: ekran.safeAreaInsets.top, genislik: ekran.size.width, geri: eylem.geri,
-                                    tamEkran: { goster(o, o.sayfa.kapakEseri) })
+                                    tamEkran: { goster(o, o.sayfa.kapakEseri) }, incele: { studyo = true })
                         DonemPaletSeridi(o: o)
                         DonemKunyesi(o: o, genislik: ekran.size.width, tamEkran: { goster(o, o.sayfa.kapakEseri) },
-                                     incele: { goster(o, o.sayfa.kapakEseri) })
+                                     incele: { studyo = true })
                         DonemDuvari(o: o, genislik: ekran.size.width) { eylem.git(.sanatci($0)) }
                         DonemFolyosu(o: o, genislik: ekran.size.width, goster: { goster(o, $0) },
+                                     buyut: { e, k, n in eylem.ayrintida(e, k, n) },
                                      odakla: { kaydir.scrollTo($0, anchor: .center) })
                         karsilastir(o, ekran.size.width)
                         alt(o, ekran.size.width, ekran.safeAreaInsets.bottom)
@@ -107,12 +119,23 @@ struct DonemSayfasiGorunumu: View {
                 .task {
                     await GaleriKarsilastirma.kaydir(kaydir, "hikaye")
                     await GaleriKarsilastirma.kaydir(kaydir, "uslup")
+                    await GaleriKarsilastirma.kaydir(kaydir, "yakindan")
+                    // Z21b: İncele stüdyosunun ekran görüntüsü
+                    if GaleriKarsilastirma.bolum == "incele" {
+                        try? await Task.sleep(for: .seconds(2))
+                        studyo = true
+                        try? await Task.sleep(for: .seconds(4))
+                        try? Data().write(to: GaleriKarsilastirma.hazir)
+                    }
                 }
                 #endif
             }
             .overlay(alignment: .top) { DonemOkumaCizgisi(okuma: okuma, renk: o.altin).ignoresSafeArea(edges: .top) }
         }
         .background(Color(o.renk.zemin).ignoresSafeArea())
+        .fullScreenCover(isPresented: $studyo) {
+            DonemIncelemeStudyosu(o: o).environment(tema)
+        }
         .sheet(item: $karsilastirilan) { z in
             DonemYanYana(o: o, z: DonemOrtami(sayfa: z, sekiller: sayfalar.sekiller, galeri: galeri, il: il)) {
                 karsilastirilan = nil

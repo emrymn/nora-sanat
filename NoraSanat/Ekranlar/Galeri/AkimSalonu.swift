@@ -20,6 +20,8 @@ struct GaleriEylemleri {
     var yerineGec: (GaleriYolu) -> Void = { _ in }
     /// Z21: dönem sayfasının "Akımlar"ı: Akımlar bölümünün başına döner
     var akimlar: () -> Void = {}
+    /// Z21b: "Yakından bak"ın "Ayrıntıyı büyüt"ü: eseri verilen inceleme kaydıyla, o noktada aç
+    var ayrintida: (Eser, AyrintiKaydi, Int) -> Void = { _, _, _ in }
 }
 
 /// Görsel adresleri (kullanıcının "kötü" işaretlediği görseller atlanır)
