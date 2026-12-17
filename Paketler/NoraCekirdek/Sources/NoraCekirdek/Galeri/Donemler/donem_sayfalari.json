@@ -958,7 +958,7 @@
      "sanatci": "albrecht-durer",
      "sanatciAdi": "Albrecht Dürer",
      "oran": 0.773,
-     "anahtar": "c:",
+     "anahtar": "met:https://images.metmuseum.org/CRDImages/dp/web-large/DP815738.jpg",
      "gorsel": "e6244a56e179bf44"
     },
     {
@@ -7229,7 +7229,7 @@
      "sanatci": "gustave-caillebotte",
      "sanatciAdi": "Gustave Caillebotte",
      "oran": 1.287,
-     "anahtar": "c:",
+     "anahtar": "aic:f8fd76e9-c396-5678-36ed-6a348c904d27",
      "gorsel": "7ee48fe2f97d0a9c"
     },
     {

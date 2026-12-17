@@ -6,14 +6,15 @@ import XCTest
 /// Örnek katalog `Ornekler/donemler/`: sanat-atlasi data/ (83ad67b) dosyalarından yalnız dönem sayfalarının sanatçıları
 /// ve eserleri (`Testler/donemler/ornek_katalog.mjs`); dosya biçimleri sitenin kendisi.
 final class DonemSayfalariTests: XCTestCase {
-    static func dosya(_ ad: String) throws -> Data {
-        let url = try XCTUnwrap(Bundle.module.url(forResource: "Ornekler/donemler/\(ad)", withExtension: nil))
-        return try Data(contentsOf: url)
+    static func adres(_ ad: String) -> URL? {
+        Bundle.module.url(forResource: "Ornekler/donemler/\(ad)", withExtension: nil)
     }
 
+    /// Örnekte olmayan dosya (gorsel_kaynagi.json) sitede de isteğe bağlı; XCTUnwrap burada kullanılmaz,
+    /// çünkü `try?` ile yutulsa da başarısızlığı o an çalışan teste yazar.
     static let katalog: SiteKatalogu? = {
         var d: [String: Data] = [:]
-        for f in SiteVerisi.katalogDosyalari { d[f] = try? dosya(f) }
+        for f in SiteVerisi.katalogDosyalari { if let u = adres(f) { d[f] = try? Data(contentsOf: u) } }
         return try? SiteKatalogu(dosyalar: d)
     }()
 

@@ -91,10 +91,13 @@ function kurallar(sid, l) {
   }
   return l.filter((e) => !sil.has(e.anahtar)).map((e) => ({ ...e, gorseller: e.ham.map(yerelAd) }))
 }
+// js/gorsel.js gorselAnahtari
+const gorselAnahtari = (g) => g?.k === 'commons' ? 'c:' + dosyaNormal(g.d).toLowerCase() : `${g?.k}:${g?.i || g?.u}`
 function katalogEserleri(sid) {
   const l = (onbellek[sid]?.eserler || []).map((e) => {
     const g = e.gorseller || []
-    const anahtar = e.kurs ? 'c:' + dosyaNormal(g[0]?.d).toLowerCase() : e.qid ? 'q:' + e.qid : g[0]?.k === 'commons' ? 'c:' + dosyaNormal(g[0].d).toLowerCase() : `${g[0]?.k}:${g[0]?.i || g[0]?.u}`
+    // js/eserler.js onbellekEseri: kurs eserinin anahtarı her zaman ilk görselinki (Commons değilse met:/aic:… olur)
+    const anahtar = e.kurs ? gorselAnahtari(g[0]) : e.qid ? 'q:' + e.qid : gorselAnahtari(g[0])
     return { anahtar, qid: e.qid, baslik: e.baslik || '', tr: trAdlar[e.qid || ''] || trAdlar[`${sid}|${e.baslik}`] || '', ham: g }
   })
   if (!onbellek[sid]) for (const k of sanatcilar.get(sid)?.kurs_eserleri || []) {
