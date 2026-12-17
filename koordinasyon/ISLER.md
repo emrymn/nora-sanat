@@ -241,7 +241,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z19b | Görsel denetimi düzeltmeleri (Emre, telefonda): eser detayında beş derece düğmesi, detaydan siyah tam ekran görüntüleyici (⤢); Berlinghieri sitede çıkarıldı (sanat-atlasi #319) | K | Z19 | 1 | PR açık |
 | Z20 | Atlas-Ek-Calismalar karşılaştırması: eksik kalan tek parça, hikâye açılışı (03 · Atlas-Hikaye-Sade) | K | Z8, Z16 | 1 | PR açık |
 | Z21a | Galeri › Akımlar dönem sayfası (AtlasDonemler, 24 dönem): veri modeli + eşleşme testleri + sayfa (kapak, Sanatçılar, dönemin hikâyesi, eserin hikâyesi, iki eserde üslup, kaynaklar, akımları karşılaştır) | K | Z7d | 1 | birleşti (#147); paket görselleri ayrı PR'da |
-| Z21b | Dönem sayfası: Yakından bak (48 nokta) ve İncele büyüteci | K | Z21a | 1 | bekliyor |
+| Z21b | Dönem sayfası: Yakından bak (48 nokta) ve İncele büyüteci | K | Z21a | 1 | PR açık |
 | Z21c | Dönem sayfası: öne çıkan eserin etkileşimleri (17 kip) ve Yüksek Rönesans kopya karşılaştırması (loss8) | K | Z21a | 1 | bekliyor |
 
 **Sekmeler ne zaman yerli olur:**
@@ -1721,6 +1721,16 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Hareket:** Hareketi Azalt ya da uygulamanın Hareket ayarı (`HareketAzaltildi.mi`) maske, süs çizimi, palet, sahne ve belirmeleri son hâlinde gösterir. VoiceOver: başlıklar, sanatçılar (tam ad; portre yerine eser), eserler, açılır bölümlerin durumu.
 - **CI:** `ekran.sh` galeri: `akim-eserler`/`akim-pekistir` kalktı (Gotik artık dönem sayfası); yerine `akim-hikaye`, `akim-uslup` ve Yüksek Rönesans, Ukiyo-e, Art Nouveau, Ekspresyonizm kapakları.
 - **Görülmedi:** simülatör/telefon; Z21a-1…6. Linux'ta Swift yok: derleme ve testler yalnız CI'da. Ölçüler 390 pt'de alındı; başlık boyu genişlikle ölçeklenir, kemerler ve yüzler ölçüldüğü gibi.
+
+### Z21b · Dönem sayfası: Yakından bak ve İncele stüdyosu (Claude)
+**Devir notu:** Claude, 2026-12-17 · dal `claude/Z21b-yakindan-bak` (katalog dışı görseller PR'ının üstünde). Kaynak: AtlasDonemler index.html `sampleHTML`, `placeDetail`, `gallery7(4, true)`, `inspectArt(0)`; ölçüler prototipin 390 × 844'teki hesaplanmış stillerinden.
+- **Yakından bak** (`DonemYakindan.swift`): dönemin hikâyesinin son bölümü (beşinci eser, 24 × 2 = 48 nokta). Eser en çok 338 pt yüksek; iki iğne (44 pt), iki yuvarlak pencere (78 pt, noktanın çevresi 2,7 kat; seçili olmayan %84 ve soluk), seçili noktanın notu (340 ms'de belirir), "Ayrıntıyı büyüt". Zeminde dönemin motifi (%8, karolar). Üslup kutusu artık her dönemde 36 pt aşağıda.
+- **Ayrıntıyı büyüt**: mevcut Görüntüleyici'nin rehberli incelemesi. `Yakindan.inceleme(e)` (NoraCekirdek) her noktayı ortasında durduğu bir kutuya çevirir (görselin 0,3'ü: Görüntüleyici %78 payla sığdırdığından prototipteki 2,65 kata denk; kenara yakın noktada kutu daralır, işaret noktanın üstünde kalır). `GaleriEylemleri.ayrintida` → `AcilanEserler.kayit`: kayıt sitedeki kayıtların önüne eklenir, inceleme seçili noktada açılır. Esere dokununca bütün hâliyle tam ekran (`gallery7(4)`).
+- **İncele stüdyosu** (`DonemIncelemeStudyosu.swift`, tam ekran): kapak resmine ya da "İncele"ye dokununca (prototipte de ikisi `study()`). "Çizgiler" kılavuzu 1,85 saniyede çizer (100 × 100 kutusu esere gerilir), "Mercek" 2,65 kat (`DonemMercegi`, ölçülen değerlerle test), nokta menüsü, alttaki not (`Inceleme.not`: içgörü, kılavuzun açıklaması, noktanın notu, yönergeler). Etkin araca yeniden dokununca kapanır. Görsel bir kez 1920 px yüklenir, mercek de onu büyütür. Küçük ekranda kaydırılır. Renk ayırma alınmadı.
+- **Kılavuz denetimi** (`DonemOrtami.kilavuzlu`): seçilen görsel paketteki görselin kendisi ve oranı %3 içinde değilse (kullanıcı görseli "kötü" işaretlediyse) iğne, pencere, çizgi ve mercek noktaları gösterilmez; adlar, notlar ve mercek kalır, "Ayrıntıyı büyüt" eseri bütün açar.
+- **Hareketi Azalt / Hareket ayarı**: kılavuz tam, not ve mercek geçişsiz. VoiceOver: iğneler ve pencereler adıyla, seçili olan "seçili"; not değişince okunur; stüdyoda alan ayarlanabilir öğe (yukarı/aşağı kaydırınca mercek gezer).
+- **Ekran görüntüsü**: `akim-yakindan` (Gotik, bölüme kayar) ve `akim-incele` (stüdyo açılır).
+- **Görülmedi:** simülatör/telefon (Z21b-1…4); derleme ve testler yalnız CI'da.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)

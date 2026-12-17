@@ -11,6 +11,8 @@ struct DonemKapagi: View {
     let genislik: CGFloat
     let geri: () -> Void
     let tamEkran: () -> Void
+    /// Kapak eserine dokununca İncele stüdyosu (`#art` › `study()`)
+    let incele: () -> Void
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketi
     @State private var acik = false
@@ -71,10 +73,10 @@ struct DonemKapagi: View {
             .mask { DonemKapakMaskesi(tur: s.sekil.maske, p: acik ? 1 : 0) }
             .opacity(acik ? 1 : 0.25)
             .contentShape(Rectangle())
-            .onTapGesture(perform: tamEkran)
+            .onTapGesture(perform: incele)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(s.kapakEseri.map { "Kapak eseri: \($0.kisaAd), \($0.sanatciAdi)" } ?? s.akim)
-            .accessibilityHint("Tam ekranda açar")
+            .accessibilityHint("Eseri inceleme stüdyosunda açar")
             .accessibilityAddTraits(.isButton)
     }
 

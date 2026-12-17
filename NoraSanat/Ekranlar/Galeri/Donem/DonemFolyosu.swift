@@ -1,6 +1,7 @@
 // Z21: dönem sayfasının folyosu (AtlasDonemler index.html `historyPart`, `essayHTML`; `.folio`, `.chron`, `.paper`, `.lens`,
 // `.readings`): süs, dönemin hikâyesi (ilk paragrafın ilk harfi büyük), eserin hikâyesi (açılır), iki eserde üslup, süs,
-// kaynaklar, süs. "Yakından bak" (Z21b) dönemin hikâyesinin sonuna, öne çıkan eser (Z21c) ikinci süsten sonra eklenecek.
+// kaynaklar, süs. "Yakından bak" (Z21b, `DonemYakindan`) dönemin hikâyesinin sonunda; öne çıkan eser (Z21c) ikinci süsten
+// sonra eklenecek.
 import SwiftUI
 import UIKit
 import NoraCekirdek
@@ -9,19 +10,19 @@ struct DonemFolyosu: View {
     let o: DonemOrtami
     let genislik: CGFloat
     let goster: (DonemEseri?) -> Void
+    /// "Yakından bak"ın "Ayrıntıyı büyüt"ü
+    let buyut: (Eser, AyrintiKaydi, Int) -> Void
     /// Sayfayı bir bölüme kaydırır (ortaya)
     let odakla: (String) -> Void
 
     var body: some View {
-        let cerceveli = o.sayfa.gorunus.cerceve != nil
         VStack(spacing: 0) {
             DonemBolumSusu(o: o)
-            DonemHikayesi(o: o, goster: goster, odakla: odakla)
+            DonemHikayesi(o: o, goster: goster, buyut: buyut, odakla: odakla)
                 .id("hikaye")
-            // Çerçevesiz dönemlerde eserin hikâyesinin alt boşluğu (52) üslup kutusunun üst boşluğunu (36) içine alır
-            // (CSS'te dış boşluklar birleşir)
+            // "Yakından bak" dönemin hikâyesinin son çocuğu (alt boşluğu yok): üslup kutusu her dönemde 36 pt aşağıda
             DonemUslup(o: o, goster: goster)
-                .padding(.top, cerceveli ? 36 : 0)
+                .padding(.top, 36)
                 .id("uslup")
             DonemBolumSusu(o: o)
             // Z21c: öne çıkan eser (`feature7`) buraya
@@ -95,6 +96,7 @@ struct DonemOkumaZemini: View {
 struct DonemHikayesi: View {
     let o: DonemOrtami
     let goster: (DonemEseri?) -> Void
+    let buyut: (Eser, AyrintiKaydi, Int) -> Void
     let odakla: (String) -> Void
 
     var body: some View {
@@ -140,6 +142,8 @@ struct DonemHikayesi: View {
             DonemEserHikayesi(o: o, goster: goster, odakla: odakla)
                 .padding(.top, 44)
                 .padding(.bottom, 52)
+            // `.sample{margin-top: 44px}`: eserin hikâyesinin alt boşluğuyla (52) birleşir
+            DonemYakindan(o: o, goster: goster, buyut: buyut)
         }
         .padding(.vertical, CGFloat(c?.ic.first ?? 0))
         .padding(.horizontal, CGFloat(c?.ic.last ?? 0))

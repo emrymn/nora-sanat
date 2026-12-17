@@ -49,6 +49,8 @@ private struct AcilanEserler: Identifiable {
     /// Rehberli incelemeyle aç (G3: "Yakından bak"), istenirse bir ayrıntı noktasında
     var incele = false
     var nokta: Int?
+    /// Z21b: Görüntüleyici'ye eklenecek inceleme kaydı (dönem sayfasının "Ayrıntıyı büyüt"ü)
+    var kayit: AyrintiKaydi?
 }
 
 struct GaleriSekmesi: View {
@@ -357,7 +359,8 @@ struct GaleriSekmesi: View {
             akimlar: {
                 bolumeGec(.akimlar)
                 yol = []
-            })
+            },
+            ayrintida: { e, k, n in acilan = AcilanEserler(eserler: [e], sira: 0, incele: true, nokta: n, kayit: k) })
     }
 
     /// Z7a: bölümün başlığı (dokununca menü), Akımlar'da Dizin, arama ve Koleksiyonum
@@ -505,20 +508,23 @@ private struct GaleriGoruntuleyicisi: View {
 
     var body: some View {
         Group {
-            if secim.kirpim == nil {
+            if secim.kirpim == nil && secim.kayit == nil {
                 Goruntuleyici(eserler: secim.eserler, baslangic: secim.sira, incelemeyeBasla: secim.incele,
                               incelemeNokta: secim.nokta, konuSecildi: konuSecildi)
             } else if let baglam {
-                Goruntuleyici(eserler: secim.eserler, baslangic: secim.sira,
-                              incelemeyeBasla: secim.kirpim != nil, baglam: baglam, konuSecildi: konuSecildi)
+                Goruntuleyici(eserler: secim.eserler, baslangic: secim.sira, incelemeyeBasla: true,
+                              incelemeNokta: secim.nokta, baglam: baglam, konuSecildi: konuSecildi)
             } else {
                 VStack { ProgressView("Eser açılıyor…"); Button("Kapat") { kapat() } }
             }
         }.task {
-            guard secim.kirpim != nil else { return }
+            guard secim.kirpim != nil || secim.kayit != nil else { return }
             var yeni = await GoruntuleyiciBaglami.yukle(siteVerisi: depo)
             if let kirpim = secim.kirpim, let eser = secim.eserler.first {
                 let kayit = kirpim.inceleme(yeni.ayrinti(eser), aciklama: secim.aciklama)
+                yeni.ayrintilar.insert(kayit, at: 0)
+            } else if let kayit = secim.kayit {
+                // Z21b: dönem sayfasının noktaları sitedeki kaydın önüne geçer (aynı anahtar: ilk bulunan)
                 yeni.ayrintilar.insert(kayit, at: 0)
             }
             if !Task.isCancelled { baglam = yeni }

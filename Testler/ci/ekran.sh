@@ -416,6 +416,7 @@ galeri() {
   ISLER=(
     "ana|#/gozat|" "ana-dizin|#/gozat|dizin" \
     "akim|#/akim/Gotik|" "akim-hikaye|#/akim/Gotik|hikaye" "akim-uslup|#/akim/Gotik|uslup" \
+    "akim-yakindan|#/akim/Gotik|yakindan" "akim-incele|#/akim/Gotik|incele" \
     "akim-yuksek-ronesans|#/akim/Y%C3%BCksek%20R%C3%B6nesans|" "akim-ukiyoe|#/akim/Ukiyo-e%20(Japon%20bask%C4%B1s%C4%B1)|" \
     "akim-art-nouveau|#/akim/Art%20Nouveau%20ve%20Viyana%20Secession|" "akim-ekspresyonizm|#/akim/Ekspresyonizm|" \
     "sanatci|#/sanatci/giotto-di-bondone|" "eserler|#/sanatci/giotto-di-bondone/eserler|" \
