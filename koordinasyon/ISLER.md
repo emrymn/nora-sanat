@@ -242,7 +242,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z20 | Atlas-Ek-Calismalar karşılaştırması: eksik kalan tek parça, hikâye açılışı (03 · Atlas-Hikaye-Sade) | K | Z8, Z16 | 1 | PR açık |
 | Z21a | Galeri › Akımlar dönem sayfası (AtlasDonemler, 24 dönem): veri modeli + eşleşme testleri + sayfa (kapak, Sanatçılar, dönemin hikâyesi, eserin hikâyesi, iki eserde üslup, kaynaklar, akımları karşılaştır) | K | Z7d | 1 | birleşti (#147); paket görselleri ayrı PR'da |
 | Z21b | Dönem sayfası: Yakından bak (48 nokta) ve İncele büyüteci | K | Z21a | 1 | PR açık |
-| Z21c | Dönem sayfası: öne çıkan eserin etkileşimleri (17 kip) ve Yüksek Rönesans kopya karşılaştırması (loss8) | K | Z21a | 1 | bekliyor |
+| Z21c | Dönem sayfası: öne çıkan eserin etkileşimleri (17 kip) ve Yüksek Rönesans kopya karşılaştırması (loss8) | K | Z21a | 1 | PR açık |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1731,6 +1731,18 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Hareketi Azalt / Hareket ayarı**: kılavuz tam, not ve mercek geçişsiz. VoiceOver: iğneler ve pencereler adıyla, seçili olan "seçili"; not değişince okunur; stüdyoda alan ayarlanabilir öğe (yukarı/aşağı kaydırınca mercek gezer).
 - **Ekran görüntüsü**: `akim-yakindan` (Gotik, bölüme kayar) ve `akim-incele` (stüdyo açılır).
 - **Görülmedi:** simülatör/telefon (Z21b-1…4); derleme ve testler yalnız CI'da.
+
+### Z21c · Dönem sayfası: öne çıkan eser ve Yüksek Rönesans kopyası (Claude)
+**Devir notu:** Claude, 2026-12-17 · dal `claude/Z21c-one-cikan-eser` (Z21b'nin üstünde). Kaynak: AtlasDonemler index.html `feature7`, `init9` (`draw`, `perspective`, `move9`), `loss8`; ölçüler prototipin CSS'inden (`.exhibit7`, `.lab9`, `.slide8`).
+- **Öne çıkan eser** (`DonemOneCikan.swift`): ikinci süsten sonra, kaynaklardan önce. Başlık, sanatçı, etkileşimin adı ve yönergesi; görsel en çok 304 pt yüksek. Görseli yatay sürüklemek, alttaki sürgü ve üç başlık **tek ilerlemeyi** (0–1) paylaşır; başlığa dokununca ilerleme 770 ms'de oraya gider (`u²(3−2u)`), not başlıkla değişir. Dikey sürükleme sayfayı kaydırır (yalnız ışınlarda görsel her yöne sürüklenir, prototipteki gibi). "Yalın hâli" bütün katmanları geçici gizler; herhangi bir dokunuş incelemeye döndürür. "Tam ekran" eseri Görüntüleyici'de açar.
+- **17 kip** (`DonemSayfasi.Lab`, NoraCekirdek `DonemLaboratuvari.swift`, testli): fold (iki kanat iç kenarından menteşeli kapanır), rays (dokuz perspektif çizgisi ve kaçış noktası), axis/beam/trail/fall/scale (üç durak arasında kayan aydınlık elips, axis/fall/trail'de çizgi), ranks/horizon/echo (üç iz sırayla), bands/depth (kayan aydınlık şerit), veil/frame (zemin renginde perde), silhouette (figürün dışı karartılır, sonra açılır), distance (yakından uzağa), contrast. 24 dönem 17 kipin hepsini kullanır.
+- **Yüksek Rönesans ışınları**: sürüklerken ilerleme sona gider ve çizgiler parmağa toplanır; bırakınca 640 ms'de kaçış noktasına döner (`1−(1−k)³`).
+- **loss8** (`DonemKopyaKarsilastirmasi`): eserin hikâyesinin ilk paragrafından sonra "İki resim, bir ipucu · Kapının ardında". Giampietrino kopyası (yerel görsel `672a8a7ac278e640`) bugünkü duvar resminin üstünde, çizgi sürüklenir ya da dokunulur (açılışta %27); etiketler, açıklama ve "Kopyanın tamamı" (tam ekran) korunur. Kaynak bağlantısı Kaynaklar'da. Görsellerin kutudaki yeri `DonemKopyaKutusu` (testli).
+- **Kılavuz denetimi**: katmanlar yüzde koordinatlı olduğundan yalnız `DonemOrtami.kilavuzlu` görsele uygulanır (contrast hariç); değilse görsel yalın, başlıklar ve notlar çalışır. loss8 iki görsel de paketteki kırpım ve oranda değilse gösterilmez.
+- **Hareketi Azalt / Hareket ayarı**: başlık geçişi, ışınların dönüşü ve not geçişi anında. VoiceOver: sahne ve sürgü ayarlanabilir öğe (yukarı/aşağı kaydırınca başlıklar arasında geçer, değeri başlığın adı), başlıklar "seçili", "Yalın hâli" seçili durumuyla; loss8 kutusu %5'lik adımlarla.
+- **Bilerek yok:** puan, tahmin, doğru cevap, renk ayırma; prototipte `display:none` olan madalyon.
+- **Ekran görüntüsü**: `akim-one-cikan` (Gotik, kanatlar) ve `akim-isinlar` (Yüksek Rönesans).
+- **Görülmedi:** simülatör/telefon (Z21c-1…4); derleme ve testler yalnız CI'da. Kanatların katlanma yönü ve derinliği (SwiftUI `rotation3DEffect` ile CSS `perspective: 680px` yaklaşık eşdeğer) telefonda bakılmalı.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)

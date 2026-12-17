@@ -62,6 +62,16 @@ struct DonemOrtami {
         return k.yerelAd(g) == d.gorsel && d.kilavuzUyar(k.oran(g))
     }
 
+    /// Z21c (loss8): Giampietrino kopyası ve oranı; bugünkü duvar resmi (`works[1]`) ve kopya paketteki kırpımlarıyla
+    /// aynı değilse karşılaştırma gösterilmez
+    var kopyaKarsilastirmasi: (bugun: DonemEseri, kopya: Eser, oran: Double)? {
+        let s = sayfa
+        guard let k = s.kopya, let e = k.eser, s.eserler.count > 1, kilavuzlu(s.eserler[1]),
+              let g = e.gorseller.first, let oran = galeri.katalog.gorsel.oran(g),
+              k.oran > 0, abs(oran - k.oran) / k.oran <= 0.03 else { return nil }
+        return (s.eserler[1], e, oran)
+    }
+
     /// Sanatçı sayfası yalnız görünür (resim) sanatçılar için var
     func sanatciVar(_ id: String) -> Bool { galeri.katalog.harita[id] != nil }
 
@@ -97,6 +107,7 @@ struct DonemSayfasiGorunumu: View {
                         DonemDuvari(o: o, genislik: ekran.size.width) { eylem.git(.sanatci($0)) }
                         DonemFolyosu(o: o, genislik: ekran.size.width, goster: { goster(o, $0) },
                                      buyut: { e, k, n in eylem.ayrintida(e, k, n) },
+                                     tamEkran: { eylem.goruntule($0, false, nil) },
                                      odakla: { kaydir.scrollTo($0, anchor: .center) })
                         karsilastir(o, ekran.size.width)
                         alt(o, ekran.size.width, ekran.safeAreaInsets.bottom)
@@ -120,6 +131,7 @@ struct DonemSayfasiGorunumu: View {
                     await GaleriKarsilastirma.kaydir(kaydir, "hikaye")
                     await GaleriKarsilastirma.kaydir(kaydir, "uslup")
                     await GaleriKarsilastirma.kaydir(kaydir, "yakindan")
+                    await GaleriKarsilastirma.kaydir(kaydir, "oneCikan")
                     // Z21b: İncele stüdyosunun ekran görüntüsü
                     if GaleriKarsilastirma.bolum == "incele" {
                         try? await Task.sleep(for: .seconds(2))
