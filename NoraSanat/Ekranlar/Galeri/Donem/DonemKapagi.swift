@@ -97,12 +97,26 @@ struct DonemKapagi: View {
         let metin = b?.buyuk == true ? s.akim.uppercased(with: tr) : s.akim
         let sol = CGFloat(b?.sol ?? 27.3) * genislik / 390
         let cizgi = b?.cizgi
-        return VStack(alignment: orta ? .center : .leading, spacing: 8) {
+        // `:is(.a4,.a6,.a13,.a16,.a19) header small:after`: dönemin altında, yazı alanının %35'i genişliğinde ışık
+        // çizgisi (11 pt üstte ve altta); açılışta ortadan uzar (`grow` 1.2 s)
+        let parilti = [4, 6, 13, 16, 19].contains(s.sira)
+        let alan = genislik - sol - genislik * 0.06
+        return VStack(alignment: orta ? .center : .leading, spacing: 0) {
             Text(s.donem.uppercased(with: tr))
                 .font(DonemYazi.font("j", 11, agirlik: 500, stil: nil))
                 .tracking(2.15)
                 .foregroundStyle(Color(RGBA(css: "#ffe7aa") ?? Self.yazi))
+            if parilti {
+                LinearGradient(colors: [.clear, Color(RGBA(css: "#fff2bf") ?? Self.yazi), .clear],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: alan * 0.35, height: 1)
+                    .scaleEffect(x: acik ? 1 : 0.001, y: 1)
+                    .animation(sakin ? nil : .timingCurve(0.25, 0.1, 0.25, 1, duration: 1.2), value: acik)
+                    .padding(.vertical, 11)
+                    .accessibilityHidden(true)
+            }
             Text(metin)
+                .padding(.top, parilti ? 0 : 8)
                 .font(DonemYazi.font(s.yazi, boy, agirlik: Self.baslikAgirligi(s.sira), stil: nil))
                 .lineSpacing(DonemYazi.satirArasi(s.yazi, boy, boy * 1.04))
                 .multilineTextAlignment(orta ? .center : .leading)
