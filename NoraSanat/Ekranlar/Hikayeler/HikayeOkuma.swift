@@ -62,6 +62,9 @@ struct HikayeOkuma: View {
     @State private var hazir = false
     /// `article { animation: rise .45s }`
     @State private var acildi = false
+    /// Z20 · Atlas-Hikaye-Sade (`atlasHikaye.ac()`): sistem ya da uygulamanın Hareket ayarı (sade/kapalı) azaltılmışsa
+    /// açılış oynamaz
+    private var acilisYok: Bool { HareketAzaltildi.mi(sistemHareketAz, TemaDeposu.shared) }
     /// Z4e: dokunulan eser tam ekranda (hikâyedeki ya da "Daha fazla eser"deki eserler arasında kaydırılır)
     @State private var goruntu: GoruntuSecimi?
     @State private var olcu = OkumaOlcusu()
@@ -101,7 +104,10 @@ struct HikayeOkuma: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     bas(c).id("ust")
                     ForEach(bloklar.map { (kimlik($0), $0) }, id: \.0) { k, blk in
+                        // `.hk-metin`: 350 ms, 490 ms sonra saydamdan
                         blok(blk, c).id(k)
+                            .opacity(acildi ? 1 : 0)
+                            .animation(acilisYok ? nil : HikayeAcilisi.egri(0.35).delay(0.49), value: acildi)
                     }
                     son(c).id("son")
                         .onAppear { yeriYaz(sonda: true) }
@@ -165,11 +171,10 @@ struct HikayeOkuma: View {
                 try? await Task.sleep(for: .milliseconds(400))
                 hazir = true
             }
-            .offset(y: acildi ? 0 : 16)
-            .opacity(acildi ? 1 : 0)
+            // Z20: eski toplu belirme (`rise .45s`) yerine paketteki sıralı açılış (kapak, baş, metin)
             .onAppear {
                 guard !acildi else { return }
-                if hareketKapali { acildi = true } else { withAnimation(.easeOut(duration: 0.45)) { acildi = true } }
+                acildi = true
             }
         }
         .background(c.zemin.ignoresSafeArea())
@@ -277,6 +282,7 @@ struct HikayeOkuma: View {
         return VStack(alignment: .leading, spacing: 0) {
             HikayeKucukYazi(metin: ust)
                 .fixedSize(horizontal: false, vertical: true)
+                .modifier(basAcilisi(0))
             HikayeYazi.egikSonlu(hikaye.baslik, baslikBoyu, stil: .largeTitle)
                 .tracking(-1.35)
                 .hikayeSatir(HikayeYazi.uiNews(baslikBoyu, stil: .largeTitle), 1.02)
@@ -285,6 +291,7 @@ struct HikayeOkuma: View {
                 .padding(.top, 14)
                 .padding(.bottom, 18)
                 .accessibilityAddTraits(.isHeader)
+                .modifier(basAcilisi(1))
             if !hikaye.altBaslik.isEmpty {
                 Text(hikaye.altBaslik)
                     .font(HikayeYazi.news(girisBoyu, italik: true))
@@ -292,17 +299,24 @@ struct HikayeOkuma: View {
                     .foregroundStyle(c.yazi)
                     .opacity(0.78)
                     .fixedSize(horizontal: false, vertical: true)
+                    .modifier(basAcilisi(2))
             }
             if dinlenebilir {
                 dinleSatiri(c, s)
                     .padding(.top, 10)
+                    .modifier(basAcilisi(3))
             }
-            if kitapMi { surumSatiri(c).padding(.top, 12) }
+            if kitapMi { surumSatiri(c).padding(.top, 12).modifier(basAcilisi(4)) }
             if let k = kapak { eser(k, c, kapakMi: true) }
             // İlk blok ara başlıksa onun kuralı yeter (iki kural arasında boşluk kalmasın)
             if gosterilen.basKuraliGerekir || kapak != nil { HikayeKurali() }
         }
         .padding(.top, 30)
+    }
+
+    /// `.hk-bas > *`: 410 ms, 135 + sıra·75 ms gecikmeyle 15 pt aşağıdan saydamdan
+    private func basAcilisi(_ sira: Int) -> HikayeAcilisi.Bas {
+        HikayeAcilisi.Bas(acik: acildi, sira: sira, yok: acilisYok)
     }
 
     /// Z15 · hikâye kitabı (paketin önizlemesindeki gibi): "Kısa oku" / "Uzun okuma" ve varsa "Dönüm noktası ↓"
@@ -497,6 +511,7 @@ struct HikayeOkuma: View {
                 Button { eseriAc(bilgi.eser) } label: {
                     TamGorsel(url: bilgi.url, yedek: bilgi.yedek, oran: bilgi.oran, kose: 4)
                         .shadow(color: Color(red: 0.192, green: 0.098, blue: 0.02).opacity(0.1), radius: 6.5, y: 5)
+                        .modifier(HikayeAcilisi.Kapak(acik: acildi || !kapakMi, yok: acilisYok || !kapakMi))
                 }
                 .buttonStyle(HikayeBasma())
                 .accessibilityLabel(bilgi.eser.gorunenAd)
@@ -958,6 +973,38 @@ struct BuyukHarfliParagraf: UIViewRepresentable {
             let aralik = yerlesim.glyphRange(for: kap)
             yerlesim.drawBackground(forGlyphRange: aralik, at: .zero)
             yerlesim.drawGlyphs(forGlyphRange: aralik, at: .zero)
+        }
+    }
+}
+
+/// Z20 · Atlas-Ek-Calismalar 03 · Atlas-Hikaye-Sade.js: okuma açılırken kapak soldan kitap kapağı gibi açılır, baş
+/// satırları sırayla yükselir, metin ardından belirir. Yalnız açılışta, bir kez; hareket azaltılmışsa hiç.
+enum HikayeAcilisi {
+    /// `cubic-bezier(.22,.68,.18,1)`
+    static func egri(_ sure: Double) -> Animation { .timingCurve(0.22, 0.68, 0.18, 1, duration: sure) }
+
+    struct Bas: ViewModifier {
+        let acik: Bool
+        let sira: Int
+        let yok: Bool
+        func body(content: Content) -> some View {
+            content
+                .opacity(acik ? 1 : 0)
+                .offset(y: acik ? 0 : 15)
+                .animation(yok ? nil : HikayeAcilisi.egri(0.41).delay(0.135 + Double(sira) * 0.075), value: acik)
+        }
+    }
+
+    /// `.hk-okuma-kapak`: `perspective(1000px) rotateY(-51deg)`, sol kenardan; parlaklık .45, saydamlık .35 → 750 ms
+    struct Kapak: ViewModifier {
+        let acik: Bool
+        let yok: Bool
+        func body(content: Content) -> some View {
+            content
+                .overlay { Color.black.opacity(acik ? 0 : 0.55).allowsHitTesting(false) }
+                .opacity(acik ? 1 : 0.35)
+                .rotation3DEffect(.degrees(acik ? 0 : -51), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.4)
+                .animation(yok ? nil : HikayeAcilisi.egri(0.75), value: acik)
         }
     }
 }

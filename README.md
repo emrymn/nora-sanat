@@ -73,6 +73,7 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
+- [ ] (Z20) Hikâyeler'de kapaklı bir yazı aç: kapak eseri soldan kitap kapağı gibi açılır, üstteki satırlar sırayla yükselir, metin ardından belirir. Ayarlar'da Hareket sade/kapalıyken (ya da iPhone'da Hareketi Azalt açıkken) yazı doğrudan, hareketsiz açılır.
 - [ ] (S1) Çalış › Pekiştir'de bir tur başlat: soru ekranı Yolculuk'taki gibi (geniş eser, altta yelpaze kartlar, "Bilmiyorum"); cevapla, yaprak ve "Sonraki" eskisi gibi çalışır. Ters soru ("Bu sanatçının hangisi?") eski düzende kalır.
 - [ ] (S2) iPhone'da yazı boyunu büyüt (Ayarlar › Ekran › Metin Boyutu, ortanın iki adım üstü): soru şıkları iki sütunlu ızgaraya geçer, "Piero della Francesca" gibi adlar kısalmaz; cevaptan sonra adlar üç satıra kadar iner.
 - [ ] (S3) Yolculuk'ta bir grubun tanışmasını bitir: 8/8 ekranında düğmeler yerinde, altında "Gruptan bir eser" kartı (yanlış yaptıysan en çok karıştırdığın sanatçının eseri), bakış cümlesi ve "Büyüt"; × ile kapanır, puan değişmez.

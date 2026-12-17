@@ -239,6 +239,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z17 | Başyapıtlar detayında ışık animasyonu (Emre: Atlas-Metinler-ve-Animasyon-Claude.zip, 05-Animasyon): Yakın okuma kapağında açılışta bir kez; dört esere özel hareket, kalanında ilk üç ayrıntı bölgesi. Paketin 01–04 metinleri Z15'te zaten uygulanmıştı (içerikte değişiklik yok) | K | Z16 | 1 | PR açık |
 | Z19 | Görsel denetimi (Emre: "çıkar ve değiştir butonu… iyi, çok iyi ve orta seçenekleri de ekle"): Galeri menüsünden bütün eser görsellerine tek tek bakıp Çok iyi · İyi · Orta · Değiştir · Çıkar işaretleme; telefonda kayıt; dışa aktarma (Değiştir → bul.py girdisi, Çıkar → `cikarilan_gorseller.json` anahtarları, hepsi CSV) | K | Z17 | 1 | birleşti (#144, 2026-12-15) |
 | Z19b | Görsel denetimi düzeltmeleri (Emre, telefonda): eser detayında beş derece düğmesi, detaydan siyah tam ekran görüntüleyici (⤢); Berlinghieri sitede çıkarıldı (sanat-atlasi #319) | K | Z19 | 1 | PR açık |
+| Z20 | Atlas-Ek-Calismalar karşılaştırması: eksik kalan tek parça, hikâye açılışı (03 · Atlas-Hikaye-Sade) | K | Z8, Z16 | 1 | PR açık |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1701,6 +1702,8 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Görülmedi:** simülatör/telefon; Z19-1…3. Linux'ta Swift yok: çekirdek testleri yalnız CI'da.
 
 - **Z19b** (aynı gün, Emre ekran görüntüleriyle: "berlingeriyi toptan çıkar, sanatçı sayfasında tam ekran bakamıyorum, derecelendirme şeyleri yok"): `EserDetayi`'de rayın altında `GorselDereceSeridi` (aynı kayıt; yanıt gizliyken yok) ve rayda ⤢ ile `Goruntuleyici` (Z5d'de kalkan siyah tam ekran; kapanınca detay o esere geçer). `DenetimGorseli(eser:gorsel:adresler:sanatci:akim:)` sıradakiyle aynı kimlik (`testDetaydakiGorselSiradakiyleAyni`). Berlinghieri: sanat-atlasi `eser_turleri.json` `ana_ugras_disi` (#319), uygulamada kod yok; site yayınlanınca kaybolur. Goruntuleyici klasörüne Emre'nin açık isteğiyle dokunuldu.
+
+- **Z20** (2026-12-17, Emre: "Atlas-Ek-Calismalar paketini mevcut uygulamayla karşılaştır, yalnız eksikleri uygula; haritaya dokunma, dönem sayfalarında AtlasDonemler esas"): klasör klasör karşılaştırıldı. Zaten uygulanmış: 01 Hikâyeler (motif/raf, okuma içi görseller, okuma yeri, kaydet — Z8/Z16), 02 gizli resim kartı (Z11a), 03 sekme geçişi (`YerliSekmeCubugu.hapHareketi`), 04 sanatçı (Z5a–d), 05 ders/eser (Z9a/b), 06 Bugün (Z13), 07 Galeri menü/Konular/Zaman (Z7a/b/e/f), 10 metin (Z15; yalnız karşılaştırma). Eksik olan yalnız **hikâye açılışı**: `HikayeOkuma`'da eski toplu belirme (`rise .45s`) kalktı; `HikayeAcilisi` ile kapak eseri sol kenardan `rotateY(-51°)`, karartma ve .35 saydamlıktan 750 ms'de açılır, baş satırları 410 ms (135 + sıra·75 ms gecikme) 15 pt aşağıdan, metin blokları 490 ms sonra 350 ms'de belirir; eğri `cubic-bezier(.22,.68,.18,1)`. Sistem Hareketi Azalt ya da uygulamanın Hareket ayarı sade/kapalıysa hiç oynamaz. Haritaya, Galeri dönem sayfalarına dokunulmadı (AtlasDonemler paketi bu oturumda yoktu). 08/09 klasörleri pakette yoktu.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
