@@ -240,7 +240,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z19 | Görsel denetimi (Emre: "çıkar ve değiştir butonu… iyi, çok iyi ve orta seçenekleri de ekle"): Galeri menüsünden bütün eser görsellerine tek tek bakıp Çok iyi · İyi · Orta · Değiştir · Çıkar işaretleme; telefonda kayıt; dışa aktarma (Değiştir → bul.py girdisi, Çıkar → `cikarilan_gorseller.json` anahtarları, hepsi CSV) | K | Z17 | 1 | birleşti (#144, 2026-12-15) |
 | Z19b | Görsel denetimi düzeltmeleri (Emre, telefonda): eser detayında beş derece düğmesi, detaydan siyah tam ekran görüntüleyici (⤢); Berlinghieri sitede çıkarıldı (sanat-atlasi #319) | K | Z19 | 1 | PR açık |
 | Z20 | Atlas-Ek-Calismalar karşılaştırması: eksik kalan tek parça, hikâye açılışı (03 · Atlas-Hikaye-Sade) | K | Z8, Z16 | 1 | PR açık |
-| Z21a | Galeri › Akımlar dönem sayfası (AtlasDonemler, 24 dönem): veri modeli + eşleşme testleri + sayfa (kapak, Sanatçılar, dönemin hikâyesi, eserin hikâyesi, iki eserde üslup, kaynaklar, akımları karşılaştır) | K | Z7d | 1 | sürüyor (Claude, 2026-12-17) |
+| Z21a | Galeri › Akımlar dönem sayfası (AtlasDonemler, 24 dönem): veri modeli + eşleşme testleri + sayfa (kapak, Sanatçılar, dönemin hikâyesi, eserin hikâyesi, iki eserde üslup, kaynaklar, akımları karşılaştır) | K | Z7d | 1 | PR açık (#147) |
 | Z21b | Dönem sayfası: Yakından bak (48 nokta) ve İncele büyüteci | K | Z21a | 1 | bekliyor |
 | Z21c | Dönem sayfası: öne çıkan eserin etkileşimleri (17 kip) ve Yüksek Rönesans kopya karşılaştırması (loss8) | K | Z21a | 1 | bekliyor |
 
