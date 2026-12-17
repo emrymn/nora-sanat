@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "kaynak": "AtlasDonemler (Claude-24-08-09) index.html const D; katalog: sanat-atlasi data/ 83ad67b",
+ "kaynak": "AtlasDonemler (Claude-24-08-09) index.html const D; katalog: sanat-atlasi data/ 6666ccf",
  "sekiller": {
   "motifler": [
    "M0 0Q15 -18 0 -41Q-15 -18 0 0M0 -25l5 5 -5 5 -5 -5Z",
@@ -501,7 +501,7 @@
      "sanatciAdi": "Domenico di Michelino",
      "oran": 1.267,
      "anahtar": "q:Q9201581",
-     "gorsel": "1a2e0d27e42761b0"
+     "gorsel": "cc5ee0df4b390d18"
     },
     {
      "ad": "Ölü İsa (Cristo morto)",
@@ -1748,7 +1748,8 @@
     "sanatciAdi": "Giampietrino",
     "oran": 2.625,
     "kaynak": "https://commons.wikimedia.org/wiki/File:Giampietrino-Last-Supper-ca-1520.jpg",
-    "katalogDisi": "Katalogda yok: Giampietrino kopyası (Royal Academy); görsel yalnız pakette"
+    "gorsel": "672a8a7ac278e640",
+    "katalogDisi": "Katalogda yok: Giampietrino kopyası (Royal Academy)"
    }
   },
   {
@@ -5736,7 +5737,8 @@
      "sanatci": "william-blake",
      "sanatciAdi": "William Blake",
      "oran": 0.75,
-     "katalogDisi": "Katalogda yok: William Blake, Günlerin Kadimi (The Ancient of Days)"
+     "katalogDisi": "Katalogda yok: William Blake, Günlerin Kadimi (The Ancient of Days)",
+     "gorsel": "190596ff74f4e8a5"
     },
     {
      "ad": "Kabus (The Nightmare)",
@@ -6770,7 +6772,8 @@
      "sanatci": null,
      "sanatciAdi": "Antoine-Jean Gros",
      "oran": 1.382,
-     "katalogDisi": "Sanatçı katalogda yok: Antoine-Jean Gros"
+     "katalogDisi": "Sanatçı katalogda yok: Antoine-Jean Gros",
+     "gorsel": "b14d4c8c6bc70af6"
     },
     "anlatim": [
      "Antoine-Jean Gros, Napolyon’u Yafa’da vebalı bir hastaya dokunurken gösterdi. Taş kemerler, giysiler ve hastaların bedenleri öylesine ayrıntılıdır ki ressamın da orada bulunduğu düşünülebilir. Gros, Yakın Doğu’ya hiç gitmemişti.",
@@ -7529,7 +7532,8 @@
      "sanatci": "edgar-degas",
      "sanatciAdi": "Edgar Degas",
      "oran": 0.928,
-     "katalogDisi": "Katalogda yok: Edgar Degas, Dans Sınıfı (Orsay, 1874); katalogdaki \"Opera'da Dans Dersi\" başka resim"
+     "katalogDisi": "Katalogda yok: Edgar Degas, Dans Sınıfı (Orsay, 1874); katalogdaki \"Opera'da Dans Dersi\" başka resim",
+     "gorsel": "f57d0751a57a863a"
     },
     "anlatim": [
      "Degas’nın Metropolitan Müzesi’ndeki Dans Sınıfı’nda bir öğrenci sınav verirken ötekiler sıralarını bekler. Resim, kapıyı yanlışlıkla açıp provanın ortasına girmişiz gibi doğal görünür. Oysa Degas çalışırken öndeki figürleri değiştirmiş, ortada sınav veren dansçının yerini bile kaydırmıştı.",

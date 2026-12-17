@@ -3,7 +3,7 @@ import XCTest
 @testable import NoraCekirdek
 
 /// Z21: dönem sayfalarının (AtlasDonemler) eserleri ve sanatçıları katalogda mı.
-/// Örnek katalog `Ornekler/donemler/`: sanat-atlasi data/ (83ad67b) dosyalarından yalnız dönem sayfalarının sanatçıları
+/// Örnek katalog `Ornekler/donemler/`: sanat-atlasi data/ (6666ccf) dosyalarından yalnız dönem sayfalarının sanatçıları
 /// ve eserleri (`Testler/donemler/ornek_katalog.mjs`); dosya biçimleri sitenin kendisi.
 final class DonemSayfalariTests: XCTestCase {
     static func adres(_ ad: String) -> URL? {
@@ -136,18 +136,31 @@ final class DonemSayfalariTests: XCTestCase {
         }
     }
 
-    /// Katalogda olmayanlar yalnız bunlar: görselleri pakette, depoya eklenmedi (ISLER Z21, Emre'ye soruldu)
+    /// Katalogda olmayanlar yalnız bunlar. Görselleri sitede yalnız yerel adıyla (sanat-atlasi #321: paketteki görselin
+    /// kendisi; 400'lük kopya depoda, 1280 ve en büyük kopya R2'de); Görüntüleyici'ye `paketEseri` ile açılır.
     func testKatalogDisindakiler() throws {
-        let (d, _) = try hazirla()
+        let (d, k) = try hazirla()
         var disari: [String] = []
         for s in d.donemler {
-            for (yer, e) in eserler(s) where e.katalogDisi != nil { disari.append(yer) }
+            for (yer, e) in eserler(s) where e.katalogDisi != nil {
+                disari.append(yer)
+                let pe = try XCTUnwrap(e.paketEseri, yer)
+                let g = try XCTUnwrap(pe.gorseller.first, yer)
+                XCTAssertEqual(k.gorsel.yerelAd(g), e.gorsel, yer)
+                XCTAssertEqual(k.gorsel.yerelUrl(g, genislik: 400), SiteVerisi.site.absoluteString + "gorseller/k/\(e.gorsel ?? "").jpg", yer)
+                XCTAssertNotNil(k.gorsel.oran(g), yer)
+                XCTAssertEqual(pe.sid, e.sanatci ?? "", yer)
+                XCTAssertNil(e.bul(k.eserler(e.sanatci ?? ""), adresler: k.gorsel), yer)
+            }
         }
         XCTAssertEqual(disari, ["Romantizm · eser 1", "Akademizm ve Oryantalizm · hikâye", "Empresyonizm · hikâye"])
         XCTAssertEqual(d.donemler.compactMap(\.kopya).count, 1)
         let yr = try XCTUnwrap(d.sayfa("Yüksek Rönesans")?.kopya)
         XCTAssertEqual(yr.sanatciAdi, "Giampietrino")
         XCTAssertNotNil(yr.katalogDisi)
+        XCTAssertEqual(yr.gorsel, "672a8a7ac278e640")
+        let kg = try XCTUnwrap(yr.eser?.gorseller.first)
+        XCTAssertEqual(k.gorsel.oran(kg) ?? 0, yr.oran, accuracy: yr.oran * 0.03)
     }
 
     /// Öne çıkan eser: 17 kip, her kipin verisi

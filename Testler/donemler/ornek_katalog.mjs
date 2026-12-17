@@ -18,6 +18,7 @@ for (const d of donem.donemler) {
     if (e.anahtar) anahtarlar.add(e.anahtar)
     if (e.gorsel) gorseller.add(e.gorsel)
   }
+  if (d.kopya?.gorsel) gorseller.add(d.kopya.gorsel)
 }
 const kopya = oku('kopya_eserler.json')
 for (const sid of Object.keys(kopya.sanatcilar)) {
@@ -61,7 +62,8 @@ yaz('yerel_gorseller.json', { ...yerel, gorseller: Object.fromEntries(Object.ent
   buyuk: (yerel.buyuk || []).filter((k) => tutulanGorsel.has(k)) })
 
 const oranlar = oku('gorsel_oranlari.json')
-const adlar = new Set([...tutulanGorsel].map((k) => yerel.gorseller[k]))
+// Katalog dışı eserlerin görselleri (yerel adla) de: oranları kılavuz denetimi için
+const adlar = new Set([...[...tutulanGorsel].map((k) => yerel.gorseller[k]), ...gorseller])
 const oranAnahtarlari = Object.keys(oranlar.oranlar || {})
 yaz('gorsel_oranlari.json', { ...oranlar, oranlar: Object.fromEntries(oranAnahtarlari.filter((k) => adlar.has(k)).map((k) => [k, oranlar.oranlar[k]])),
   ...(oranlar.dikeyler ? { dikeyler: oranlar.dikeyler.filter((k) => adlar.has(k)) } : {}) })

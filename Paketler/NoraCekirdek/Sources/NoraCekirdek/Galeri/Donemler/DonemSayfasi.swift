@@ -398,7 +398,12 @@ public struct DonemSayfasi: Decodable, Sendable, Identifiable {
         public let sanatciAdi: String
         public let oran: Double
         public let kaynak: String
+        /// Görselin sitedeki yerel adı (sanat-atlasi #321)
+        public let gorsel: String?
         public let katalogDisi: String?
+
+        /// Görüntüleyici için eser kaydı (görsel yerel adıyla)
+        public var eser: Eser? { gorsel.map { DonemEseri.paketEseri(ad: ad, sanatci: nil, gorsel: $0) } }
     }
 }
 
@@ -415,7 +420,7 @@ public struct DonemEseri: Decodable, Sendable, Hashable {
     public let anahtar: String?
     /// Paketteki görselin katalogdaki yerel adı (16 hex)
     public let gorsel: String?
-    /// Katalogda yoksa nedeni (görsel yalnız pakette; depoya eklenmedi)
+    /// Katalogda yoksa nedeni; görseli o zaman sitede yalnız yerel adıyla (`gorsel`, sanat-atlasi #321)
     public let katalogDisi: String?
     /// Katalogdaki görsel paketteki görselden farklı kırpılmış (kılavuz uygulanmaz)
     public let farkliKirpim: Bool?
@@ -429,6 +434,20 @@ public struct DonemEseri: Decodable, Sendable, Hashable {
         if let a = anahtar, let e = eserler.first(where: { $0.anahtar == a }) { return e }
         guard let g = gorsel else { return nil }
         return eserler.first { $0.gorseller.contains { adresler.yerelAd($0) == g } }
+    }
+
+    /// Katalog dışı eser için Görüntüleyici kaydı: paketteki görselin kendisi, sitede yerel adıyla. Kataloğa eklenmez.
+    public var paketEseri: Eser? {
+        guard katalogDisi != nil, let g = gorsel else { return nil }
+        return Self.paketEseri(ad: ad, sanatci: sanatci, gorsel: g)
+    }
+
+    static func paketEseri(ad: String, sanatci: String?, gorsel: String) -> Eser {
+        var e = Eser(anahtar: "\(Gorsel.yerelTur):\(gorsel)", kaynak: "paket", kaynaklar: ["paket"], baslik: ad, tarih: "",
+                     yil: nil, muze: "", kursKonu: nil, qid: nil, gorseller: [Gorsel(k: Gorsel.yerelTur, i: gorsel)],
+                     pekistirme: false, sl: 0)
+        e.sid = sanatci ?? ""
+        return e
     }
 
     /// Paketteki görselle aynı yerel görsel (kılavuzlar ona göre); yoksa nil
@@ -449,7 +468,7 @@ public struct DonemEseri: Decodable, Sendable, Hashable {
 
     /// Yüzde koordinatlı kılavuz bu görsele uygulanabilir mi: aynı yerel görsel ve aynı en-boy oranı (%3)
     public func kilavuzUyar(_ gorselOrani: Double?) -> Bool {
-        guard katalogDisi == nil, farkliKirpim != true, let o = gorselOrani, o > 0, oran > 0 else { return false }
+        guard farkliKirpim != true, let o = gorselOrani, o > 0, oran > 0 else { return false }
         return abs(o - oran) / oran <= 0.03
     }
 }

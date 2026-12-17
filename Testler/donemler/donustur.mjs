@@ -6,7 +6,7 @@
 //
 // - Eserler sitenin kataloğunda (data/eserler_onbellek.json, sanatcilar.json kurs_eserleri) sanatçı kimliği + başlıkla
 //   bulunur; `akim-<16 hex>.webp` adlı dosyalar zaten katalogdaki yerel görselin adıdır. Elle eşleşenler `ELLE`'de.
-// - Katalogda olmayan eserler `katalogDisi` ile işaretlenir (görselleri depoya eklenmedi; ISLER Z21'de Emre'ye soruldu).
+// - Katalogda olmayan eserler `katalogDisi` ile işaretlenir; görselleri sitede yerel adla (`gorsel`, sanat-atlasi #321).
 // - Paket görselinin en-boy oranı `oran`'da: kılavuzlar (yüzde koordinatlar) yalnız aynı kırpmadaki görsele uygulanır.
 // - olculer.json: prototipin 390 pt genişlikte hesaplanmış stilleri (Testler/donemler/olc.mjs); verilmezse gorunus boş.
 import fs from 'node:fs'
@@ -112,17 +112,20 @@ function katalogEserleri(sid) {
 // Elle eşleşenler: prototipin Türkçe adı katalogdaki adla tutmuyor; görseller yan yana bakıldı, en-boy oranları aynı
 const ELLE = {
   '4|4-0.webp': { gorsel: '81d42a6367d9c07c' },      // Masaccio, Kutsal Üçleme = The Holy Trinity (fresk)
-  '4|4-1.webp': { gorsel: '1a2e0d27e42761b0' },      // Domenico di Michelino = Q9201581
+  '4|4-1.webp': { gorsel: 'cc5ee0df4b390d18' },      // Domenico di Michelino = Q9201581
   '4|story0.webp': { gorsel: '2f17966fb9b738b4' },   // Uccello, San Romano (Londra paneli) = Q18564234
   '9|9-1.webp': { gorsel: '8295423c12b95915' },      // Carracci, Baküs ile Ariadne'nin Zaferi = Farnese tavanı Q3998957
   '16|16-2.webp': { gorsel: 'cba7efe328d094ed' },    // Kauffman, Cornelia
 }
 // Katalogda yok: görselleri yalnız pakette (Kaynaklar.txt). Depoya eklenmedi, Emre'ye soruldu (ISLER Z21).
+// Katalogda olmayan eserler: nedeni ve görselin sitedeki yerel adı (paketteki görselin kendisi, aynı kırpım; 400'lük
+// depoda, 1280 ve en büyük kopya R2'de: sanat-atlasi #321). Kataloğa eser olarak eklenmedi.
 const DISARIDA = {
-  '17|17-1.webp': 'Katalogda yok: William Blake, Günlerin Kadimi (The Ancient of Days)',
-  '19|story3.webp': 'Sanatçı katalogda yok: Antoine-Jean Gros',
-  '21|story4.webp': 'Katalogda yok: Edgar Degas, Dans Sınıfı (Orsay, 1874); katalogdaki "Opera\'da Dans Dersi" başka resim',
+  '17|17-1.webp': ['Katalogda yok: William Blake, Günlerin Kadimi (The Ancient of Days)', '190596ff74f4e8a5'],
+  '19|story3.webp': ['Sanatçı katalogda yok: Antoine-Jean Gros', 'b14d4c8c6bc70af6'],
+  '21|story4.webp': ['Katalogda yok: Edgar Degas, Dans Sınıfı (Orsay, 1874); katalogdaki "Opera\'da Dans Dersi" başka resim', 'f57d0751a57a863a'],
 }
+const KOPYA_GORSELI = '672a8a7ac278e640'
 
 function webpBoyu(dosya) {
   const b = fs.readFileSync(dosya); const tur = b.toString('ascii', 12, 16)
@@ -140,7 +143,7 @@ function eser(j, d, ad, sanatciAdi, dosya) {
   const [w, h] = webpBoyu(path.join(paket, dosya))
   const e = { ad, sanatci: sid, sanatciAdi, oran: yuvarla(w / h) }
   const anahtar = `${j}|${dosya}`
-  if (DISARIDA[anahtar]) { e.katalogDisi = DISARIDA[anahtar]; return e }
+  if (DISARIDA[anahtar]) { [e.katalogDisi, e.gorsel] = DISARIDA[anahtar]; return e }
   const l = sid ? katalogEserleri(sid) : []
   let m = null
   if (ELLE[anahtar]) m = l.find((x) => x.gorseller.includes(ELLE[anahtar].gorsel))
@@ -226,7 +229,7 @@ D.forEach((d, j) => {
     const [w, h] = webpBoyu(path.join(paket, d.copy8))
     x.kopya = { ad: 'Son Akşam Yemeği · yaklaşık 1520', sanatciAdi: 'Giampietrino', oran: yuvarla(w / h),
       kaynak: d.sources.find(([t]) => t.startsWith('Giampietrino'))?.[1] || '',
-      katalogDisi: 'Katalogda yok: Giampietrino kopyası (Royal Academy); görsel yalnız pakette' }
+      gorsel: KOPYA_GORSELI, katalogDisi: 'Katalogda yok: Giampietrino kopyası (Royal Academy)' }
   }
   donemler.push(x)
 })

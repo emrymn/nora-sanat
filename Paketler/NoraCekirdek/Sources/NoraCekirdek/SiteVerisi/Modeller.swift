@@ -28,6 +28,9 @@ public struct Gorsel: Equatable, Hashable, Sendable, Codable {
         return "\(k):\(dolu(i) ?? u ?? "undefined")"
     }
 
+    /// Z21 (uygulamaya özgü): yalnız yerel adıyla bilinen görsel (`i` yerel ad); bkz. `GorselAdresleri.yerelAd`
+    public static let yerelTur = "yerel"
+
     /// `yerelAnahtar`: data/yerel_gorseller.json'daki anahtar
     public var yerelAnahtar: String { "\(k):\(dolu(d) ?? dolu(i) ?? dolu(u) ?? "")" }
 

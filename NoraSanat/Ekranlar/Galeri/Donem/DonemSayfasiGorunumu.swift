@@ -29,6 +29,8 @@ struct DonemOrtami {
         let k = galeri.katalog
         var m: [DonemEseri: Eser] = [:]
         for d in sayfa.eserler + [sayfa.hikaye.eser, sayfa.yakindan.eser] where m[d] == nil {
+            // Katalog dışı eser: görseli sitede yerel adıyla (sanat-atlasi #321), kataloğa eklenmez
+            if let e = d.paketEseri { m[d] = e; continue }
             guard let sid = d.sanatci else { continue }
             if let e = d.katalogEseri(galeri.eserler[sid] ?? k.eserler(sid), adresler: k.gorsel) { m[d] = e }
         }
