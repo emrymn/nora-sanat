@@ -15,7 +15,7 @@ struct DonemFolyosu: View {
     var body: some View {
         let cerceveli = o.sayfa.gorunus.cerceve != nil
         VStack(spacing: 0) {
-            DonemSusu(o: o)
+            DonemBolumSusu(o: o)
             DonemHikayesi(o: o, goster: goster, odakla: odakla)
                 .id("hikaye")
             // Çerçevesiz dönemlerde eserin hikâyesinin alt boşluğu (52) üslup kutusunun üst boşluğunu (36) içine alır
@@ -23,10 +23,10 @@ struct DonemFolyosu: View {
             DonemUslup(o: o, goster: goster)
                 .padding(.top, cerceveli ? 36 : 0)
                 .id("uslup")
-            DonemSusu(o: o)
+            DonemBolumSusu(o: o)
             // Z21c: öne çıkan eser (`feature7`) buraya
             DonemKaynaklari(o: o)
-            DonemSusu(o: o)
+            DonemBolumSusu(o: o)
         }
         // `.folio{margin:32px 6.7% 0}`
         .padding(.top, 32)
@@ -178,15 +178,34 @@ struct DonemBasHarfli: View {
 
     var body: some View {
         let olcu = UIFontMetrics(forTextStyle: .body)
-        let ozellik = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(yaziBoyu))
+        let ozellik = UITraitCollection(preferredContentSizeCategory: Self.kategori(yaziBoyu))
         let govde = olcu.scaledFont(for: DonemYazi.ui("e", 19.5), compatibleWith: ozellik)
         let harf = olcu.scaledFont(for: DonemYazi.ui("e", 50), compatibleWith: ozellik)
-        BasHarfliMetin(metin: metin, govde: govde, satir: govde.pointSize * 1.39, renk: UIColor(o.renk.murekkep),
-                       harf: harf, harfRengi: UIColor(o.renk.altin))
+        DonemBasHarfMetni(metin: metin, govde: govde, satir: govde.pointSize * 1.39, renk: UIColor(o.renk.murekkep),
+                          harf: harf, harfRengi: UIColor(o.renk.altin))
+    }
+
+    /// Ortamın yazı boyu (uygulamanın "büyük yazı" ayarı da `.dynamicTypeSize` ile gelir) → UIKit karşılığı
+    static func kategori(_ b: DynamicTypeSize) -> UIContentSizeCategory {
+        switch b {
+        case .xSmall: return .extraSmall
+        case .small: return .small
+        case .medium: return .medium
+        case .large: return .large
+        case .xLarge: return .extraLarge
+        case .xxLarge: return .extraExtraLarge
+        case .xxxLarge: return .extraExtraExtraLarge
+        case .accessibility1: return .accessibilityMedium
+        case .accessibility2: return .accessibilityLarge
+        case .accessibility3: return .accessibilityExtraLarge
+        case .accessibility4: return .accessibilityExtraExtraLarge
+        case .accessibility5: return .accessibilityExtraExtraExtraLarge
+        @unknown default: return .large
+        }
     }
 }
 
-struct BasHarfliMetin: UIViewRepresentable {
+struct DonemBasHarfMetni: UIViewRepresentable {
     let metin: String
     let govde: UIFont
     let satir: CGFloat
@@ -194,20 +213,20 @@ struct BasHarfliMetin: UIViewRepresentable {
     let harf: UIFont
     let harfRengi: UIColor
 
-    func makeUIView(context: Context) -> BasHarfliGorunum { BasHarfliGorunum() }
+    func makeUIView(context: Context) -> DonemBasHarfGorunumu { DonemBasHarfGorunumu() }
 
-    func updateUIView(_ v: BasHarfliGorunum, context: Context) {
+    func updateUIView(_ v: DonemBasHarfGorunumu, context: Context) {
         v.kur(metin: metin, govde: govde, satir: satir, renk: renk, harf: harf, harfRengi: harfRengi)
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView v: BasHarfliGorunum, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView v: DonemBasHarfGorunumu, context: Context) -> CGSize? {
         let w = proposal.width ?? 320
         guard w.isFinite, w > 0 else { return nil }
         return CGSize(width: w, height: v.yukseklik(w))
     }
 }
 
-final class BasHarfliGorunum: UIView {
+final class DonemBasHarfGorunumu: UIView {
     private let depo = NSTextStorage()
     private let duzen = NSLayoutManager()
     private let kap = NSTextContainer(size: .zero)

@@ -88,7 +88,7 @@ struct DonemSayfasiGorunumu: View {
                         alt(o, ekran.size.width, ekran.safeAreaInsets.bottom)
                     }
                     .frame(width: ekran.size.width)
-                    .background(alignment: .top) { DonemZemini(o: o) }
+                    .background(alignment: .top) { DonemSayfaZemini(o: o) }
                     .background {
                         GeometryReader { g in
                             Color.clear.onChange(of: g.frame(in: .named("donem")).minY) { _, y in

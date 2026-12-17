@@ -272,7 +272,7 @@ struct DonemCizgisi: View {
 }
 
 /// `ornament()`: bölümler arasındaki süs (320 × 28, `.borderArt`: altın, %84, genişliğin %87'si)
-struct DonemSusu: View {
+struct DonemBolumSusu: View {
     let o: DonemOrtami
 
     var body: some View {

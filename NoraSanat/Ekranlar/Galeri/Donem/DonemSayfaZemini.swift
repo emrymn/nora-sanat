@@ -6,7 +6,7 @@ import SwiftUI
 import UIKit
 import NoraCekirdek
 
-struct DonemZemini: View {
+struct DonemSayfaZemini: View {
     let o: DonemOrtami
     @Environment(\.displayScale) private var olcek
 
@@ -165,7 +165,7 @@ enum DonemGravurKarosu {
     /// Yatay saydamlık geçişi (`mask-image: linear-gradient(90deg, …)`): çizilenin üstüne `destinationIn`
     private static func sondur(_ g: CGContext, _ boy: CGSize, _ duraklar: [(CGFloat, CGFloat)]) {
         let renkler = duraklar.map { UIColor(white: 0, alpha: $0.1).cgColor } as CFArray
-        var yerler = duraklar.map(\.0)
+        var yerler = duraklar.map { $0.0 }
         guard let gecis = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: renkler, locations: &yerler) else { return }
         g.saveGState()
         g.setBlendMode(.destinationIn)
