@@ -1,7 +1,7 @@
 // Z21: dönem sayfasının folyosu (AtlasDonemler index.html `historyPart`, `essayHTML`; `.folio`, `.chron`, `.paper`, `.lens`,
 // `.readings`): süs, dönemin hikâyesi (ilk paragrafın ilk harfi büyük), eserin hikâyesi (açılır), iki eserde üslup, süs,
-// kaynaklar, süs. "Yakından bak" (Z21b, `DonemYakindan`) dönemin hikâyesinin sonunda; öne çıkan eser (Z21c) ikinci süsten
-// sonra eklenecek.
+// kaynaklar, süs. "Yakından bak" (Z21b, `DonemYakindan`) dönemin hikâyesinin sonunda; öne çıkan eser (Z21c,
+// `DonemOneCikan`) ikinci süsten sonra; Yüksek Rönesans'ta eserin hikâyesinin ilk paragrafından sonra kopya (loss8).
 import SwiftUI
 import UIKit
 import NoraCekirdek
@@ -12,20 +12,23 @@ struct DonemFolyosu: View {
     let goster: (DonemEseri?) -> Void
     /// "Yakından bak"ın "Ayrıntıyı büyüt"ü
     let buyut: (Eser, AyrintiKaydi, Int) -> Void
+    /// Katalog dışı bir eseri (Giampietrino kopyası) tam ekranda açar
+    let tamEkran: (Eser) -> Void
     /// Sayfayı bir bölüme kaydırır (ortaya)
     let odakla: (String) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             DonemBolumSusu(o: o)
-            DonemHikayesi(o: o, goster: goster, buyut: buyut, odakla: odakla)
+            DonemHikayesi(o: o, goster: goster, buyut: buyut, tamEkran: tamEkran, odakla: odakla)
                 .id("hikaye")
             // "Yakından bak" dönemin hikâyesinin son çocuğu (alt boşluğu yok): üslup kutusu her dönemde 36 pt aşağıda
             DonemUslup(o: o, goster: goster)
                 .padding(.top, 36)
                 .id("uslup")
             DonemBolumSusu(o: o)
-            // Z21c: öne çıkan eser (`feature7`) buraya
+            DonemOneCikan(o: o, alan: genislik * (1 - 2 * 0.067), goster: goster)
+                .id("oneCikan")
             DonemKaynaklari(o: o)
             DonemBolumSusu(o: o)
         }
@@ -97,6 +100,7 @@ struct DonemHikayesi: View {
     let o: DonemOrtami
     let goster: (DonemEseri?) -> Void
     let buyut: (Eser, AyrintiKaydi, Int) -> Void
+    let tamEkran: (Eser) -> Void
     let odakla: (String) -> Void
 
     var body: some View {
@@ -139,7 +143,7 @@ struct DonemHikayesi: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, i == s.anlatim.count - 1 ? 0 : 15)
             }
-            DonemEserHikayesi(o: o, goster: goster, odakla: odakla)
+            DonemEserHikayesi(o: o, goster: goster, tamEkran: tamEkran, odakla: odakla)
                 .padding(.top, 44)
                 .padding(.bottom, 52)
             // `.sample{margin-top: 44px}`: eserin hikâyesinin alt boşluğuyla (52) birleşir
@@ -301,6 +305,7 @@ final class DonemBasHarfGorunumu: UIView {
 struct DonemEserHikayesi: View {
     let o: DonemOrtami
     let goster: (DonemEseri?) -> Void
+    let tamEkran: (Eser) -> Void
     let odakla: (String) -> Void
     @Environment(TemaDeposu.self) private var tema
     @Environment(\.accessibilityReduceMotion) private var sistemHareketi
@@ -392,7 +397,13 @@ struct DonemEserHikayesi: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, i == 0 ? 12 : 0)
                     .padding(.bottom, 18)
-                // Z21c: Yüksek Rönesans'ta ilk paragraftan sonra kopya ile bugünkü duvar resmi (loss8)
+                // Yüksek Rönesans: ilk paragraftan sonra kopya ile bugünkü duvar resmi (loss8)
+                if i == 0, o.sayfa.sira == 6, let k = o.kopyaKarsilastirmasi {
+                    DonemKopyaKarsilastirmasi(o: o, bugun: k.bugun, kopya: k.kopya, kopyaOrani: k.oran, tamEkran: tamEkran)
+                        .padding(.top, -18)
+                        .padding(.bottom, 18)
+                        .id("kopya")
+                }
             }
             Button {
                 withAnimation(sakin ? nil : .easeOut(duration: 0.3)) { acik = false }
