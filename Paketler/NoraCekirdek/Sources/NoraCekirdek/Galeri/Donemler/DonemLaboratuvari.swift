@@ -89,7 +89,16 @@ public extension DonemSayfasi.Lab {
 
     /// Işınların çizilen payı (`perspective`): ilk ikisi köşegen, gerisi tavandan ortadan dışa doğru
     static func isinIlerlemesi(_ t: Double, sayi: Int) -> [Double] {
-        (0..<sayi).map { i in i < 2 ? 0.34 + 0.66 * t : sinirla((t - 0.13 - Double(abs(5 - i)) * 0.045) * 1.41) }
+        var pay: [Double] = []
+        for i in 0..<max(0, sayi) {
+            if i < 2 {
+                pay.append(0.34 + 0.66 * t)
+            } else {
+                let gecikme: Double = 0.13 + Double(abs(5 - i)) * 0.045
+                pay.append(sinirla((t - gecikme) * 1.41))
+            }
+        }
+        return pay
     }
 
     /// Kaçış noktasındaki halkanın görünürlüğü
@@ -136,9 +145,10 @@ public extension DonemSayfasi.Lab {
         guard let s = siluet else { return [] }
         let h = Self.sinirla(t * 2)
         let alt = 82 + 18 * Self.sinirla((t - 0.5) * 2)
-        return s.map { n in
-            XY(x: Self.karistir(n.x, n.x < 48 ? 0 : 100, h),
-               y: Self.karistir(n.y, n.y < 22 ? 0 : n.y > 77 ? alt : n.y, h))
+        return s.map { (n: XY) -> XY in
+            let hedefX: Double = n.x < 48 ? 0 : 100
+            let hedefY: Double = n.y < 22 ? 0 : (n.y > 77 ? alt : n.y)
+            return XY(x: Self.karistir(n.x, hedefX, h), y: Self.karistir(n.y, hedefY, h))
         }
     }
 
