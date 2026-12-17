@@ -78,13 +78,14 @@ public struct GorselAdresleri: Sendable {
     func devasaYolu(_ ad: String) -> String { "\(adres)/d/\(ad)\(surumler[ad].map { "-" + $0 } ?? "").jpg" }
     func buyukYolu(_ ad: String) -> String { "\(adres)/b/\(ad)\(bSurumler[ad].map { "-" + $0 } ?? "").jpg" }
 
-    /// Görselin yerel adı (`gorselAdi`); yoksa nil
-    public func yerelAd(_ g: Gorsel) -> String? { dolu(yerel[g.yerelAnahtar]) }
+    /// Görselin yerel adı (`gorselAdi`); yoksa nil. Z21 (uygulamaya özgü, sitede yok): `k: "yerel"` görselde ad
+    /// `i`'nin kendisi (katalogda eseri olmayan, sitede yalnız yerel adla duran görseller; sanat-atlasi #321)
+    public func yerelAd(_ g: Gorsel) -> String? { g.k == Gorsel.yerelTur ? dolu(g.i) : dolu(yerel[g.yerelAnahtar]) }
 
     /// `yerelUrl(g, genislik)`: yerel kopya yoksa ""
     public func yerelUrl(_ g: Gorsel, genislik: Int = 800) -> String {
         let a = g.yerelAnahtar
-        guard let ad = dolu(yerel[a]) else { return "" }
+        guard let ad = yerelAd(g) else { return "" }
         if genislik <= 400 { return tam("gorseller/k/\(ad).jpg") }
         if hepsiBuyuk { return buyukYolu(ad) }
         return tam(buyukYerel.contains(a) || buyukYerel.isEmpty ? "gorseller/b/\(ad).jpg" : "gorseller/\(ad).jpg")
@@ -199,6 +200,7 @@ public struct GorselAdresleri: Sendable {
     /// `gorselKaynakYazisi(g)`
     public static func kaynakYazisi(_ g: Gorsel) -> String {
         if g.k == "wikiart" { return "Kaynak: WikiArt" }
+        if g.k == Gorsel.yerelTur { return dolu(g.l) ?? "" }
         return (kaynakAdi[g.k] ?? g.k) + (dolu(g.l).map { " · " + $0 } ?? "")
     }
 
