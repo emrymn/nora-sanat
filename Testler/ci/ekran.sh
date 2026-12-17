@@ -411,10 +411,13 @@ galeri() {
   # G2 + G2b + G3: her Galeri ekranı için solda site (-yalnizSite), sağda yerli ekran; yan yana galeri-yan-yana-*.png.
   # AD|adres|bölüm: -galeriKaydir aynı bölüme kaydırır (dizin: Z7d'de "Akım dizini" yaprağı açık). Yerli Galeri hazır
   # olunca (veri ve görseller yüklendi, istendiyse kaydı) tmp/galeri-hazir yazar; ana ekranda (Z7d akım kitabı) OCR
-  # sayfanın dibindeki "Sonraki akım"ı arar.
+  # sayfanın dibindeki "Sonraki akım"ı arar. Z21: akım iç sayfası (dönem sayfası) kapak, "hikaye" ve "uslup" bölümleriyle;
+  # sitede karşılığı olmayan bölümlerde site sayfanın başında kalır.
   ISLER=(
     "ana|#/gozat|" "ana-dizin|#/gozat|dizin" \
-    "akim|#/akim/Gotik|" "akim-eserler|#/akim/Gotik|eserler" "akim-pekistir|#/akim/Gotik|pekistir" \
+    "akim|#/akim/Gotik|" "akim-hikaye|#/akim/Gotik|hikaye" "akim-uslup|#/akim/Gotik|uslup" \
+    "akim-yuksek-ronesans|#/akim/Y%C3%BCksek%20R%C3%B6nesans|" "akim-ukiyoe|#/akim/Ukiyo-e%20(Japon%20bask%C4%B1s%C4%B1)|" \
+    "akim-art-nouveau|#/akim/Art%20Nouveau%20ve%20Viyana%20Secession|" "akim-ekspresyonizm|#/akim/Ekspresyonizm|" \
     "sanatci|#/sanatci/giotto-di-bondone|" "eserler|#/sanatci/giotto-di-bondone/eserler|" \
     "konular|#/konular|" "konular-ic|#/konular/mitoloji|" "konu|#/konu/annunciation|" "ara|#/ara|" "koleksiyon|#/koleksiyon|" \
     "karsilastir|#/karsilastir/giotto-di-bondone/duccio-di-buoninsegna|" \

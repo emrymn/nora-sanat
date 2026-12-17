@@ -16,6 +16,10 @@ struct GaleriEylemleri {
     var pekistir: (String) -> Void
     /// Tek eseri görüntüleyicide aç (G3): rehberli incelemeyle mi, hangi ayrıntı noktasında
     var goruntule: (Eser, Bool, Int?) -> Void = { _, _, _ in }
+    /// Z21: dönem sayfasının "Sonraki akım"ı: yığına eklemeden bu sayfanın yerine geçer
+    var yerineGec: (GaleriYolu) -> Void = { _ in }
+    /// Z21: dönem sayfasının "Akımlar"ı: Akımlar bölümünün başına döner
+    var akimlar: () -> Void = {}
 }
 
 /// Görsel adresleri (kullanıcının "kötü" işaretlediği görseller atlanır)

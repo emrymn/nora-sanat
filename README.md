@@ -73,6 +73,12 @@ Safari'den ana ekrana eklediğin **Atlas** ile Nora Sanat verilerini paylaşamaz
 
 ## Telefonda deneme listesi
 
+- [ ] (Z21a-1) Galeri › Akımlar › Gotik: yeni dönem sayfası açılır. Kapak resmi kemer biçiminde açılır, üstüne altın süs çizilir, kıvılcımlar yanıp söner; başlık Gotik yazısıyla. Solda geri, sağda ⤢ (eser tam ekran). Renk şeridi soldan uzar; "Sanatçı · tarih" satırına ve "İncele"ye dokununca eser tam ekranda açılır.
+- [ ] (Z21a-2) Sanatçılar: ilk üç sanatçı kemerlerde, öbürleri iki sütun. Birine dokun → sanatçı sayfası. Portresi olmayan sanatçıda eseri görünür, köşesinde ◇. iPhone 13'te ve küçük ekranda adlar taşmıyor, kemerler sığıyor mu?
+- [ ] (Z21a-3) Dönemin hikâyesi: ilk paragrafın ilk harfi büyük ve altın, metin yanından akar. "Eserin hikâyesi"ne dokun: resim büyür, hikâye açılır; "Tam ekranda incele" eseri açar, "Hikâyeyi kapat ↑" kapatıp oraya döner. İki eserde üslup: eserlere dokununca tam ekran. "Kaynaklar" açılır, bağlantılar Safari'de.
+- [ ] (Z21a-4) En altta "Akımları karşılaştır" → bir akım: "Yan yana" penceresi, alttaki satır o akıma geçer. "Sonraki akım →" sayfayı sıradaki dönemle değiştirir (geri Akımlar'a döner); Ekspresyonizm'de "Başa dön" Gotik'i açar; "☰ Akımlar" Akımlar listesine döner.
+- [ ] (Z21a-5) Birkaç dönemi gez (Yüksek Rönesans, Rokoko, Ukiyo-e dikey başlık, Art Nouveau, Ekspresyonizm eğik başlık): yazı, renk, kemer biçimi ve zemin gravürü dönemden döneme değişir. Hareketi Azalt açıkken (ya da Ayarlar'da Hareket kapalı) her şey son hâlinde ve hareketsiz.
+- [ ] (Z21a-6) Kübizm ya da Sürrealizm gibi pakette olmayan bir akım eski akım sayfasında açılır. VoiceOver'da kapak, sanatçılar ve bölümler okunur.
 - [ ] (Z20) Hikâyeler'de kapaklı bir yazı aç: kapak eseri soldan kitap kapağı gibi açılır, üstteki satırlar sırayla yükselir, metin ardından belirir. Ayarlar'da Hareket sade/kapalıyken (ya da iPhone'da Hareketi Azalt açıkken) yazı doğrudan, hareketsiz açılır.
 - [ ] (S1) Çalış › Pekiştir'de bir tur başlat: soru ekranı Yolculuk'taki gibi (geniş eser, altta yelpaze kartlar, "Bilmiyorum"); cevapla, yaprak ve "Sonraki" eskisi gibi çalışır. Ters soru ("Bu sanatçının hangisi?") eski düzende kalır.
 - [ ] (S2) iPhone'da yazı boyunu büyüt (Ayarlar › Ekran › Metin Boyutu, ortanın iki adım üstü): soru şıkları iki sütunlu ızgaraya geçer, "Piero della Francesca" gibi adlar kısalmaz; cevaptan sonra adlar üç satıra kadar iner.

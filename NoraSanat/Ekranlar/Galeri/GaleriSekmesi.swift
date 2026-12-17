@@ -350,7 +350,14 @@ struct GaleriSekmesi: View {
                 durum.sec(.calis)
                 Gezgin.shared.git("#/pekistir/donem/" + SiteYazisi.uriBileseni(ad))
             },
-            goruntule: { e, incele, nokta in acilan = AcilanEserler(eserler: [e], sira: 0, incele: incele, nokta: nokta) })
+            goruntule: { e, incele, nokta in acilan = AcilanEserler(eserler: [e], sira: 0, incele: incele, nokta: nokta) },
+            yerineGec: { h in
+                if yol.isEmpty { yol.append(h) } else { yol[yol.count - 1] = h }
+            },
+            akimlar: {
+                bolumeGec(.akimlar)
+                yol = []
+            })
     }
 
     /// Z7a: bölümün başlığı (dokununca menü), Akımlar'da Dizin, arama ve Koleksiyonum
@@ -389,7 +396,13 @@ struct GaleriSekmesi: View {
         let r = GaleriResim(galeri: g, il: il)
         switch hedef {
         case .akim(let ad):
-            AkimSalonu(ad: ad, galeri: g, il: il, eylem: e)
+            // Z21: AtlasDonemler'deki 24 dönemin iç sayfası (Uluslararası Gotik → Gotik); öbür akımlar eski sayfada
+            if let d = DonemSayfalari.paket, let s = d.sayfa(ad) {
+                DonemSayfasiGorunumu(sayfa: s, sayfalar: d, galeri: g, il: il, eylem: e)
+                    .id(s.akim)
+            } else {
+                AkimSalonu(ad: ad, galeri: g, il: il, eylem: e)
+            }
         case .sanatci(let id):
             if let s = g.katalog.harita[id] {
                 // Z3m: `ekranRengi(ilk eser, akimRenk(s.akim))` (gozat.js sanatciSayfasi)

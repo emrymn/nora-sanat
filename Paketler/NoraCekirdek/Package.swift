@@ -10,7 +10,8 @@ let package = Package(
         .library(name: "NoraCekirdek", targets: ["NoraCekirdek"]),
     ],
     targets: [
-        .target(name: "NoraCekirdek"),
+        // Z21: Galeri › Akımlar iç sayfalarının verisi (AtlasDonemler paketinden, katalog anahtarlarıyla)
+        .target(name: "NoraCekirdek", resources: [.copy("Galeri/Donemler/donem_sayfalari.json")]),
         .testTarget(name: "NoraCekirdekTests", dependencies: ["NoraCekirdek"],
                     resources: [.copy("Ornekler")]),
     ]
