@@ -241,7 +241,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z19b | Görsel denetimi düzeltmeleri (Emre, telefonda): eser detayında beş derece düğmesi, detaydan siyah tam ekran görüntüleyici (⤢); Berlinghieri sitede çıkarıldı (sanat-atlasi #319) | K | Z19 | 1 | PR açık |
 | Z20 | Atlas-Ek-Calismalar karşılaştırması: eksik kalan tek parça, hikâye açılışı (03 · Atlas-Hikaye-Sade) | K | Z8, Z16 | 1 | PR açık |
 | Z21a | Galeri › Akımlar dönem sayfası (AtlasDonemler, 24 dönem): veri modeli + eşleşme testleri + sayfa (kapak, Sanatçılar, dönemin hikâyesi, eserin hikâyesi, iki eserde üslup, kaynaklar, akımları karşılaştır) | K | Z7d | 1 | birleşti (#147); paket görselleri birleşti (#148) |
-| Z21b | Dönem sayfası: Yakından bak (48 nokta) ve İncele büyüteci | K | Z21a | 1 | PR açık |
+| Z21b | Dönem sayfası: Yakından bak (48 nokta) ve İncele büyüteci | K | Z21a | 1 | birleşti (#149) |
 | Z21c | Dönem sayfası: öne çıkan eserin etkileşimleri (17 kip) ve Yüksek Rönesans kopya karşılaştırması (loss8) | K | Z21a | 1 | PR açık |
 
 **Sekmeler ne zaman yerli olur:**
