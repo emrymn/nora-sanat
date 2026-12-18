@@ -156,7 +156,8 @@ public enum DersKamerasi {
         ust: Double,
         alt: Double,
         resim: (w: Double, h: Double),
-        nokta: (x: Double, y: Double, w: Double, h: Double)?
+        nokta: (x: Double, y: Double, w: Double, h: Double)?,
+        kirpim: (x: Double, y: Double, w: Double, h: Double) = (0, 0, 1, 1)
     ) -> (p: KameraDurusu, orta: Double, olcek: Double) {
         let IW = resim.w
         let IH = resim.h
@@ -178,8 +179,12 @@ public enum DersKamerasi {
         func sinirla(_ v: Double, _ en: Double, _ enCok: Double) -> Double {
             en > enCok ? (en + enCok) / 2 : min(enCok, max(en, v))
         }
-        let tx = sinirla(W / 2 - cx * s, W - IW * s, 0)
-        let ty = sinirla((ust + alt) / 2 - cy * s, alt - IH * s, ust)
+        // Z22c: kirpim (Atlas-Claude-Dore Calis.html `frameWalk` `w[5]`): ayrıntıda kamera resmin yalnız bu bölgesinde
+        // kalır (çerçeveli ya da düzensiz biçimli eserler); eserin tamamı her zaman ortada (`view(full,.5,.5,true)`).
+        // Varsayılan bütün resim, sitenin kuralıyla aynı.
+        let k = nokta == nil ? (x: 0.0, y: 0.0, w: 1.0, h: 1.0) : kirpim
+        let tx = sinirla(W / 2 - cx * s, W - (k.x + k.w) * IW * s, -k.x * IW * s)
+        let ty = sinirla((ust + alt) / 2 - cy * s, alt - (k.y + k.h) * IH * s, ust - k.y * IH * s)
         return (KameraDurusu(tx: tx, ty: ty, s: s), (ust + alt) / 2, s / sigdir)
     }
 
@@ -212,6 +217,10 @@ public struct GorEseri: Equatable, Sendable, Identifiable {
     public var gorsel: String
     public var buyuk: String?
     public var noktalar: [GorNoktasi]
+    /// Z22c (Çalış paketi): ekranda yazılacak sanatçı ve eser adı (katalogdaki adın yerine) ve kameranın kaldığı bölge
+    public var gorunenSanatci: String? = nil
+    public var gorunenAd: String? = nil
+    public var kirpim: [Double]? = nil
 }
 
 /// Gör'ün bir karesi: eserin tamamı (`ni == -1`) ya da bir ayrıntısı
