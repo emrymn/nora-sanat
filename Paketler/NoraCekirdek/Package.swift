@@ -11,7 +11,9 @@ let package = Package(
     ],
     targets: [
         // Z21: Galeri › Akımlar iç sayfalarının verisi (AtlasDonemler paketinden, katalog anahtarlarıyla)
-        .target(name: "NoraCekirdek", resources: [.copy("Galeri/Donemler/donem_sayfalari.json")]),
+        // Z22a: kitap resimleyen sanatçıların kitaplığı (Atlas-Claude-Dore 01, doğrulanmış görsellerle)
+        .target(name: "NoraCekirdek", resources: [.copy("Galeri/Donemler/donem_sayfalari.json"),
+                                                  .copy("Galeri/Kitaplik/kitapliklar.json")]),
         .testTarget(name: "NoraCekirdekTests", dependencies: ["NoraCekirdek"],
                     resources: [.copy("Ornekler")]),
     ]

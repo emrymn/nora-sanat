@@ -16,6 +16,9 @@ public struct GaleriKatalogu: Sendable {
     public static let ekDosyalar = ["biyografiler.json"]
     public let katalog: SiteKatalogu
     public let eserler: [String: [Eser]]
+    /// Z22a: kitap resimleyen sanatçıların kitaplığı (yalnız katalogda olan sanatçılar). Katalog dışı kitaplık eserleri
+    /// `eserler[sid]`'in sonuna eklenir (koleksiyon, arama ve detay onları da bulur).
+    public let kitapliklar: [String: SanatciKitapligi]
     public let konular: [GaleriKonusu]
     /// `basyapitVeri()`: geçerli ve temsil edebilen yakın okumalar (G3: `BasyapitKurallari.al`)
     public let basyapitlar: [Basyapit]
@@ -30,7 +33,17 @@ public struct GaleriKatalogu: Sendable {
 
     public init(katalog k: SiteKatalogu, dosyalar: [String: Data]) throws {
         self.katalog = k
-        self.eserler = Dictionary(uniqueKeysWithValues: k.harita.keys.map { ($0, k.eserler($0)) })
+        var eserler = Dictionary(uniqueKeysWithValues: k.harita.keys.map { ($0, k.eserler($0)) })
+        var kitapliklar: [String: SanatciKitapligi] = [:]
+        for (sid, v) in KitaplikVerisi.paket?.kitapliklar ?? [:] where k.harita[sid] != nil {
+            let katalogdaki = eserler[sid] ?? []
+            let c = SanatciKitapligi.cozumle(v, sid: sid, katalogEserleri: katalogdaki, adresler: k.gorsel) { eserler[$0] ?? [] }
+            let varolan = Set(katalogdaki.map(\.anahtar))
+            eserler[sid] = katalogdaki + c.hepsi.filter { !varolan.contains($0.anahtar) }
+            kitapliklar[sid] = c
+        }
+        self.eserler = eserler
+        self.kitapliklar = kitapliklar
         let ham = try dosyalar.mapValues { try JSONDeger.coz($0) }
         self.konuKirpimlari = TanimaKirpimi.oku(ham["tanima_kirpimlari.json"], konu: true)
         self.sanatciKirpimlari = TanimaKirpimi.oku(ham["tanima_kirpimlari.json"], konu: false)
@@ -104,8 +117,11 @@ public struct GaleriKatalogu: Sendable {
             return GaleriKaydi(.sanatci, s.id, s.ad, alanlar: [s.ad, kisa?.buyuk, kisa?.kucuk, s.adArama])
         }
         for s in il.acikSanatcilar(katalog.sanatcilar) {
+            let kitaplik = kitapliklar[s.id]
             for e in eserler[s.id] ?? [] {
-                d.append(GaleriKaydi(.eser, e.anahtar, e.gorunenAd, alanlar: [e.ad, e.baslik], agirlik: e.sl, sanatci: s.id))
+                // Z22a: kitaplıkta kitap, yazar, yer, müze ve konu adlarıyla da bulunur
+                let ek = kitaplik?.aramaAlanlari(e, konuAdi: konuAdi) ?? []
+                d.append(GaleriKaydi(.eser, e.anahtar, e.gorunenAd, alanlar: [e.ad, e.baslik] + ek, agirlik: e.sl, sanatci: s.id))
             }
         }
         for k in konular { d.append(GaleriKaydi(.konu, k.id, k.ad, alanlar: [k.ad, k.ozgun], agirlik: k.baglar.count)) }
@@ -114,6 +130,9 @@ public struct GaleriKatalogu: Sendable {
         }
         return d
     }
+
+    /// Z22a: konunun sitedeki adı
+    public func konuAdi(_ id: String) -> String? { konular.first { $0.id == id }?.ad }
 
     /// Konu kapağı (`kapakSec`, Temsil)
     public func konuKapagi(_ eserler: [Eser]) -> Eser? { Temsil.kapakSec(eserler) }

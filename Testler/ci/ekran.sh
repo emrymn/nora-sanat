@@ -427,7 +427,8 @@ galeri() {
     "basyapitlar|#/basyapitlar|" "basyapitlar-serit|#/basyapitlar|serit" "basyapitlar-donem|#/basyapitlar|donem" \
     "okuma|#/basyapit/Q1212937|" "okuma-ayrinti|#/basyapit/Q1212937|okuma-ayrinti" \
     "okuma-derin|#/basyapit/Q1212937/ders|okuma-derin" "okuma-son|#/basyapit/Q1212937|okuma-son" \
-    "yan-yana|#/basyapit/Q979440|yanyana"
+    "yan-yana|#/basyapit/Q979440|yanyana" \
+    "kitap|#/sanatci/gustave-dore/kitap/cehennem|" "kitaplik|#/sanatci/gustave-dore/baglantilar|"
   )
   # İki makineye bölünür (galeri-1, galeri-2): ilk yarı ya da ikinci yarı
   YARI=$(( (${#ISLER[@]} + 1) / 2 ))

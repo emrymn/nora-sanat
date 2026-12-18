@@ -22,6 +22,8 @@ struct GaleriEylemleri {
     var akimlar: () -> Void = {}
     /// Z21b: "Yakından bak"ın "Ayrıntıyı büyüt"ü: eseri verilen inceleme kaydıyla, o noktada aç
     var ayrintida: (Eser, AyrintiKaydi, Int) -> Void = { _, _, _ in }
+    /// Z22a: görüntüleyiciyi künye satırlarıyla aç (kitap ve kanto); kapanınca son açık eserin sırası
+    var acBaglamli: ([Eser], Int, [String: String], @escaping (Int) -> Void) -> Void = { _, _, _, _ in }
 }
 
 /// Görsel adresleri (kullanıcının "kötü" işaretlediği görseller atlanır)
