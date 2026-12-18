@@ -470,6 +470,8 @@ struct CalisAnaGorunumu: View {
             ikinci = "ders tamam"
         } else if b.durum.biten > 0 {
             ikinci = "\(b.durum.biten)/\(b.adimlar.count) adım"
+        } else if bugun, b.adimlar.first == .gor, let p = CalisPaketi.donem(d.akim) {
+            ikinci = "\(p.gorAyrintiSayisi) ayrıntı"
         } else if bugun, b.adimlar.first == .gor, b.gor.toplam > 0 {
             ikinci = "\(b.gor.toplam) ayrıntı"
         } else {
@@ -524,6 +526,13 @@ struct CalisAnaGorunumu: View {
             } else {
                 ipucu = DonemTasarimlari.adimIpucu("harita")
             }
+        } else if let p = CalisPaketi.donem(d.akim), let a = DersAdimi(rawValue: secili) {
+            // Z22c: paketteki dönemde adımın içeriği (`routeSummary`, `syncStudy`, `studioTile`)
+            switch a {
+            case .gor: ipucu = "Gör: \(p.gorOzeti)"
+            case .ogren: ipucu = "Öğren: \(p.ogrenOzeti)"
+            case .ayirt: ipucu = "Atölye: \(p.atolye.ad)"
+            }
         } else if secili == b.adimlar.first?.rawValue, let ozel {
             ipucu = ozel.ipucu
         } else {
@@ -535,7 +544,7 @@ struct CalisAnaGorunumu: View {
             HStack(spacing: 4) {
                 ForEach(b.adimlar, id: \.self) { a in
                     let s = b.durum.adimlar.first { $0.adim == a }
-                    adimDugmesi(ad: a.ad, yol: DonemCizimi.adimSimgesi(a.rawValue), secili: secili == a.rawValue,
+                    adimDugmesi(ad: CalisPaketi.adimAdi(a, akim: d.akim), yol: DonemCizimi.adimSimgesi(a.rawValue), secili: secili == a.rawValue,
                                 bitti: s?.bitti ?? false, kapali: !d.acik, renk: renk, kucuk: kucuk) {
                         secAdim(a.rawValue)
                     }
@@ -633,11 +642,13 @@ struct CalisAnaGorunumu: View {
         } else if let a = adim {
             let bitti = b.durum.adimlar.first { $0.adim == a }?.bitti ?? false
             if bitti {
-                yazi = "\(a.ad) adımını yeniden aç"
+                yazi = "\(CalisPaketi.adimAdi(a, akim: d.akim)) adımını yeniden aç"
             } else if b.kayit[a].i > 0 {
-                yazi = "\(a.ad) adımına devam"
+                yazi = "\(CalisPaketi.adimAdi(a, akim: d.akim)) adımına devam"
             } else {
-                yazi = DonemTasarimlari.dugmeYazisi(a.rawValue, sanatciSayisi: b.acikSanatcilar.count)
+                yazi = CalisPaketi.donem(d.akim) == nil
+                    ? DonemTasarimlari.dugmeYazisi(a.rawValue, sanatciSayisi: b.acikSanatcilar.count)
+                    : CalisPaketi.dugmeYazisi(a)
             }
             let dk = CalisOturumu.dakika(CalisOturumu.adimKalani(b, a).saniye)
             if dk > 0 { sag = "\(dk) dk" }

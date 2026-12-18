@@ -73,6 +73,11 @@ final class CalisPaketiTests: XCTestCase {
             XCTAssertEqual(CalisPaketi.adimAdi(.ayirt, akim: d.akim), "Atölye")
         }
         XCTAssertEqual(CalisPaketi.adimAdi(.ayirt, akim: "Kübizm"), "Ayırt et")
+        let gotik = try XCTUnwrap(p.donem("Gotik"))
+        XCTAssertEqual(CalisPaketi.sonYazisi(.gor, donem: gotik), "3 eserde 17 ayrıntıya baktın.")
+        XCTAssertEqual(CalisPaketi.sonYazisi(.ogren, donem: gotik), "3 dersin hepsini okudun.")
+        XCTAssertEqual(CalisPaketi.sonYazisi(.ayirt, donem: gotik), "İki denemeyi bitirdin: Altın varak ve Halenin biçimi.")
+        XCTAssertEqual(CalisPaketi.dugmeYazisi(.ayirt), "Atölyeye gir")
     }
 
     /// Bütün eserler katalogda: sanatçı kimliği + anahtar; görsel paketteki görselle aynı yerel görsel ve aynı oran

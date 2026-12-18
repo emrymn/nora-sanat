@@ -26,6 +26,24 @@ public struct CalisPaketi: Decodable, Sendable {
     public static func adimAdi(_ a: DersAdimi, akim: String) -> String {
         a == .ayirt && donem(akim) != nil ? "Atölye" : a.ad
     }
+
+    /// Açılıştaki dolu düğme (adım hiç açılmadıysa)
+    public static func dugmeYazisi(_ a: DersAdimi) -> String {
+        switch a {
+        case .gor: return "Derse başla"
+        case .ogren: return "Derslere geç"
+        case .ayirt: return "Atölyeye gir"
+        }
+    }
+
+    /// Adım sonundaki cümle (paketteki dönemlerde)
+    public static func sonYazisi(_ a: DersAdimi, donem d: CalisDonemi) -> String {
+        switch a {
+        case .gor: return "\(d.gor.count) eserde \(d.gorAyrintiSayisi) ayrıntıya baktın."
+        case .ogren: return "\(d.ogren.count) dersin hepsini okudun."
+        case .ayirt: return "İki denemeyi bitirdin: \(d.atolye.denemeler.map(\.baslik).joined(separator: " ve "))."
+        }
+    }
 }
 
 public struct CalisDonemi: Decodable, Sendable, Identifiable {
