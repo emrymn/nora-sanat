@@ -243,9 +243,9 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z21a | Galeri › Akımlar dönem sayfası (AtlasDonemler, 24 dönem): veri modeli + eşleşme testleri + sayfa (kapak, Sanatçılar, dönemin hikâyesi, eserin hikâyesi, iki eserde üslup, kaynaklar, akımları karşılaştır) | K | Z7d | 1 | birleşti (#147); paket görselleri birleşti (#148) |
 | Z21b | Dönem sayfası: Yakından bak (48 nokta) ve İncele büyüteci | K | Z21a | 1 | birleşti (#149) |
 | Z21c | Dönem sayfası: öne çıkan eserin etkileşimleri (17 kip) ve Yüksek Rönesans kopya karşılaştırması (loss8) | K | Z21a | 1 | PR açık |
-| Z22a | Doré kitaplığı (Atlas-Claude-Dore 01): sanatçı sayfasında Kitaplar, kitap sayfası, Eserleri bul, Newgate karşılaştırması | K | Z5a–d | 1 | PR açık (#151) |
-| Z22b | Ortak tam ekran (Atlas-Claude-Dore 03): tablo üst çubukla künye kartı arasına sığar, kitap · kanto · j/n | K | Z22a | 1 | PR açık (#151) |
-| Z22c | Çalış (Atlas-Claude-Dore 02): 24 dönemde paketin Gör'ü (67 eser · 355 ayrıntı), yeni Öğren (74 ders) ve Atölye (48 deneme) | K | Z6 | 1 | PR açık (#151) |
+| Z22a | Doré kitaplığı (Atlas-Claude-Dore 01): sanatçı sayfasında Kitaplar, kitap sayfası, Eserleri bul, Newgate karşılaştırması | K | Z5a–d | 1 | birleşti (#151) |
+| Z22b | Ortak tam ekran (Atlas-Claude-Dore 03): tablo üst çubukla künye kartı arasına sığar, kitap · kanto · j/n | K | Z22a | 1 | birleşti (#151) |
+| Z22c | Çalış (Atlas-Claude-Dore 02): 24 dönemde paketin Gör'ü (67 eser · 355 ayrıntı), yeni Öğren (74 ders) ve Atölye (48 deneme) | K | Z6 | 1 | birleşti (#151) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
