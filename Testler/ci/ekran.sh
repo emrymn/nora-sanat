@@ -494,6 +494,7 @@ calis() {
     "$RUNNER_TEMP/yan-yana" "ekranlar/site-calis-$SAYFA${BOLUM:+-$BOLUM}.png" "ekranlar/$AD.png" "ekranlar/yan-yana-calis-$SAYFA${BOLUM:+-$BOLUM}.png"
   done
   # C3: dersin sayfası ve adımları (Gör, Öğren, Ayırt et): solda site (-yalnizSite), sağda yerli; ders-yan-yana-*.png.
+  # Z22c: Gotik paket dönemi; sağdaki yerli Gör/Öğren/Atölye paketten, soldaki site eski dersi (birebir değil).
   # Gotik bu simülatörde açık (sitenin başlangıç konuları + T2'nin 7-8. konuları). Yerli ekran hazır olunca
   # tmp/ders-hazir yazar. Ayırt et'in cevaplı hâli (-dersCevapla) ilerleme yazdığı için en sonda ve yalnız yerli.
   for IS in ders: gor:gor ogren:ogren ayirt:ayirt ayirt-cevap:ayirt; do
