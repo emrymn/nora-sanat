@@ -65,6 +65,10 @@ public struct AtolyeKatmani: Equatable, Sendable {
         public var saydamlik: Double
         /// Kalınlık, 390 genişliğe göre (`size*w/390`)
         public var kalinlik: Double
+
+        public init(noktalar: [[Double]], saydamlik: Double, kalinlik: Double) {
+            self.noktalar = noktalar; self.saydamlik = saydamlik; self.kalinlik = kalinlik
+        }
     }
 
     public var cizgiler: [Cizgi] = []
@@ -72,6 +76,10 @@ public struct AtolyeKatmani: Equatable, Sendable {
     public var igne: [Double]?
     /// Büyütecin halkası: [merkez x, merkez y, yarıçap (resmin eninin kesri)]
     public var halka: [Double]?
+
+    public init(cizgiler: [Cizgi] = [], igne: [Double]? = nil, halka: [Double]? = nil) {
+        self.cizgiler = cizgiler; self.igne = igne; self.halka = halka
+    }
 }
 
 public enum AtolyeBoyasi {
