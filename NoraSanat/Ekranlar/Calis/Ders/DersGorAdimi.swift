@@ -12,6 +12,8 @@ struct DersGorAdimi: View {
     let model: PekistirmeModeli
     let b: DersBilgisi
     let eserler: [GorEseri]
+    /// Z22c: Çalış paketinin dönemlerinde ayrıntı sayısı paketten (yoksa sitenin Gör planı)
+    var toplam: Int? = nil
     let geri: () -> Void
     let bitir: () -> Void
 
@@ -38,8 +40,8 @@ struct DersGorAdimi: View {
         let k = kareler[min(konum, kareler.count - 1)]
         let es = eserler[k.ei]
         let katalog = model.katalog
-        let kisa = katalog.map { DersAdimKurallari.kisaAd(es.sanatci, katalog: $0) } ?? ""
-        let eserAdi = katalog.map { DersAdimKurallari.yuruyusEserAdi(es, katalog: $0) } ?? es.eser
+        let kisa = es.gorunenSanatci ?? katalog.map { DersAdimKurallari.kisaAd(es.sanatci, katalog: $0) } ?? ""
+        let eserAdi = es.gorunenAd ?? katalog.map { DersAdimKurallari.yuruyusEserAdi(es, katalog: $0) } ?? es.eser
         let y = DersAdimKurallari.gorYazilari(eserler: eserler, kareler: kareler, konum: konum, kisaAd: kisa, eserAdi: eserAdi)
 
         GeometryReader { g in
@@ -85,7 +87,7 @@ struct DersGorAdimi: View {
         .environment(\.colorScheme, .dark)
         .accessibilityIdentifier("ders-gor")
         .task {
-            let toplam = b.gor.toplam
+            let toplam = self.toplam ?? b.gor.toplam
             konum = DersAdimKurallari.gorBaslangici(kareler, i: b.kayit.gor.i, toplam: toplam)
             gorulen = DersAdimKurallari.gorulen(i: b.kayit.gor.i, toplam: toplam)
             hazir = true
@@ -192,7 +194,7 @@ struct DersGorAdimi: View {
     private func ileri() {
         let kr = kareler
         let k = kr[konum]
-        let toplam = b.gor.toplam
+        let toplam = self.toplam ?? b.gor.toplam
         if let yeni = DersAdimKurallari.gorIlerle(k, gorulen: gorulen) {
             gorulen = yeni
             let son = konum >= kr.count - 1
@@ -247,9 +249,18 @@ struct DersGorAdimi: View {
             ust: ustAlt + 8,
             alt: panelUst - 8,
             resim: (boyut.width, boyut.height),
-            nokta: n.map { ($0.x, $0.y, $0.w, $0.h) }
+            nokta: n.map { ($0.x, $0.y, $0.w, $0.h) },
+            kirpim: Self.kirpim(eserler[k.ei].kirpim)
         )
         kamera.git(h.p, W: sahneBoyu.width, orta: h.orta, aninda: aninda || hareketAz, oturma: oturma)
+    }
+}
+
+extension DersGorAdimi {
+    /// Z22c: paketteki eserin kırpımı (`frameWalk` `w[5]`); yoksa bütün resim
+    static func kirpim(_ k: [Double]?) -> (x: Double, y: Double, w: Double, h: Double) {
+        guard let k, k.count == 4, k[2] > 0, k[3] > 0 else { return (0, 0, 1, 1) }
+        return (k[0], k[1], k[2], k[3])
     }
 }
 

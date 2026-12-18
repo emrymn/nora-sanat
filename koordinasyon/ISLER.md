@@ -243,6 +243,9 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z21a | Galeri › Akımlar dönem sayfası (AtlasDonemler, 24 dönem): veri modeli + eşleşme testleri + sayfa (kapak, Sanatçılar, dönemin hikâyesi, eserin hikâyesi, iki eserde üslup, kaynaklar, akımları karşılaştır) | K | Z7d | 1 | birleşti (#147); paket görselleri birleşti (#148) |
 | Z21b | Dönem sayfası: Yakından bak (48 nokta) ve İncele büyüteci | K | Z21a | 1 | birleşti (#149) |
 | Z21c | Dönem sayfası: öne çıkan eserin etkileşimleri (17 kip) ve Yüksek Rönesans kopya karşılaştırması (loss8) | K | Z21a | 1 | PR açık |
+| Z22a | Doré kitaplığı (Atlas-Claude-Dore 01): sanatçı sayfasında Kitaplar, kitap sayfası, Eserleri bul, Newgate karşılaştırması | K | Z5a–d | 1 | PR açık (#151) |
+| Z22b | Ortak tam ekran (Atlas-Claude-Dore 03): tablo üst çubukla künye kartı arasına sığar, kitap · kanto · j/n | K | Z22a | 1 | PR açık (#151) |
+| Z22c | Çalış (Atlas-Claude-Dore 02): 24 dönemde paketin Gör'ü (67 eser · 355 ayrıntı), yeni Öğren (74 ders) ve Atölye (48 deneme) | K | Z6 | 1 | PR açık (#151) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1743,6 +1746,17 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
 - **Bilerek yok:** puan, tahmin, doğru cevap, renk ayırma; prototipte `display:none` olan madalyon.
 - **Ekran görüntüsü**: `akim-one-cikan` (Gotik, kanatlar) ve `akim-isinlar` (Yüksek Rönesans).
 - **Görülmedi:** simülatör/telefon (Z21c-1…4); derleme ve testler yalnız CI'da. Kanatların katlanma yönü ve derinliği (SwiftUI `rotation3DEffect` ile CSS `perspective: 680px` yaklaşık eşdeğer) telefonda bakılmalı.
+
+### Z22 · Atlas-Claude-Dore: Doré kitaplığı, ortak tam ekran, Çalış (Claude)
+**Devir notu:** Claude, 2026-12-18 · dal `claude/exciting-johnson-6dqz6v` (PR #151). Kaynak: Emre'nin yüklediği `Atlas-Claude-Dore.zip` (00-OKU, 01 Doré, 02 Çalış, 03 ortak tam ekran; 04 eski referans: dokunulmadı).
+- **Z22a/b Doré**: `kitapliklar.json` (`Testler/kitaplik/donustur.mjs`, paketin katalog.json'u + sanat-atlasi #322'nin doğrulanmış eşleşmeleri). Tasarımın 10 kitap · 47 gravüründen 9 kitap · 35 gravür, 14 tablo, 11 konu bağı girdi; Kaybolmuş Cennet'in hiçbir gravürü doğrulanmadığı için kitap gösterilmez. Girmeyenler ve düşük çözünürlüklüler `Testler/kitaplik/EKSIKLER.md`'de. IA görselleri sanat-atlasi #322 birleşince gelir; Newgate eşleşmesi doğrulanmadı.
+- **Z22c Çalış**: `calis_paketi.json` (`Testler/calis/donustur.mjs`, `hizala.py`). Dönemler db.json sırasıyla uygulamanın ilk 24 dönemi; Atölye üçüncü adımın (`ayirt`) yerinde, adı `CalisPaketi.adimAdi`. İlerleme, günlük tekrar, kilit ve harita kuralları değişmedi (24 dönemin hepsinde site adımları Gör · Öğren · Ayırt et). Paketsiz dört dönem (Kübizm, Dada, Sürrealizm, Savaş sonrası figürasyon) sitenin dersiyle sürer.
+  - Gör: routes.json'un eserleri ve ayrıntıları; metinle otomatik odak (dokunma istenmez), genel bakış eserin tamamı, ayrıntıda kamera eserin kırpımında kalır. Koordinatlar sitenin görsellerine çevrildi (203 aynı, 28 kaydırıldı, 7 başka fotoğraf: yürüyüşün noktalarıyla uyum).
+  - Öğren (`PaketOgrenAdimi`): iki eser (tam görünümde sığar, ayrıntıda oran korunur), ana anlatım, hep açık ek metin, kaynaklar (162, Safari'de), içindekiler, ⤢ tam ekran. Eski teach/ask/Ayırt et başlıkları taşınmadı. Rosso'nun Volterra *Çarmıhtan İndiriliş*'i katalogda yok: adıyla boş çerçeve (`Testler/calis/EKSIKLER.md`).
+  - Atölye (`PaketAtolyeAdimi`): iki deneme, `AtolyeBoyasi` (paint() türleri; renk/ışık 60 kâhin örneğiyle sınandı), kaydırıcı ve resmin üstünde parmak, Sıfırla ve Özgün eser hep erişilebilir, giriş hareketi (Hareketi Azalt'ta yok), altın varakta isteğe bağlı eğim (`0.5 + gamma/60`).
+  - Açılış (`CalisAnaGorunumu`): adım adları, ipucunda adımın içeriği, düğme yazıları, künyede ayrıntı sayısı. **Yapılmadı:** designs.json'un açılış görünümü (kahraman alan, hall/folio/wave birimleri); bugünkü açılış korunuyor. Ayrı iş olarak açılabilir.
+- **Ekran görüntüsü**: `ders-yan-yana-*` Gotik'te; Gotik paket dönemi olduğundan sağdaki yerli ekran artık paketin Gör/Öğren/Atölye'si, soldaki site eski dersi (birebir karşılaştırma değil). `ayirt-cevap` Atölye'de cevap vermez, ilk hâli gösterir.
+- **Görülmedi:** simülatör/telefon (Z22-1…8). Linux'ta Swift yok: derleme ve testler yalnız CI'da. Telefonda bakılmalı: eğim (CoreMotion), titreşim, gerçek parmak hareketleri, Atölye boyamasının Debug derlemedeki hızı, çevrimdışı görsel.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)

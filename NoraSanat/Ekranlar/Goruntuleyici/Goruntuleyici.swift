@@ -33,6 +33,8 @@ public struct Goruntuleyici: View {
     public var kapaninca: ((Int) -> Void)?
     /// Ayarlar → "Sırayla ortala": her yeni eserde odak kipi kendiliğinden açılır
     public var ortalama: Bool
+    /// Z22b (Atlas-Claude-Dore 03): künyeye eklenecek satır, eser anahtarıyla (Doré: "Cehennem · Kanto 5 · 6 / 8")
+    public var kunyeEkleri: [String: String]
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -70,6 +72,8 @@ public struct Goruntuleyici: View {
     @State private var kartCercevesi: CGRect = .zero
     @State private var dugmeCercevesi: CGRect = .zero
     @State private var ustCubukCercevesi: CGRect = .zero
+    /// Z22b: alttaki künye kartının yüksekliği; tablo kartın üstündeki boşluğa sığar
+    @State private var altKartBoyu: CGFloat = 0
     @State private var sonTaban: CGSize = .zero
     @State private var sonSahne: CGSize = .zero
     /// Genel bakışta tablonun dikey kayması (kartın üstünde kalan boşluğa doğru)
@@ -99,9 +103,11 @@ public struct Goruntuleyici: View {
         baglam: GoruntuleyiciBaglami? = nil,
         konuSecildi: ((String) -> Void)? = nil,
         kapaninca: ((Int) -> Void)? = nil,
-        ortalama: Bool = false
+        ortalama: Bool = false,
+        kunyeEkleri: [String: String] = [:]
     ) {
         self.ortalama = ortalama
+        self.kunyeEkleri = kunyeEkleri
         self.eserler = eserler
         let guvenliBaslangic = eserler.isEmpty ? 0 : min(max(0, baslangic), eserler.count - 1)
         self.baslangic = guvenliBaslangic
@@ -174,7 +180,10 @@ public struct Goruntuleyici: View {
                     let gorsel = simdikiGorsel
                     let adresler = gorsel.map { etkinBaglam.adresler($0) } ?? GoruntuleyiciGorselAdresleri()
                     let oran = gorsel.flatMap { etkinBaglam.gorselAdresleri.oran($0) } ?? 1.0
-                    let tabanBoyutu = sigdirBoyutu(sahne: sahneBoyutu, oran: oran)
+                    // Z22b: yazı tabloyu örtmez: tablo üst çubuk ile künye kartının arasına sığar (sade görünümde,
+                    // incelemede ve kart ölçülmeden önce bütün sahne)
+                    let tabanBoyutu = sigdirBoyutu(sahne: tabloSahnesi(sahneBoyutu), oran: oran)
+                    let dikeyPay = tabloDikeyPayi(sahneBoyutu)
 
                     // Sahne: tablo ışığı + görsel + ayrıntı noktaları
                     ZStack {
@@ -199,10 +208,11 @@ public struct Goruntuleyici: View {
                         .modifier(GoruntuleyiciGirisi(
                             p: giris,
                             kaynak: girisKaynagi.map { $0.offsetBy(dx: -geo.frame(in: .global).minX, dy: -geo.frame(in: .global).minY) },
-                            hedef: CGRect(x: (sahneBoyutu.width - tabanBoyutu.width) / 2, y: (sahneBoyutu.height - tabanBoyutu.height) / 2,
+                            hedef: CGRect(x: (sahneBoyutu.width - tabanBoyutu.width) / 2,
+                                          y: (sahneBoyutu.height - tabanBoyutu.height) / 2 + dikeyPay,
                                           width: tabanBoyutu.width, height: tabanBoyutu.height)))
                         .scaleEffect(olcek * CGFloat(1.0 - cekOrani * 0.45))
-                        .offset(x: kayma.width, y: kayma.height)
+                        .offset(x: kayma.width, y: kayma.height + dikeyPay)
 
                         if odakModu, let r = tuvalCercevesi(taban: tabanBoyutu, sahne: sahneBoyutu) {
                             Rectangle()
@@ -269,6 +279,11 @@ public struct Goruntuleyici: View {
 
                         if !sadeGorunum && etkinInceleme == nil {
                             altKart(eser: eser, gorsel: gorsel, taban: tabanBoyutu, sahne: sahneBoyutu)
+                                .background(GeometryReader { g in
+                                    Color.clear
+                                        .onAppear { altKartBoyu = g.size.height }
+                                        .onChange(of: g.size.height) { _, h in altKartBoyu = h }
+                                })
                                 .birKezBelir(0.295, dy: 34, sure: 0.41, etkin: girisOynar)
                         }
                     }
@@ -462,6 +477,14 @@ public struct Goruntuleyici: View {
             .font(.system(size: 18, weight: .regular, design: .serif))
             .foregroundStyle(GoruntuleyiciTema.ikincilMurekkep))
 
+        // Z22b: kitaptaki yeri ve sırası (Doré: kitap · kanto · j / n)
+        if let ek = kunyeEkleri[eser.anahtar], !ek.isEmpty {
+            Text(ek)
+                .font(.system(size: 13.5))
+                .foregroundStyle(GoruntuleyiciTema.ikincilMurekkep)
+                .accessibilityIdentifier("goruntuleyici-kunye-eki")
+        }
+
         // Özgün ad (Türkçe addan farklıysa)
         if let ad = eser.ad, !ad.isEmpty, ad != eser.baslik, !ozgun.isEmpty {
             Text(ozgun)
@@ -625,6 +648,24 @@ public struct Goruntuleyici: View {
     }
 
     // MARK: - Etkileşimler ve jestler
+
+    /// Z22b: tablonun sığacağı alan. Kart görünürken üst çubuğun altı ile kartın üstü arası (kart sahnenin yarısından
+    /// büyükse yarısı: tablo hiç kaybolmaz); sade görünümde, incelemede ve kart ölçülmeden önce bütün sahne.
+    private func tabloPayi(_ sahne: CGSize) -> (ust: CGFloat, alt: CGFloat) {
+        guard !sadeGorunum, etkinInceleme == nil, altKartBoyu > 0, sahne.height > 0 else { return (0, 0) }
+        let ust = max(0, min(ustCubukCercevesi.maxY + 6, sahne.height * 0.2))
+        return (ust, min(altKartBoyu + 6, sahne.height * 0.5))
+    }
+
+    private func tabloSahnesi(_ sahne: CGSize) -> CGSize {
+        let p = tabloPayi(sahne)
+        return CGSize(width: sahne.width, height: max(120, sahne.height - p.ust - p.alt))
+    }
+
+    private func tabloDikeyPayi(_ sahne: CGSize) -> CGFloat {
+        let p = tabloPayi(sahne)
+        return (p.ust - p.alt) / 2
+    }
 
     private func sigdirBoyutu(sahne: CGSize, oran: Double) -> CGSize {
         guard sahne.width > 0, sahne.height > 0 else { return CGSize(width: 320, height: 320) }
@@ -1133,7 +1174,8 @@ extension Goruntuleyici {
     private func resimCercevesi(taban: CGSize, sahne: CGSize) -> CGRect {
         let s = olcek * CGFloat(1.0 - cekOrani * 0.45)
         let w = taban.width * s, h = taban.height * s
-        return CGRect(x: sahne.width / 2 + kayma.width - w / 2, y: sahne.height / 2 + kayma.height - h / 2, width: w, height: h)
+        return CGRect(x: sahne.width / 2 + kayma.width - w / 2, y: sahne.height / 2 + kayma.height + tabloDikeyPayi(sahne) - h / 2,
+                      width: w, height: h)
     }
 
     /// Bugün'ün açılışta göstereceği alan: ekranı kaplar, odak yatayda ortada, dikeyde %36 (`cerceveGoster`)

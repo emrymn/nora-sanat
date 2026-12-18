@@ -19,6 +19,9 @@ enum GaleriYolu: Hashable {
     /// `#/zaman` (G5): Galeri'nin dördüncü sekmesi
     case zaman
     case akimKarsilastir(String, String), sanatciKarsilastir(String, String)
+    /// Z22a: sanatçının kitaplığı. `#/sanatci/<id>/kitap/<kitap>[/<eser anahtarı>]` ve
+    /// `#/sanatci/<id>/baglantilar[/karsilastirma]` ("Eserleri bul"; karşılaştırmaya kayarak)
+    case kitap(String, String, String), kitaplik(String, Bool)
     init?(adres: String) {
         let p = adres.drop(while: { $0 == "#" || $0 == "/" }).split(separator: "/").map { String($0).removingPercentEncoding ?? String($0) }
         let id = p.dropFirst().first ?? ""
@@ -26,6 +29,8 @@ enum GaleriYolu: Hashable {
         case "akim-karsilastir" where p.count == 3: self = .akimKarsilastir(id, p[2])
         case "karsilastir" where p.count == 3: self = .sanatciKarsilastir(id, p[2])
         case "akim": self = .akim(id)
+        case "sanatci" where p.count >= 4 && p[2] == "kitap": self = .kitap(id, p[3], p.count > 4 ? p[4...].joined(separator: "/") : "")
+        case "sanatci" where p.count >= 3 && p[2] == "baglantilar": self = .kitaplik(id, p.count > 3 && p[3] == "karsilastirma")
         case "sanatci": self = p.last == "eserler" ? .eserler(id) : .sanatci(id)
         case "ara": self = .ara
         case "koleksiyon": self = .koleksiyon
@@ -51,6 +56,9 @@ private struct AcilanEserler: Identifiable {
     var nokta: Int?
     /// Z21b: Görüntüleyici'ye eklenecek inceleme kaydı (dönem sayfasının "Ayrıntıyı büyüt"ü)
     var kayit: AyrintiKaydi?
+    /// Z22a: künyeye eklenecek satırlar (eser anahtarı → "Cehennem · Kanto 5 · 6 / 8") ve kapanınca son sıra
+    var kunyeEkleri: [String: String] = [:]
+    var kapaninca: ((Int) -> Void)?
 }
 
 struct GaleriSekmesi: View {
@@ -360,7 +368,11 @@ struct GaleriSekmesi: View {
                 bolumeGec(.akimlar)
                 yol = []
             },
-            ayrintida: { e, k, n in acilan = AcilanEserler(eserler: [e], sira: 0, incele: true, nokta: n, kayit: k) })
+            ayrintida: { e, k, n in acilan = AcilanEserler(eserler: [e], sira: 0, incele: true, nokta: n, kayit: k) },
+            acBaglamli: { l, i, ek, son in
+                guard !l.isEmpty else { return }
+                acilan = AcilanEserler(eserler: l, sira: min(i, l.count - 1), kunyeEkleri: ek, kapaninca: son)
+            })
     }
 
     /// Z7a: bölümün başlığı (dokununca menü), Akımlar'da Dizin, arama ve Koleksiyonum
@@ -420,6 +432,17 @@ struct GaleriSekmesi: View {
             }
         case .koleksiyon:
             KoleksiyonSayfasi(galeri: g, il: il, eylem: e)
+        case .kitap(let sid, let id, let eser):
+            if let k = g.kitaplikBul(sid), let kitap = k.kitap(id) {
+                KitapSayfasi(kitaplik: k, kitap: kitap, baslangic: eser, sanatciAdi: g.katalog.harita[sid]?.ad ?? "Gustave Doré",
+                             galeri: g, il: il, eylem: e)
+                    .id("\(sid)|\(id)|\(eser)")
+            }
+        case .kitaplik(let sid, let kay):
+            if let k = g.kitaplikBul(sid) {
+                KitaplikBaglantilari(kitaplik: k, sanatciAdi: g.katalog.harita[sid]?.ad ?? "Gustave Doré",
+                                     karsilastirmayaKay: kay, galeri: g, il: il, eylem: e)
+            }
         case .konular, .zaman, .basyapitlar:
             // Z7a: bölüm kökleri yığına girmez (`git`, `yoluAc`); buraya düşen olursa bölüme geçilir
             Color(tema.renkler.zemin).ignoresSafeArea()
@@ -510,7 +533,8 @@ private struct GaleriGoruntuleyicisi: View {
         Group {
             if secim.kirpim == nil && secim.kayit == nil {
                 Goruntuleyici(eserler: secim.eserler, baslangic: secim.sira, incelemeyeBasla: secim.incele,
-                              incelemeNokta: secim.nokta, konuSecildi: konuSecildi)
+                              incelemeNokta: secim.nokta, konuSecildi: konuSecildi, kapaninca: secim.kapaninca,
+                              kunyeEkleri: secim.kunyeEkleri)
             } else if let baglam {
                 Goruntuleyici(eserler: secim.eserler, baslangic: secim.sira, incelemeyeBasla: true,
                               incelemeNokta: secim.nokta, baglam: baglam, konuSecildi: konuSecildi)

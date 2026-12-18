@@ -114,7 +114,9 @@ struct AramaSayfasi: View {
             if let e = galeri.eserler[x.sanatci ?? ""]?.first(where: { $0.anahtar == x.anahtar }) {
                 let alt = [resim.bilinenAd(e.sid), e.yil.map(String.init) ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
                 GaleriSatir(ad: e.gorunenAd, alt: alt, kare: resim.url(e, 400)) {
-                    eylem.ac(eserler, eserler.firstIndex(of: e) ?? 0)
+                    // Z22a: kitaplıktaki gravür kendi kitabında (komşuları aynı kitaptan) açılır
+                    if let k = galeri.kitapliklar[e.sid] { KitaplikAcici(kitaplik: k, eylem: eylem).ac(e) }
+                    else { eylem.ac(eserler, eserler.firstIndex(of: e) ?? 0) }
                 }
             }
         case .konu:
@@ -146,7 +148,14 @@ struct KoleksiyonSayfasi: View {
                 if eserler.isEmpty {
                     OkumaMetni(metin: "Henüz eser işaretlemedin. Bir eseri büyütüp üstteki yer imine dokun.")
                 } else {
-                    KoleksiyonDuvari(eserler: eserler, galeri: galeri, ilerleme: il) { eylem.ac(eserler, $0) }
+                    KoleksiyonDuvari(eserler: eserler, galeri: galeri, ilerleme: il) { i in
+                        // Z22a: koleksiyondaki gravürden kitabındaki yerine dönülür
+                        if eserler.indices.contains(i), let k = galeri.kitapliklar[eserler[i].sid] {
+                            KitaplikAcici(kitaplik: k, eylem: eylem).ac(eserler[i])
+                        } else {
+                            eylem.ac(eserler, i)
+                        }
+                    }
                 }
             }
             .padding(.horizontal, BenOlcu.yan).padding(.top, 12).padding(.bottom, 32)

@@ -545,6 +545,20 @@ struct HikayeOkuma: View {
                         .padding(.top, 13)
                         .accessibilityLabel(diziMi ? "Bu bölümle bağı: \(e.bag)" : "Bu dönemle bağı: \(e.bag)")
                 }
+                // Z22a: eserin kimliğiyle (paragraf sırasıyla değil) kitaplığın karşılaştırmasına bağ: Van Gogh'un
+                // Tutuklular Çemberi → Doré'nin Newgate gravürüyle yan yana. Doré katalogda yoksa gösterilmez.
+                if !e.qid.isEmpty, let bag = KitaplikVerisi.paket?.hikayeBagi(sanatci: hikaye.id, qid: e.qid),
+                   depo.katalog?.harita[bag.sid] != nil {
+                    Button { Gezgin.shared.git("#/sanatci/\(bag.sid)/baglantilar/karsilastirma") } label: {
+                        HStack(spacing: 6) { Text(bag.yazi); Text("→").accessibilityHidden(true) }
+                            .font(HikayeYazi.news(17, italik: true))
+                            .foregroundStyle(c.yazi)
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("hikaye-kitaplik-bagi")
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 26)

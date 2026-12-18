@@ -1,0 +1,169 @@
+import Foundation
+import XCTest
+@testable import NoraCekirdek
+
+/// Z22a: Doré kitaplığı (Atlas-Claude-Dore 01). Veri `kitapliklar.json` (`Testler/kitaplik/donustur.mjs`); eksikler
+/// `Testler/kitaplik/EKSIKLER.md`. Konu kimlikleri `Ornekler/kitaplik/konu_kimlikleri.json` (sitenin ikonografi.json'u).
+final class KitaplikTests: XCTestCase {
+    func veri() throws -> KitaplikVerisi.Sanatci {
+        let v = try XCTUnwrap(KitaplikVerisi.paket, "kitapliklar.json okunamadı")
+        XCTAssertEqual(v.surum, 1)
+        return try XCTUnwrap(v.kitapliklar["gustave-dore"])
+    }
+
+    func kitaplik(katalog: [Eser] = [], vanGogh: [Eser] = []) throws -> SanatciKitapligi {
+        SanatciKitapligi.cozumle(try veri(), sid: "gustave-dore", katalogEserleri: katalog, adresler: GorselAdresleri()) {
+            $0 == "vincent-van-gogh" ? vanGogh : []
+        }
+    }
+
+    static func eser(_ anahtar: String, sid: String, gorsel: Gorsel) -> Eser {
+        var e = Eser(anahtar: anahtar, kaynak: "wikidata", kaynaklar: ["wikidata"], baslik: "x", tarih: "", yil: nil,
+                     muze: "", kursKonu: nil, qid: nil, gorseller: [gorsel], pekistirme: true, sl: 1)
+        e.sid = sid
+        return e
+    }
+
+    /// Yayın yılına göre, aynı yıl katalog sırasıyla; doğrulanmış gravürü olmayan Kaybolmuş Cennet yok
+    func testKitaplarYilSirasinda() throws {
+        let v = try veri()
+        XCTAssertEqual(v.kitaplar.map(\.id), ["cehennem", "perrault-masallari", "don-kisot", "kutsal-kitap", "araf-ve-cennet",
+                                              "londra-bir-hac", "yasli-denizcinin-ezgisi", "hacli-seferleri-tarihi", "kuzgun"])
+        XCTAssertEqual(v.kitaplar.map(\.yil), v.kitaplar.map(\.yil).sorted())
+        XCTAssertEqual(v.kitaplar.map(\.eserler.count), [8, 2, 4, 8, 4, 1, 3, 3, 2])
+        XCTAssertEqual(v.tablolar.count, 14)
+        // Gravürler metnin sırasıyla
+        XCTAssertEqual(v.kitaplar[0].eserler.map { $0.y ?? "" },
+                       ["Kanto 1", "Kanto 2", "Kanto 3", "Kanto 3", "Kanto 5", "Kanto 5", "Kanto 33", "Kanto 34"])
+    }
+
+    /// Kimlik görselin anahtarı; sıra numarası değil, tekil
+    func testKimlikGorselinAnahtari() throws {
+        let v = try veri()
+        let kayitlar = v.kitaplar.flatMap(\.eserler) + v.tablolar
+        XCTAssertEqual(Set(kayitlar.map(\.a)).count, kayitlar.count)
+        for r in kayitlar {
+            XCTAssertEqual(r.a, r.g.anahtar, r.b)
+            XCTAssertTrue(["yerel", "commons", "nga", "gutenberg"].contains(r.g.k), r.b)
+            if r.g.k == Gorsel.yerelTur {
+                XCTAssertNotNil(r.g.i?.range(of: "^[0-9a-f]{16}$", options: .regularExpression), r.b)
+            }
+        }
+        // `kontrol` ve `yok` girmez (Gözyaşı Vadisi: müze çelişkisi; Peri vaftiz anne: kimliği şüpheli)
+        XCTAssertFalse(kayitlar.contains { $0.b == "Gözyaşı Vadisi" || $0.b == "Peri vaftiz anne" || $0.b == "Kanyon" })
+        // Sitenin seçtiği başka gravür kendi başlığı ve yeriyle
+        let degisen = try XCTUnwrap(v.kitaplar[2].eserler.first)
+        XCTAssertEqual(degisen.b, "Kitaplar arasında")
+        XCTAssertEqual(degisen.y, "I. kısım · 1. bölüm")
+    }
+
+    /// Konu kimliklerinin hepsi sitede; hedefi girmeyen iki bağ (don-quixote, paradise-lost) düştü
+    func testKonuKimlikleriSitede() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "Ornekler/kitaplik/konu_kimlikleri", withExtension: "json"))
+        let j = try JSONDeger.coz(try Data(contentsOf: url))
+        let site = Set((j["kimlikler"]?.dizi ?? []).compactMap(\.metin))
+        XCTAssertGreaterThan(site.count, 300)
+        let v = try veri()
+        XCTAssertEqual(v.konular.count, 11)
+        XCTAssertEqual(Set(v.konular.map(\.k)).count, 9)
+        for b in v.konular { XCTAssertTrue(site.contains(b.k), b.k) }
+        let k = try kitaplik()
+        XCTAssertEqual(k.konular.count, 11)
+        // Bir konu birden çok esere gider: Paolo ve Francesca gravürü ve tablosu
+        let pf = k.konular.filter { $0.konu == "paolo-and-francesca" }
+        XCTAssertEqual(pf.map(\.kitap), ["cehennem", nil])
+    }
+
+    func testKatalogDisiEserler() throws {
+        let k = try kitaplik()
+        XCTAssertEqual(k.gravurSayisi, 35)
+        XCTAssertEqual(k.hepsi.count, 49)
+        for e in k.hepsi {
+            XCTAssertEqual(e.sid, "gustave-dore")
+            XCTAssertEqual(e.kaynak, "kitaplik")
+            XCTAssertFalse(e.gorseller.isEmpty)
+        }
+        // Gravürün tarihi kitabın yılı, tablonun yılı tasarımdaki
+        XCTAssertEqual(k.kitaplar[0].eserler[0].yil, 1861)
+        XCTAssertEqual(k.tablolar.first { $0.baslik == "Paolo ile Francesca" }?.yil, 1863)
+        XCTAssertNil(k.tablolar.first { $0.baslik == "Kleopatra" }?.yil)
+    }
+
+    /// Katalog aynı görselle bir eser getirirse katalogdaki kimlik kullanılır
+    func testKatalogdakiEserOnde() throws {
+        let tablo = Gorsel(k: "commons", d: "Gustave Doré - Paolo and Francesca da Rimini.jpg")
+        let yerel = Gorsel(k: "yerel", i: "d8106a7c27508c0c")
+        let katalog = [Self.eser("q:Q1", sid: "gustave-dore", gorsel: Gorsel(k: "commons", d: "Gustave_Doré_-_Paolo_and_Francesca_da_Rimini.jpg")),
+                       Self.eser("q:Q2", sid: "gustave-dore", gorsel: yerel)]
+        XCTAssertEqual(katalog[0].gorseller[0].anahtar, tablo.anahtar)
+        let k = try kitaplik(katalog: katalog)
+        XCTAssertEqual(k.tablolar.first { $0.anahtar == "q:Q1" }?.kaynak, "wikidata")
+        XCTAssertEqual(k.kitaplar[0].eserler[0].anahtar, "q:Q2")
+        // Bağlar da katalogdaki eseri gösterir
+        let firtina = k.kitaplar[0].eserler[5]
+        XCTAssertEqual(k.ilgili(firtina)?.eser.anahtar, "q:Q1")
+        XCTAssertTrue(k.konular.contains { $0.konu == "dante-and-the-divine-comedy" && $0.eser.anahtar == "q:Q2" })
+    }
+
+    func testBaglarVeGecis() throws {
+        let k = try kitaplik()
+        let cehennem = try XCTUnwrap(k.kitap("cehennem"))
+        XCTAssertEqual(cehennem.eserler[5].baslik, "Fırtınadaki âşıklar")
+        let ilgili = try XCTUnwrap(k.ilgili(cehennem.eserler[5]))
+        XCTAssertEqual(ilgili.eser.baslik, "Paolo ile Francesca")
+        XCTAssertNil(k.ilgili(cehennem.eserler[4]))
+        XCTAssertEqual(k.gecis(kitap: "cehennem")?.kitap.id, "araf-ve-cennet")
+        XCTAssertNil(k.gecis(kitap: "araf-ve-cennet"))
+        XCTAssertEqual(k.kunyeSatiri(cehennem.eserler[5]), "Cehennem · Kanto 5 · 6 / 8")
+        XCTAssertEqual(k.yer(cehennem.eserler[7].anahtar)?.sira, 7)
+        let denizci = try XCTUnwrap(k.kitap("yasli-denizcinin-ezgisi"))
+        // Yeri olmayan gravür: satırda yalnız kitap ve sıra
+        XCTAssertEqual(k.kunyeSatiri(denizci.eserler[1]), "Yaşlı Denizcinin Ezgisi · 2 / 3")
+        XCTAssertNil(k.kunyeSatiri(k.tablolar[0]))
+    }
+
+    /// Karşılaştırma yalnız Van Gogh'un eseri katalogdaysa
+    func testKarsilastirmaKatalogaBagli() throws {
+        XCTAssertNil(try kitaplik().karsilastirma)
+        let vg = Self.eser("q:Q1132723", sid: "vincent-van-gogh", gorsel: Gorsel(k: "commons", d: "Vincent_Willem_van_Gogh_037.jpg"))
+        let c = try XCTUnwrap(try kitaplik(vanGogh: [vg]).karsilastirma)
+        XCTAssertEqual(c.kitap, "londra-bir-hac")
+        XCTAssertEqual(c.karsi.anahtar, "q:Q1132723")
+        XCTAssertEqual(c.dore.sid, "gustave-dore")
+        XCTAssertEqual(c.hikayeQid, "Q1132723")
+    }
+
+    func testHikayeBagi() throws {
+        let v = try XCTUnwrap(KitaplikVerisi.paket)
+        XCTAssertEqual(v.hikayeBagi(sanatci: "vincent-van-gogh", qid: "Q1132723")?.sid, "gustave-dore")
+        XCTAssertNil(v.hikayeBagi(sanatci: "vincent-van-gogh", qid: "Q45585"))
+        XCTAssertNil(v.hikayeBagi(sanatci: "paul-gauguin", qid: "Q1132723"))
+    }
+
+    func testArama() throws {
+        let k = try kitaplik()
+        XCTAssertEqual(k.ara("").count, 49)
+        XCTAssertEqual(k.ara("Cehennem").count, 8)
+        XCTAssertEqual(k.ara("dante").count, 12) // yazar: Cehennem 8 + Araf ve Cennet 4
+        XCTAssertEqual(k.ara("İLYAS").map(\.baslik), ["İlyas’ın ateşten arabası"])
+        XCTAssertEqual(k.ara("ilyas").map(\.baslik), ["İlyas’ın ateşten arabası"])
+        XCTAssertEqual(k.ara("sovalye ates").count, 0)
+        XCTAssertEqual(k.ara("kabil").map(\.baslik), ["Habil’in ölümü"]) // konu adıyla
+        XCTAssertEqual(k.ara("national gallery").count, 7) // müze
+        XCTAssertEqual(k.ara("kanto 5").count, 2)
+        XCTAssertEqual(k.ara("1884").count, 2) // kitabın yılı
+        XCTAssertEqual(k.ara("gozyasi").count, 0)
+    }
+
+    func testDuzen() {
+        XCTAssertEqual((0..<11).filter(KitaplikDuzeni.genisMi), [0, 5, 10])
+        XCTAssertEqual(KitaplikDuzeni.kapakBaslikBoyu("Cehennem"), 19)
+        XCTAssertEqual(KitaplikDuzeni.kapakBaslikBoyu("Yaşlı Denizcinin Ezgisi"), 16)
+        XCTAssertEqual(KitaplikDuzeni.ustYazi(kitap: 9, gravur: 35), "9 kitap · 35 gravür")
+        XCTAssertEqual(KitaplikDuzeni.altSatir(yer: "Kanto 5", muze: "", sira: 5, toplam: 8), "Kanto 5 · 6 / 8")
+        XCTAssertEqual(KitaplikDuzeni.kaydirma(dx: -60, dy: 10), 1)
+        XCTAssertEqual(KitaplikDuzeni.kaydirma(dx: 60, dy: 10), -1)
+        XCTAssertEqual(KitaplikDuzeni.kaydirma(dx: 30, dy: 0), 0)
+        XCTAssertEqual(KitaplikDuzeni.kaydirma(dx: 50, dy: 80), 0)
+    }
+}

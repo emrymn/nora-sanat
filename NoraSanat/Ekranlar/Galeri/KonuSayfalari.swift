@@ -93,6 +93,7 @@ struct KonuSayfasi: View {
                 hikaye
                 if !konu.tanima.isEmpty { tanima(eserler) }
                 yol(eserler)
+                kitapliktan
                 Text("Metni Claude yazdı, ikinci bir istekte denetledi. Konu, eserlerin adından çıkarıldı; arada yanlış eşleşme olabilir.")
                     .font(Yazi.sans(13, stil: .footnote)).cssSatir(.sans, 13, 19.5)
                     .foregroundStyle(Color(r.murekkep3))
@@ -107,6 +108,29 @@ struct KonuSayfasi: View {
                 galeriAcik = false
                 eylem.ac(eserler, i)
             }
+        }
+    }
+
+    /// Z22a: konunun kitaplıklardaki karşılığı (Doré'nin gravürü ya da tablosu); dokununca kitabındaki yerine
+    @ViewBuilder private var kitapliktan: some View {
+        let baglar = galeri.kitapliklar.values.sorted { $0.sid < $1.sid }
+            .flatMap { k in k.konular.filter { $0.konu == konu.id }.map { (k, $0) } }
+        if !baglar.isEmpty {
+            let r = tema.renkler
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Kitaplıkta").font(Yazi.serif(24, stil: .title2)).foregroundStyle(Color(r.murekkep))
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(baglar.enumerated()), id: \.offset) { _, x in
+                    let k = x.0
+                    let b = x.1
+                    let yer = b.kitap.flatMap { k.kitap($0)?.ad } ?? "Tablolar ve çizimler"
+                    GaleriSatir(ad: b.eser.gorunenAd, alt: [resim.bilinenAd(k.sid), yer].filter { !$0.isEmpty }.joined(separator: " · "),
+                                kare: resim.url(b.eser, 400)) {
+                        KitaplikAcici(kitaplik: k, eylem: eylem).ac(b.eser)
+                    }
+                }
+            }
+            .padding(.top, 32)
         }
     }
 

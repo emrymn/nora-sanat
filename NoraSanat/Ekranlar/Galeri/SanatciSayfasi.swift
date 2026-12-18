@@ -110,8 +110,13 @@ private struct SanatciAkisi: View {
                 if !hikayeDeposu.sanatcininBolumleri(s.id).isEmpty {
                     SanatciDiziBolumleri(sanatci: s.id, renk: .tema(r)).padding(.top, 22)
                 }
+                // Z22a: kitap resimleyen sanatçıda (Doré) "Kitaplar" ve "Tablolar ve çizimler"; öbürlerinde seçki
+                if let kitaplik = galeri.kitapliklar[s.id] {
+                    KitaplikBolumu(kitaplik: kitaplik, resim: resim, eylem: eylem)
+                        .padding(.top, 10)
+                        .birKezBelir(0.367, dy: 19, sure: 0.44)
+                } else if !eserler.isEmpty {
                 // Z5b: eser seçkisi (yaldızlı çerçeve, kırpmasız, eşzamanlı küçük resimler); eser yoksa bölüm hiç çıkmaz
-                if !eserler.isEmpty {
                     EserSeckisi(s: s, eserler: eserler, resim: resim, tumu: { eylem.git(.eserler(s.id)) },
                                 gez: { a in
                                     if HareketAzaltildi.mi(sistemHareketi, tema) { oda = a } else {

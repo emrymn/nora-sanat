@@ -427,7 +427,8 @@ galeri() {
     "basyapitlar|#/basyapitlar|" "basyapitlar-serit|#/basyapitlar|serit" "basyapitlar-donem|#/basyapitlar|donem" \
     "okuma|#/basyapit/Q1212937|" "okuma-ayrinti|#/basyapit/Q1212937|okuma-ayrinti" \
     "okuma-derin|#/basyapit/Q1212937/ders|okuma-derin" "okuma-son|#/basyapit/Q1212937|okuma-son" \
-    "yan-yana|#/basyapit/Q979440|yanyana"
+    "yan-yana|#/basyapit/Q979440|yanyana" \
+    "kitap|#/sanatci/gustave-dore/kitap/cehennem|" "kitaplik|#/sanatci/gustave-dore/baglantilar|"
   )
   # İki makineye bölünür (galeri-1, galeri-2): ilk yarı ya da ikinci yarı
   YARI=$(( (${#ISLER[@]} + 1) / 2 ))
@@ -493,6 +494,7 @@ calis() {
     "$RUNNER_TEMP/yan-yana" "ekranlar/site-calis-$SAYFA${BOLUM:+-$BOLUM}.png" "ekranlar/$AD.png" "ekranlar/yan-yana-calis-$SAYFA${BOLUM:+-$BOLUM}.png"
   done
   # C3: dersin sayfası ve adımları (Gör, Öğren, Ayırt et): solda site (-yalnizSite), sağda yerli; ders-yan-yana-*.png.
+  # Z22c: Gotik paket dönemi; sağdaki yerli Gör/Öğren/Atölye paketten, soldaki site eski dersi (birebir değil).
   # Gotik bu simülatörde açık (sitenin başlangıç konuları + T2'nin 7-8. konuları). Yerli ekran hazır olunca
   # tmp/ders-hazir yazar. Ayırt et'in cevaplı hâli (-dersCevapla) ilerleme yazdığı için en sonda ve yalnız yerli.
   for IS in ders: gor:gor ogren:ogren ayirt:ayirt ayirt-cevap:ayirt; do

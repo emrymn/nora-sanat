@@ -60,27 +60,42 @@ struct DersAdimEkrani: View {
 
     @ViewBuilder
     private func adimEkrani(_ b: DersBilgisi) -> some View {
+        let paket = CalisPaketi.donem(akim)
         switch adim {
         case .gor:
-            let eserler = DersAdimKurallari.gorEserleri(ders: CalisDersKurallari.dersBul(kaynak: model.dersKaynagi, akim: akim),
-                                                       yuruyus: model.yuruyus)
-            if eserler.isEmpty {
-                gorYok(b)
+            if let paket, !paket.gor.isEmpty {
+                DersGorAdimi(model: model, b: b, eserler: paket.gorEserleri(yuruyus: model.yuruyus),
+                             toplam: paket.gorAyrintiSayisi, geri: derseDon, bitir: bitir)
             } else {
-                DersGorAdimi(model: model, b: b, eserler: eserler, geri: derseDon, bitir: bitir)
+                siteninGoru(b)
             }
         case .ogren:
-            if b.ogren.isEmpty {
+            if let paket, !paket.ogren.isEmpty {
+                PaketOgrenAdimi(model: model, b: b, donem: paket, geri: derseDon, bitir: bitir)
+            } else if b.ogren.isEmpty {
                 Color.clear.onAppear { bitti = true }
             } else {
                 DersOgrenAdimi(model: model, b: b, geri: derseDon, bitir: bitir)
             }
         case .ayirt:
-            if b.ayirt.isEmpty {
+            if let paket, paket.atolye.denemeler.count == AtolyeDuzeni.sayfaSayisi {
+                PaketAtolyeAdimi(model: model, b: b, donem: paket, geri: derseDon, bitir: bitir)
+            } else if b.ayirt.isEmpty {
                 Color.clear.onAppear { bitti = true }
             } else {
                 DersAyirtAdimi(model: model, b: b, geri: derseDon, bitir: bitir, adreseGit: adreseGit)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func siteninGoru(_ b: DersBilgisi) -> some View {
+        let eserler = DersAdimKurallari.gorEserleri(ders: CalisDersKurallari.dersBul(kaynak: model.dersKaynagi, akim: akim),
+                                                   yuruyus: model.yuruyus)
+        if eserler.isEmpty {
+            gorYok(b)
+        } else {
+            DersGorAdimi(model: model, b: b, eserler: eserler, geri: derseDon, bitir: bitir)
         }
     }
 
@@ -136,12 +151,19 @@ struct DersAdimEkrani: View {
         let harita = b.durum.bitti
             ? CalisDersKurallari.haritaBilgisi(b, katalog: katalog, ilerleme: il, kaynak: model.dersKaynagi, yuruyus: model.yuruyus)
             : nil
-        var yazilar = [DersAdimKurallari.sonYazisi(adim, gorEser: b.gor.eserler.count, gorToplam: b.gor.toplam,
+        let paket = CalisPaketi.donem(akim)
+        let adimAdi = CalisPaketi.adimAdi(adim, akim: akim)
+        var yazilar: [String]
+        if let paket {
+            yazilar = [CalisPaketi.sonYazisi(adim, donem: paket)]
+        } else {
+            yazilar = [DersAdimKurallari.sonYazisi(adim, gorEser: b.gor.eserler.count, gorToplam: b.gor.toplam,
                                                   ogren: b.ogren.count, ayirt: b.ayirt.count)]
+        }
         if let harita { yazilar.append(DersAdimKurallari.dersBittiYazisi(akim: akim, kilit: harita.kilit)) }
         var dugmeler: [DersAdimSonu.Dugme] = []
         if let sonraki {
-            dugmeler.append(.init(id: "ders-sonraki-adim", yazi: "Sıradaki adım: \(sonraki.ad)", simge: .ileri) { adimaGit(sonraki) })
+            dugmeler.append(.init(id: "ders-sonraki-adim", yazi: "Sıradaki adım: \(CalisPaketi.adimAdi(sonraki, akim: akim))", simge: .ileri) { adimaGit(sonraki) })
         }
         if harita != nil {
             dugmeler.append(.init(id: "ders-haritaya-gec", yazi: "Haritaya geç", harita: true) { adreseGit("#/harita") })
@@ -151,9 +173,9 @@ struct DersAdimEkrani: View {
         return ScrollView {
             VStack(spacing: 0) {
                 DersAdimUst(etiket: DersAdimKurallari.ustEtiketi(akim: akim, adim: adim, adimlar: b.adimlar),
-                            baslik: adim.ad, durum: b.durum, adim: adim, geri: derseDon)
+                            baslik: adimAdi, durum: b.durum, adim: adim, geri: derseDon)
                     .padding(.bottom, 14)
-                DersAdimSonu(baslik: "\(adim.ad) tamam", yazilar: yazilar, dugmeler: dugmeler)
+                DersAdimSonu(baslik: "\(adimAdi) tamam", yazilar: yazilar, dugmeler: dugmeler)
                     .padding(.top, 88)
             }
             .padding(.horizontal, BenOlcu.yan)
