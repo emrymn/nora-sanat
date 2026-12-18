@@ -124,7 +124,7 @@ struct KitaplikBolumu: View {
     private var raf: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 23), GridItem(.flexible(), spacing: 23)], spacing: 26) {
             ForEach(kitaplik.kitaplar) { k in
-                KitapKapagi(kitap: k, resim: resim) { eylem.git(.kitap(kitaplik.sid, k.id, "")) }
+                KitaplikKapagi(kitap: k, resim: resim) { eylem.git(.kitap(kitaplik.sid, k.id, "")) }
             }
         }
     }
@@ -188,7 +188,7 @@ struct KitaplikBolumu: View {
 
 /// `.book`: bez kapak (oran 0,72), yaldız çerçeve (iç pay 8 8 8 16), yıl, kemerli gravür (%78 × %50, sepya),
 /// başlık (Bodoni 19, 15 harften uzunsa 16), "— ✧ —", yazar (eğik 15), "n gravür". Basınca soldan açılır (−14°).
-struct KitapKapagi: View {
+struct KitaplikKapagi: View {
     let kitap: SanatciKitapligi.Kitap
     let resim: GaleriResim
     let ac: () -> Void
