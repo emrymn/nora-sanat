@@ -412,7 +412,8 @@ struct GaleriSekmesi: View {
         switch hedef {
         case .akim(let ad):
             // Z21: AtlasDonemler'deki 24 dönemin iç sayfası (Uluslararası Gotik → Gotik); öbür akımlar eski sayfada
-            if let d = DonemSayfalari.paket, let s = d.sayfa(ad) {
+            // Paketten sonra kataloğa eklenen sanatçılar (Doré) listenin sonunda
+            if let d = DonemSayfalari.paket, let s = d.sayfa(ad)?.katalogla(g.katalog.sanatcilar) {
                 DonemSayfasiGorunumu(sayfa: s, sayfalar: d, galeri: g, il: il, eylem: e)
                     .id(s.akim)
             } else {
