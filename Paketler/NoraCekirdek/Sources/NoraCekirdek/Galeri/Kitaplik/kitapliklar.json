@@ -1070,12 +1070,78 @@
        }
       },
       {
+       "a": "yerel:2f60ab73bdbf059d",
+       "b": "Ateş gölünden doğrulan Şeytan",
+       "y": "I. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "2f60ab73bdbf059d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:0f144cb55c88b420",
+       "b": "Uyanan ordular",
+       "y": "I. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "0f144cb55c88b420",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:5c72cb0b464a54b9",
+       "b": "Cehennemin göğündeki melekler",
+       "y": "I. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "5c72cb0b464a54b9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:f964f88865748a93",
+       "b": "Pandemonium’a çağrı",
+       "y": "I. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "f964f88865748a93",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
        "a": "yerel:257be395a5233c04",
        "b": "Şeytan’ın meclisi",
        "y": "II. kitap",
        "g": {
         "k": "yerel",
         "i": "257be395a5233c04",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:90c90ee5216f98dd",
+       "b": "Gorgonlar ve Hidralar",
+       "y": "II. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "90c90ee5216f98dd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:37c43b7afb61e2a2",
+       "b": "Cehennemin kapısında",
+       "y": "II. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "37c43b7afb61e2a2",
         "l": "Kamu malı",
         "s": "https://archive.org/details/miltonsparadisel00miltuoft"
        }
@@ -1092,12 +1158,452 @@
        }
       },
       {
+       "a": "yerel:3a8fa79d2bc88dd0",
+       "b": "Göklerde sevinç",
+       "y": "III. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "3a8fa79d2bc88dd0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:7ffd65bceeb69e23",
+       "b": "Boşluk diyarı",
+       "y": "III. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "7ffd65bceeb69e23",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:9bf82dbc40a1c8f1",
+       "b": "Dünyaya iniş",
+       "y": "III. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "9bf82dbc40a1c8f1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:1590ac536fc1c686",
+       "b": "Şeytan’ın umutsuzluğu",
+       "y": "IV. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "1590ac536fc1c686",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:58d1c2d36952b6a2",
+       "b": "Cennet dağına tırmanış",
+       "y": "IV. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "58d1c2d36952b6a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
        "a": "yerel:e31eb8247f105ad7",
        "b": "Cennet bahçesinde",
        "y": "IV. kitap",
        "g": {
         "k": "yerel",
         "i": "e31eb8247f105ad7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:742c0dbb35932ea9",
+       "b": "Âdem ile Havva",
+       "y": "IV. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "742c0dbb35932ea9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:96fb7fffb44f6964",
+       "b": "Uriel’in dönüşü",
+       "y": "IV. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "96fb7fffb44f6964",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:dec32ceb08c44ad2",
+       "b": "Melek nöbetçiler",
+       "y": "IV. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "dec32ceb08c44ad2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:c7219c184013c81c",
+       "b": "Şeytan’ın kaçışı",
+       "y": "IV. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "c7219c184013c81c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:2dd7906d01a6a495",
+       "b": "Uyuyan Havva",
+       "y": "V. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "2dd7906d01a6a495",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:e8c9c8aaf5571c11",
+       "b": "Rafael’in gelişi",
+       "y": "V. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "e8c9c8aaf5571c11",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:444e05d7ec71733a",
+       "b": "Rafael ile Âdem",
+       "y": "V. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "444e05d7ec71733a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:c7c9d22366f1b9bf",
+       "b": "Abdiel’in darbesi",
+       "y": "VI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "c7c9d22366f1b9bf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:26b999b50438ddc3",
+       "b": "Göklerdeki savaş",
+       "y": "VI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "26b999b50438ddc3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:0b3924719de9b6f2",
+       "b": "Yaralanan Şeytan",
+       "y": "VI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "0b3924719de9b6f2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:156973792a70c9b2",
+       "b": "Gece çökerken",
+       "y": "VI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "156973792a70c9b2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:b060cc6f08e818ae",
+       "b": "Savaş alanında nöbet",
+       "y": "VI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "b060cc6f08e818ae",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:5176bfd2eebaddd7",
+       "b": "Dokuz gün düştüler",
+       "y": "VI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "5176bfd2eebaddd7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:ad4b842d89509669",
+       "b": "Cehennemin ağzı",
+       "y": "VI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "ad4b842d89509669",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:847c8c7328ee628e",
+       "b": "Ayrılan sular",
+       "y": "VII. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "847c8c7328ee628e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:f42e7fb0ccc05c6b",
+       "b": "Denizin canlıları",
+       "y": "VII. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "f42e7fb0ccc05c6b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:dc668cd3c413f906",
+       "b": "Leviathan",
+       "y": "VII. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "dc668cd3c413f906",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:a5eb4e8679f87096",
+       "b": "Kuşların doğuşu",
+       "y": "VII. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "a5eb4e8679f87096",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:1e7a88b05dd663e1",
+       "b": "Yedinci akşam",
+       "y": "VII. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "1e7a88b05dd663e1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:9cd6f74270c9a8d9",
+       "b": "Rafael’in ayrılışı",
+       "y": "VIII. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "9cd6f74270c9a8d9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:51c34659c8f271b4",
+       "b": "Yeraltı ırmağı",
+       "y": "IX. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "51c34659c8f271b4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:f6b099de051af38a",
+       "b": "Şeytan’ın yakarışı",
+       "y": "IX. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "f6b099de051af38a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:5809756468be882b",
+       "b": "Uyuyan yılan",
+       "y": "IX. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "5809756468be882b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:ee4d218c990832a0",
+       "b": "Havva’yı arayan yılan",
+       "y": "IX. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "ee4d218c990832a0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:efc92a4284d26138",
+       "b": "Çalılığa kaçan yılan",
+       "y": "IX. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "efc92a4284d26138",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:47e4231d6337c440",
+       "b": "Âdem ile Havva’nın gözyaşları",
+       "y": "IX. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "47e4231d6337c440",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:83a30d62e82ed737",
+       "b": "Saklanan Âdem ile Havva",
+       "y": "X. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "83a30d62e82ed737",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:726a80257dd4f8c0",
+       "b": "Pandemonium’da bekleyiş",
+       "y": "X. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "726a80257dd4f8c0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:b9031f51caee64ea",
+       "b": "Yılana dönüşenler",
+       "y": "X. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "b9031f51caee64ea",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:a2a3b9af018fa972",
+       "b": "Günah ile Ölüm",
+       "y": "X. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "a2a3b9af018fa972",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:5ffc10f3c26d97a4",
+       "b": "Göklerin orduları",
+       "y": "XI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "5ffc10f3c26d97a4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:16d913d51a4155a2",
+       "b": "Nuh’un gemisi",
+       "y": "XI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "16d913d51a4155a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:81ebacfe56ce4ba4",
+       "b": "Tufan",
+       "y": "XI. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "81ebacfe56ce4ba4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:50d499d8b5f2b8f1",
+       "b": "Musa ve Sina",
+       "y": "XII. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "50d499d8b5f2b8f1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:87c656cbee39a1ef",
+       "b": "Cennetten kovuluş",
+       "y": "XII. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "87c656cbee39a1ef",
         "l": "Kamu malı",
         "s": "https://archive.org/details/miltonsparadisel00miltuoft"
        }
@@ -1838,12 +2344,76 @@
      "tanitim": "Yaşlı denizci bir düğün konuğunu durdurur. Konuk salondan gelen müziği duysa da denizcinin öldürdüğü albatrosun hikâyesini sonuna kadar dinler.",
      "eserler": [
       {
+       "a": "c:der_alte_matrose_b_01.jpg",
+       "b": "Fırtınadaki gemi",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_01.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_02.jpg",
+       "b": "Düğün konukları",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_02.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_03.jpg",
+       "b": "Konuğu durduran denizci",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_03.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_04.jpg",
+       "b": "Düğün alayı",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_04.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_05.jpg",
+       "b": "Fırtınanın sürüklediği gemi",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_05.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_06.jpg",
+       "b": "Buzlar arasında",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_06.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_07.jpg",
+       "b": "Buzların ülkesi",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_07.jpg"
+       }
+      },
+      {
        "a": "c:rime_of_the_ancient_mariner-albatross-dore.jpg",
        "b": "Geminin peşindeki albatros",
        "y": "I. kısım",
        "g": {
         "k": "commons",
         "d": "Rime_of_the_Ancient_Mariner-Albatross-Dore.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_09.jpg",
+       "b": "Albatros gemiye eşlik ediyor",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_09.jpg"
        }
       },
       {
@@ -1856,6 +2426,54 @@
        }
       },
       {
+       "a": "c:der_alte_matrose_b_11.jpg",
+       "b": "Tayfaların öfkesi",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_11.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_12.jpg",
+       "b": "Kımıltısız deniz",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_12.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_13.jpg",
+       "b": "Çürüyen deniz",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_13.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_14.jpg",
+       "b": "Susuz tayfalar",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_14.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_15.jpg",
+       "b": "Boynuna asılan albatros",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_15.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_16.jpg",
+       "b": "Ufukta bir yelken",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_16.jpg"
+       }
+      },
+      {
        "a": "c:der_alte_matrose_b_17.jpg",
        "b": "Güvertedeki ölüler",
        "g": {
@@ -1864,11 +2482,171 @@
        }
       },
       {
+       "a": "c:der_alte_matrose_b_18.jpg",
+       "b": "Ölüm gemisi",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_18.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_19.jpg",
+       "b": "Zar oyunu",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_19.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_20.jpg",
+       "b": "Uzaklaşan hayalet gemi",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_20.jpg"
+       }
+      },
+      {
        "a": "c:der_alte_matrose_b_21.jpg",
        "b": "Denizcinin duası",
        "g": {
         "k": "commons",
         "d": "Der_Alte_Matrose_b_21.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_22.jpg",
+       "b": "Yalnız denizci",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_22.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_23.jpg",
+       "b": "Ölülerin bakışı",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_23.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_24.jpg",
+       "b": "Su yılanları",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_24.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_25.jpg",
+       "b": "Uykuya dalan denizci",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_25.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_26.jpg",
+       "b": "Yağmurla uyanış",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_26.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_27.jpg",
+       "b": "Gemiyi süren ruh",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_27.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_28.jpg",
+       "b": "Gece denizi",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_28.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_29.jpg",
+       "b": "Işıktan melekler",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_29.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_30.jpg",
+       "b": "Meleklerin şarkısı",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_30.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_31.jpg",
+       "b": "Geminin batışı",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_31.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_32.jpg",
+       "b": "Kılavuzun kayığı",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_32.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_33.jpg",
+       "b": "Keşiş ve kılavuz",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_33.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_34.jpg",
+       "b": "Kıyıya dönüş",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_34.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_35.jpg",
+       "b": "Ormandaki keşiş",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_35.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_36.jpg",
+       "b": "Diyar diyar dolaşan denizci",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_36.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_37.jpg",
+       "b": "Düğün şöleni",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_37.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_38.jpg",
+       "b": "Daha hüzünlü, daha bilge",
+       "g": {
+        "k": "commons",
+        "d": "Der_Alte_Matrose_b_38.jpg"
        }
       }
      ]
