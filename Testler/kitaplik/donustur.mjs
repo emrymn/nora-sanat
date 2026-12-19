@@ -21,6 +21,10 @@ const oku = (p) => JSON.parse(fs.readFileSync(p, 'utf8'))
 const katalog = oku(katalogYolu)
 const eslesme = oku(eslesmeYolu)
 const veri = (ad) => oku(path.join(veriYolu, ad))
+// Tam setler (sanat-atlasi scripts/dore/tam_setler.json, eslesme.json'un yanında): bir kitabın bütün gravürleri metindeki
+// sırayla (Dante). Tasarımın gravürleri görsel anahtarıyla eşleşip kendi başlık ve yerini korur; ötekiler sona değil yerine girer.
+const tamYolu = path.join(path.dirname(eslesmeYolu), 'tam_setler.json')
+const tamSetler = fs.existsSync(tamYolu) ? oku(tamYolu).kitaplar : {}
 
 // SiteYazisi.dosyaNormal
 function dosyaNormal(ad) {
@@ -101,6 +105,22 @@ for (let gi = 0; gi < gruplar.length; gi++) {
     liste.push(kayit)
   })
   if (tabloMu) { tablolar.push(...liste); continue }
+  const tam = kitapMi && tamSetler[ad]
+  if (tam) {
+    const tasarim = new Map(liste.map((k) => [k.a, k]))
+    const yeni = tam.map((t) => {
+      const gr = gorsel(t)
+      const a = anahtar(gr)
+      const d = tasarim.get(a)
+      if (d) { tasarim.delete(a); return d }
+      const kayit = { a, b: t.baslik }
+      if (t.yer) kayit.y = t.yer
+      kayit.g = gr
+      return kayit
+    })
+    if (tasarim.size) throw new Error('tam sette tasarımın gravürü yok: ' + ad + ' ' + [...tasarim.keys()].join(', '))
+    liste.splice(0, liste.length, ...yeni)
+  }
   if (!liste.length) { eksikler.push({ grup: ad, sira: 0, baslik: '(kitabın hiçbir gravürü doğrulanmadı: kitap gösterilmez)', durum: '', not: '', gorsel: '' }); continue }
   kitaplar.push({ id: slug(ad), ad, yazar: alan(g, 'yazar', gA), yil: +alan(g, 'yıl', gA), renk: alan(g, 'renk', gA), tanitim: alan(g, 'tanıtım', gA), eserler: liste, sira: gi })
 }
@@ -163,7 +183,7 @@ if (vgEser && newgate && kitaplar.some((k) => k.id === 'londra-bir-hac')) {
 
 const sonuc = {
   surum: 1,
-  kaynak: 'Atlas-Claude-Dore 01-Dore/katalog.json + sanat-atlasi scripts/dore/eslesme.json @8c2c40d (#322)',
+  kaynak: 'Atlas-Claude-Dore 01-Dore/katalog.json + sanat-atlasi scripts/dore/eslesme.json ve tam_setler.json (Dante tam seti)',
   kitapliklar: { 'gustave-dore': { kitaplar, tablolar, konular, ilgili, gecisler, karsilastirma } },
 }
 const cikti = 'Paketler/NoraCekirdek/Sources/NoraCekirdek/Galeri/Kitaplik/kitapliklar.json'

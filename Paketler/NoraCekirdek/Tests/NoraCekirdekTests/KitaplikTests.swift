@@ -31,11 +31,25 @@ final class KitaplikTests: XCTestCase {
                                               "araf-ve-cennet", "londra-bir-hac", "yasli-denizcinin-ezgisi", "hacli-seferleri-tarihi",
                                               "kuzgun"])
         XCTAssertEqual(v.kitaplar.map(\.yil), v.kitaplar.map(\.yil).sorted())
-        XCTAssertEqual(v.kitaplar.map(\.eserler.count), [8, 3, 5, 8, 4, 4, 5, 4, 3, 3])
+        XCTAssertEqual(v.kitaplar.map(\.eserler.count), [76, 3, 5, 8, 4, 60, 5, 4, 3, 3])
         XCTAssertEqual(v.tablolar.count, 15)
-        // Gravürler metnin sırasıyla
-        XCTAssertEqual(v.kitaplar[0].eserler.map { $0.y ?? "" },
-                       ["Kanto 1", "Kanto 2", "Kanto 3", "Kanto 3", "Kanto 5", "Kanto 5", "Kanto 33", "Kanto 34"])
+        // Dante'nin tam seti (sanat-atlasi tam_setler.json) metnin sırasıyla: önce portre, sonra kantolar
+        let cehennem = v.kitaplar[0].eserler
+        XCTAssertEqual(cehennem.prefix(3).map { $0.y ?? "" }, ["Ön resim", "Kanto 1", "Kanto 1"])
+        XCTAssertEqual(cehennem.first?.b, "Dante Alighieri")
+        XCTAssertEqual(cehennem.last?.y, "Kanto 34")
+        let kanto = cehennem.dropFirst().compactMap { $0.y.flatMap { Int($0.replacingOccurrences(of: "Kanto ", with: "")) } }
+        XCTAssertEqual(kanto.count, 75)
+        XCTAssertEqual(kanto, kanto.sorted())
+        // Tasarımın 8 gravürü kendi başlığı ve yeriyle, aynı sırada
+        let tasarim = ["Karanlık ormanda", "Beatrice ve Vergilius", "Cehennemin kapısı", "Kayıkçı Kharon", "Minos’un hükmü",
+                       "Fırtınadaki âşıklar", "Ugolino’nun kulesi", "Yıldızlara dönüş"]
+        XCTAssertEqual(cehennem.map(\.b).filter(tasarim.contains), tasarim)
+        XCTAssertEqual(cehennem.first { $0.b == "Ugolino’nun kulesi" }?.y, "Kanto 33")
+        let araf = v.kitaplar[5].eserler
+        XCTAssertEqual(araf.filter { $0.y?.hasPrefix("Araf") == true }.count, 42)
+        XCTAssertEqual(araf.filter { $0.y?.hasPrefix("Cennet") == true }.count, 18)
+        XCTAssertEqual(araf.last?.b, "Meryem Ana")
     }
 
     /// Kimlik görselin anahtarı; sıra numarası değil, tekil
@@ -84,8 +98,8 @@ final class KitaplikTests: XCTestCase {
 
     func testKatalogDisiEserler() throws {
         let k = try kitaplik()
-        XCTAssertEqual(k.gravurSayisi, 47)
-        XCTAssertEqual(k.hepsi.count, 62)
+        XCTAssertEqual(k.gravurSayisi, 171)
+        XCTAssertEqual(k.hepsi.count, 186)
         for e in k.hepsi {
             XCTAssertEqual(e.sid, "gustave-dore")
             XCTAssertEqual(e.kaynak, "kitaplik")
@@ -106,9 +120,9 @@ final class KitaplikTests: XCTestCase {
         XCTAssertEqual(katalog[0].gorseller[0].anahtar, tablo.anahtar)
         let k = try kitaplik(katalog: katalog)
         XCTAssertEqual(k.tablolar.first { $0.anahtar == "q:Q1" }?.kaynak, "wikidata")
-        XCTAssertEqual(k.kitaplar[0].eserler[0].anahtar, "q:Q2")
+        XCTAssertEqual(k.kitaplar[0].eserler[1].anahtar, "q:Q2") // 0: Dante portresi
         // Bağlar da katalogdaki eseri gösterir
-        let firtina = k.kitaplar[0].eserler[5]
+        let firtina = k.kitaplar[0].eserler[15]
         XCTAssertEqual(k.ilgili(firtina)?.eser.anahtar, "q:Q1")
         XCTAssertTrue(k.konular.contains { $0.konu == "dante-and-the-divine-comedy" && $0.eser.anahtar == "q:Q2" })
     }
@@ -116,13 +130,13 @@ final class KitaplikTests: XCTestCase {
     func testBaglarVeGecis() throws {
         let k = try kitaplik()
         let cehennem = try XCTUnwrap(k.kitap("cehennem"))
-        XCTAssertEqual(cehennem.eserler[5].baslik, "Fırtınadaki âşıklar")
-        let ilgili = try XCTUnwrap(k.ilgili(cehennem.eserler[5]))
+        XCTAssertEqual(cehennem.eserler[15].baslik, "Fırtınadaki âşıklar")
+        let ilgili = try XCTUnwrap(k.ilgili(cehennem.eserler[15]))
         XCTAssertEqual(ilgili.eser.baslik, "Paolo ile Francesca")
-        XCTAssertNil(k.ilgili(cehennem.eserler[4]))
+        XCTAssertNil(k.ilgili(cehennem.eserler[14]))
         XCTAssertEqual(k.gecis(kitap: "cehennem")?.kitap.id, "araf-ve-cennet")
         XCTAssertNil(k.gecis(kitap: "araf-ve-cennet"))
-        XCTAssertEqual(k.kunyeSatiri(cehennem.eserler[5]), "Cehennem · Kanto 5 · 6 / 8")
+        XCTAssertEqual(k.kunyeSatiri(cehennem.eserler[15]), "Cehennem · Kanto 5 · 16 / 76")
         XCTAssertEqual(k.yer(cehennem.eserler[7].anahtar)?.sira, 7)
         let denizci = try XCTUnwrap(k.kitap("yasli-denizcinin-ezgisi"))
         // Yeri olmayan gravür: satırda yalnız kitap ve sıra
@@ -150,15 +164,15 @@ final class KitaplikTests: XCTestCase {
 
     func testArama() throws {
         let k = try kitaplik()
-        XCTAssertEqual(k.ara("").count, 62)
-        XCTAssertEqual(k.ara("Cehennem").count, 8)
-        XCTAssertEqual(k.ara("dante").count, 12) // yazar: Cehennem 8 + Araf ve Cennet 4
+        XCTAssertEqual(k.ara("").count, 186)
+        XCTAssertEqual(k.ara("Cehennem").count, 76)
+        XCTAssertEqual(k.ara("dante").count, 136) // yazar: Cehennem 76 + Araf ve Cennet 60
         XCTAssertEqual(k.ara("İLYAS").map(\.baslik), ["İlyas’ın ateşten arabası"])
         XCTAssertEqual(k.ara("ilyas").map(\.baslik), ["İlyas’ın ateşten arabası"])
         XCTAssertEqual(k.ara("sovalye ates").count, 0)
         XCTAssertEqual(k.ara("kabil").map(\.baslik), ["Habil’in ölümü"]) // konu adıyla
         XCTAssertEqual(k.ara("national gallery").count, 7) // müze
-        XCTAssertEqual(k.ara("kanto 5").count, 2)
+        XCTAssertEqual(k.ara("kanto 5").count, 16) // her kelime: Kanto 5, 15, 25
         XCTAssertEqual(k.ara("1884").count, 3) // kitabın yılı
         XCTAssertEqual(k.ara("gozyasi").map(\.baslik), ["Gözyaşı Vadisi"])
     }

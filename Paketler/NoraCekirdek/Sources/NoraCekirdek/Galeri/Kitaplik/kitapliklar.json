@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "kaynak": "Atlas-Claude-Dore 01-Dore/katalog.json + sanat-atlasi scripts/dore/eslesme.json @8c2c40d (#322)",
+ "kaynak": "Atlas-Claude-Dore 01-Dore/katalog.json + sanat-atlasi scripts/dore/eslesme.json ve tam_setler.json (Dante tam seti)",
  "kitapliklar": {
   "gustave-dore": {
    "kitaplar": [
@@ -13,12 +13,78 @@
      "tanitim": "Dante yolunu karanlık bir ormanda kaybeder. Ona cehennemin dokuz katında rehberlik edecek kişi, kendisinden on üç yüzyıl önce yaşamış Romalı şair Vergilius’tur.",
      "eserler": [
       {
+       "a": "yerel:46e53c94ac3b87d7",
+       "b": "Dante Alighieri",
+       "y": "Ön resim",
+       "g": {
+        "k": "yerel",
+        "i": "46e53c94ac3b87d7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
        "a": "yerel:d8106a7c27508c0c",
        "b": "Karanlık ormanda",
        "y": "Kanto 1",
        "g": {
         "k": "yerel",
         "i": "d8106a7c27508c0c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ab35dcc61eb326dd",
+       "b": "Pars",
+       "y": "Kanto 1",
+       "g": {
+        "k": "yerel",
+        "i": "ab35dcc61eb326dd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:d94b2d6c46acbeb1",
+       "b": "Aslan",
+       "y": "Kanto 1",
+       "g": {
+        "k": "yerel",
+        "i": "d94b2d6c46acbeb1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:958bbc338ba8ed91",
+       "b": "Vergilius’la karşılaşma",
+       "y": "Kanto 1",
+       "g": {
+        "k": "yerel",
+        "i": "958bbc338ba8ed91",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:4393b457b2877c5f",
+       "b": "Yola koyuluş",
+       "y": "Kanto 1",
+       "g": {
+        "k": "yerel",
+        "i": "4393b457b2877c5f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:e2da7e8ee4c9a777",
+       "b": "Gün batarken",
+       "y": "Kanto 2",
+       "g": {
+        "k": "yerel",
+        "i": "e2da7e8ee4c9a777",
         "l": "Kamu malı",
         "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
        }
@@ -57,12 +123,56 @@
        }
       },
       {
+       "a": "yerel:52159a3ee4759efc",
+       "b": "Akheron kıyısındaki ruhlar",
+       "y": "Kanto 3",
+       "g": {
+        "k": "yerel",
+        "i": "52159a3ee4759efc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:d5e237f396eda736",
+       "b": "Limbus’taki ruhlar",
+       "y": "Kanto 4",
+       "g": {
+        "k": "yerel",
+        "i": "d5e237f396eda736",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:67e770da18a0f8f6",
+       "b": "Büyük ozanlar",
+       "y": "Kanto 4",
+       "g": {
+        "k": "yerel",
+        "i": "67e770da18a0f8f6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
        "a": "yerel:5bd0ef8c5aa99130",
        "b": "Minos’un hükmü",
        "y": "Kanto 5",
        "g": {
         "k": "yerel",
         "i": "5bd0ef8c5aa99130",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:f3a6e7b9b8431a7c",
+       "b": "Kasırgadaki ruhlar",
+       "y": "Kanto 5",
+       "g": {
+        "k": "yerel",
+        "i": "f3a6e7b9b8431a7c",
         "l": "Kamu malı",
         "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
        }
@@ -79,12 +189,650 @@
        }
       },
       {
+       "a": "yerel:afe65dae4eb0741e",
+       "b": "Francesca anlatıyor",
+       "y": "Kanto 5",
+       "g": {
+        "k": "yerel",
+        "i": "afe65dae4eb0741e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:772b833d0a572948",
+       "b": "Paolo ile Francesca",
+       "y": "Kanto 5",
+       "g": {
+        "k": "yerel",
+        "i": "772b833d0a572948",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:4971bc873f9a4050",
+       "b": "Dante bayılıyor",
+       "y": "Kanto 5",
+       "g": {
+        "k": "yerel",
+        "i": "4971bc873f9a4050",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:6660a8dad4813242",
+       "b": "Kerberos",
+       "y": "Kanto 6",
+       "g": {
+        "k": "yerel",
+        "i": "6660a8dad4813242",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:cc3316c0f3570d70",
+       "b": "Ciacco",
+       "y": "Kanto 6",
+       "g": {
+        "k": "yerel",
+        "i": "cc3316c0f3570d70",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:7108f20f1c28c84a",
+       "b": "Plutus",
+       "y": "Kanto 7",
+       "g": {
+        "k": "yerel",
+        "i": "7108f20f1c28c84a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:9853e5caae9ff4d3",
+       "b": "Savurganlar ve cimriler",
+       "y": "Kanto 7",
+       "g": {
+        "k": "yerel",
+        "i": "9853e5caae9ff4d3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:a4b1c2258c6dc110",
+       "b": "Styks bataklığındaki öfkeliler",
+       "y": "Kanto 7",
+       "g": {
+        "k": "yerel",
+        "i": "a4b1c2258c6dc110",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:899fde7eedcdb5dd",
+       "b": "Flegyas’ın kayığı",
+       "y": "Kanto 8",
+       "g": {
+        "k": "yerel",
+        "i": "899fde7eedcdb5dd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:d42d5d7763e4880e",
+       "b": "Filippo Argenti",
+       "y": "Kanto 8",
+       "g": {
+        "k": "yerel",
+        "i": "d42d5d7763e4880e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:517bcf68c2350ac0",
+       "b": "Dis kentinin önünde",
+       "y": "Kanto 8",
+       "g": {
+        "k": "yerel",
+        "i": "517bcf68c2350ac0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:5fe88985b2fe74a1",
+       "b": "Erinyeler",
+       "y": "Kanto 9",
+       "g": {
+        "k": "yerel",
+        "i": "5fe88985b2fe74a1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:73a7a78d957faeca",
+       "b": "Göksel elçi",
+       "y": "Kanto 9",
+       "g": {
+        "k": "yerel",
+        "i": "73a7a78d957faeca",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:13505816a0a21e6c",
+       "b": "Sapkınların mezarları",
+       "y": "Kanto 9",
+       "g": {
+        "k": "yerel",
+        "i": "13505816a0a21e6c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:33c3987ccff01c70",
+       "b": "Farinata",
+       "y": "Kanto 10",
+       "g": {
+        "k": "yerel",
+        "i": "33c3987ccff01c70",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:084d785767782678",
+       "b": "Papa Anastasius’un mezarı",
+       "y": "Kanto 11",
+       "g": {
+        "k": "yerel",
+        "i": "084d785767782678",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:9031e69352a4ff37",
+       "b": "Minotauros",
+       "y": "Kanto 12",
+       "g": {
+        "k": "yerel",
+        "i": "9031e69352a4ff37",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:21bababdb1f8fbed",
+       "b": "Kentaurlar",
+       "y": "Kanto 12",
+       "g": {
+        "k": "yerel",
+        "i": "21bababdb1f8fbed",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:27426abe75159fe4",
+       "b": "Kan ırmağı",
+       "y": "Kanto 12",
+       "g": {
+        "k": "yerel",
+        "i": "27426abe75159fe4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:0c9b69f12f273de7",
+       "b": "Harpiler ormanı",
+       "y": "Kanto 13",
+       "g": {
+        "k": "yerel",
+        "i": "0c9b69f12f273de7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ba249da73de8467c",
+       "b": "Kanayan ağaç",
+       "y": "Kanto 13",
+       "g": {
+        "k": "yerel",
+        "i": "ba249da73de8467c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:7e1ef3676de583c7",
+       "b": "Köpeklerin kovaladığı ruhlar",
+       "y": "Kanto 13",
+       "g": {
+        "k": "yerel",
+        "i": "7e1ef3676de583c7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:76338addab3d8efc",
+       "b": "Ateş yağmuru",
+       "y": "Kanto 14",
+       "g": {
+        "k": "yerel",
+        "i": "76338addab3d8efc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ed1fae4d73395d7d",
+       "b": "Brunetto Latini",
+       "y": "Kanto 15",
+       "g": {
+        "k": "yerel",
+        "i": "ed1fae4d73395d7d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ad928b7fca76f278",
+       "b": "Geryon",
+       "y": "Kanto 17",
+       "g": {
+        "k": "yerel",
+        "i": "ad928b7fca76f278",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:039814cd00859fe1",
+       "b": "Geryon’un sırtında iniş",
+       "y": "Kanto 17",
+       "g": {
+        "k": "yerel",
+        "i": "039814cd00859fe1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:a7f7f9e533d8ac51",
+       "b": "Kırbaçlanan ruhlar",
+       "y": "Kanto 18",
+       "g": {
+        "k": "yerel",
+        "i": "a7f7f9e533d8ac51",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ef9959bb6f6b559b",
+       "b": "Dalkavuklar",
+       "y": "Kanto 18",
+       "g": {
+        "k": "yerel",
+        "i": "ef9959bb6f6b559b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:6052980b774d9066",
+       "b": "Thais",
+       "y": "Kanto 18",
+       "g": {
+        "k": "yerel",
+        "i": "6052980b774d9066",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:dda1a640cca1701b",
+       "b": "Ters gömülen papa",
+       "y": "Kanto 19",
+       "g": {
+        "k": "yerel",
+        "i": "dda1a640cca1701b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:f1717872ff51ae54",
+       "b": "Zift gölünün şeytanları",
+       "y": "Kanto 21",
+       "g": {
+        "k": "yerel",
+        "i": "f1717872ff51ae54",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:7491150365750ffb",
+       "b": "Malacoda",
+       "y": "Kanto 21",
+       "g": {
+        "k": "yerel",
+        "i": "7491150365750ffb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:be43950e6b2a629c",
+       "b": "Ciampolo’nun kaçışı",
+       "y": "Kanto 22",
+       "g": {
+        "k": "yerel",
+        "i": "be43950e6b2a629c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:11dedebce2740263",
+       "b": "Zifte düşen şeytanlar",
+       "y": "Kanto 22",
+       "g": {
+        "k": "yerel",
+        "i": "11dedebce2740263",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:b71c6bae13ea4588",
+       "b": "Şeytanlardan kaçış",
+       "y": "Kanto 23",
+       "g": {
+        "k": "yerel",
+        "i": "b71c6bae13ea4588",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:62d247964fe767b5",
+       "b": "İkiyüzlüler",
+       "y": "Kanto 23",
+       "g": {
+        "k": "yerel",
+        "i": "62d247964fe767b5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:1bcc8c14e60ea97f",
+       "b": "Yere çakılan Kayafa",
+       "y": "Kanto 23",
+       "g": {
+        "k": "yerel",
+        "i": "1bcc8c14e60ea97f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:2b63e1d0d59cd609",
+       "b": "Yılanlar arasında hırsızlar",
+       "y": "Kanto 24",
+       "g": {
+        "k": "yerel",
+        "i": "2b63e1d0d59cd609",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:8fb696dc33c37180",
+       "b": "Biçim değiştiren hırsızlar",
+       "y": "Kanto 25",
+       "g": {
+        "k": "yerel",
+        "i": "8fb696dc33c37180",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:4fc377a8fd075cbc",
+       "b": "Alevlerdeki ruhlar",
+       "y": "Kanto 26",
+       "g": {
+        "k": "yerel",
+        "i": "4fc377a8fd075cbc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:a856193ffcb61e78",
+       "b": "Ayrılık tohumu ekenler",
+       "y": "Kanto 28",
+       "g": {
+        "k": "yerel",
+        "i": "a856193ffcb61e78",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:e652a89dd0d41e65",
+       "b": "Curio",
+       "y": "Kanto 28",
+       "g": {
+        "k": "yerel",
+        "i": "e652a89dd0d41e65",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:e5ecd01d14eacc31",
+       "b": "Bertran de Born",
+       "y": "Kanto 28",
+       "g": {
+        "k": "yerel",
+        "i": "e5ecd01d14eacc31",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:5d824fe8fc2b4fb0",
+       "b": "Geri del Bello",
+       "y": "Kanto 29",
+       "g": {
+        "k": "yerel",
+        "i": "5d824fe8fc2b4fb0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:9c2578698df008ca",
+       "b": "Sahtekârların çukuru",
+       "y": "Kanto 29",
+       "g": {
+        "k": "yerel",
+        "i": "9c2578698df008ca",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:373f2e4b489db5c4",
+       "b": "Kaşınan simyacılar",
+       "y": "Kanto 29",
+       "g": {
+        "k": "yerel",
+        "i": "373f2e4b489db5c4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:9702c3d285a72802",
+       "b": "Gianni Schicchi",
+       "y": "Kanto 30",
+       "g": {
+        "k": "yerel",
+        "i": "9702c3d285a72802",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:285a6f81eca1c72e",
+       "b": "Mirra",
+       "y": "Kanto 30",
+       "g": {
+        "k": "yerel",
+        "i": "285a6f81eca1c72e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:f40e1524972563fc",
+       "b": "Dev Nemrut",
+       "y": "Kanto 31",
+       "g": {
+        "k": "yerel",
+        "i": "f40e1524972563fc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:f33cd81d423ef824",
+       "b": "Zincirli Efialtes",
+       "y": "Kanto 31",
+       "g": {
+        "k": "yerel",
+        "i": "f33cd81d423ef824",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:7f560d2e310996cf",
+       "b": "Antaios",
+       "y": "Kanto 31",
+       "g": {
+        "k": "yerel",
+        "i": "7f560d2e310996cf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:e77d7b70d87e2df0",
+       "b": "Buz gölü Kokytos",
+       "y": "Kanto 32",
+       "g": {
+        "k": "yerel",
+        "i": "e77d7b70d87e2df0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:729438a7aa54d173",
+       "b": "Bocca degli Abati",
+       "y": "Kanto 32",
+       "g": {
+        "k": "yerel",
+        "i": "729438a7aa54d173",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:83677ca47ed3ed7f",
+       "b": "Ugolino ve Ruggieri",
+       "y": "Kanto 32",
+       "g": {
+        "k": "yerel",
+        "i": "83677ca47ed3ed7f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
        "a": "yerel:5cabfde6c1968051",
        "b": "Ugolino’nun kulesi",
        "y": "Kanto 33",
        "g": {
         "k": "yerel",
         "i": "5cabfde6c1968051",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:4196c15b04a2d00b",
+       "b": "Ugolino’nun açlığı",
+       "y": "Kanto 33",
+       "g": {
+        "k": "yerel",
+        "i": "4196c15b04a2d00b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ce30a49a64fd8faa",
+       "b": "Ugolino’nun öfkesi",
+       "y": "Kanto 33",
+       "g": {
+        "k": "yerel",
+        "i": "ce30a49a64fd8faa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:1b6e124a8b757bad",
+       "b": "Lucifer",
+       "y": "Kanto 34",
+       "g": {
+        "k": "yerel",
+        "i": "1b6e124a8b757bad",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:46921dc5ba263b1a",
+       "b": "Cehennemden çıkış",
+       "y": "Kanto 34",
+       "g": {
+        "k": "yerel",
+        "i": "46921dc5ba263b1a",
         "l": "Kamu malı",
         "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
        }
@@ -365,12 +1113,210 @@
      "tanitim": "Araf’ın tepesinde Vergilius’un görevi sona erer. Dante, yıllar önce kaybettiği Beatrice’le bu kez gökleri aşacaktır.",
      "eserler": [
       {
+       "a": "yerel:1daabd4640d9065b",
+       "b": "Cato",
+       "y": "Araf · Kanto 1",
+       "g": {
+        "k": "yerel",
+        "i": "1daabd4640d9065b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:da0b40ba28afe0ab",
+       "b": "Araf kıyısında",
+       "y": "Araf · Kanto 1",
+       "g": {
+        "k": "yerel",
+        "i": "da0b40ba28afe0ab",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:d488522f5588c6b0",
+       "b": "Göksel kayıkçı",
+       "y": "Araf · Kanto 2",
+       "g": {
+        "k": "yerel",
+        "i": "d488522f5588c6b0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:fe941d12b8b58347",
+       "b": "Yeni gelen ruhlar",
+       "y": "Araf · Kanto 2",
+       "g": {
+        "k": "yerel",
+        "i": "fe941d12b8b58347",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:7593b83269bed91b",
+       "b": "Aforozluların yolu",
+       "y": "Araf · Kanto 3",
+       "g": {
+        "k": "yerel",
+        "i": "7593b83269bed91b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:a2b72f23a9bdcedc",
+       "b": "Dik yokuş",
+       "y": "Araf · Kanto 4",
+       "g": {
+        "k": "yerel",
+        "i": "a2b72f23a9bdcedc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:d55a7389a310920b",
+       "b": "Belacqua",
+       "y": "Araf · Kanto 4",
+       "g": {
+        "k": "yerel",
+        "i": "d55a7389a310920b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:de09cedcdc34ce33",
+       "b": "Şiddetle ölenler",
+       "y": "Araf · Kanto 5",
+       "g": {
+        "k": "yerel",
+        "i": "de09cedcdc34ce33",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ee0baff0b5d91775",
+       "b": "Buonconte’nin ölümü",
+       "y": "Araf · Kanto 5",
+       "g": {
+        "k": "yerel",
+        "i": "ee0baff0b5d91775",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:3068670e6fe2030b",
+       "b": "La Pia",
+       "y": "Araf · Kanto 5",
+       "g": {
+        "k": "yerel",
+        "i": "3068670e6fe2030b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:b4427362235e772f",
+       "b": "Sordello ile karşılaşma",
+       "y": "Araf · Kanto 7",
+       "g": {
+        "k": "yerel",
+        "i": "b4427362235e772f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
        "a": "yerel:ea7bf0e2b0f87d67",
        "b": "Hükümdarların vadisi",
        "y": "Araf · Kanto 7",
        "g": {
         "k": "yerel",
         "i": "ea7bf0e2b0f87d67",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:8089c8983bf7b532",
+       "b": "Vadideki yılan",
+       "y": "Araf · Kanto 8",
+       "g": {
+        "k": "yerel",
+        "i": "8089c8983bf7b532",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:693694ac913719ff",
+       "b": "Şafak",
+       "y": "Araf · Kanto 9",
+       "g": {
+        "k": "yerel",
+        "i": "693694ac913719ff",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:7c3423647023c35f",
+       "b": "Kartal rüyası",
+       "y": "Araf · Kanto 9",
+       "g": {
+        "k": "yerel",
+        "i": "7c3423647023c35f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:e76677bd79bed2fe",
+       "b": "Araf’ın kapısı",
+       "y": "Araf · Kanto 9",
+       "g": {
+        "k": "yerel",
+        "i": "e76677bd79bed2fe",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:c4b3fc0a37b907af",
+       "b": "Trajan’ın adaleti",
+       "y": "Araf · Kanto 10",
+       "g": {
+        "k": "yerel",
+        "i": "c4b3fc0a37b907af",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:b627e08a3de9aebe",
+       "b": "Taş taşıyan kibirliler",
+       "y": "Araf · Kanto 12",
+       "g": {
+        "k": "yerel",
+        "i": "b627e08a3de9aebe",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:bc66ddc012a8e0ac",
+       "b": "Arakhne",
+       "y": "Araf · Kanto 12",
+       "g": {
+        "k": "yerel",
+        "i": "bc66ddc012a8e0ac",
         "l": "Kamu malı",
         "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
        }
@@ -387,6 +1333,369 @@
        }
       },
       {
+       "a": "yerel:aa8a4ec5e26a2c80",
+       "b": "Sapia",
+       "y": "Araf · Kanto 13",
+       "g": {
+        "k": "yerel",
+        "i": "aa8a4ec5e26a2c80",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:08961ad98eead702",
+       "b": "Taşlanan Stefanos",
+       "y": "Araf · Kanto 15",
+       "g": {
+        "k": "yerel",
+        "i": "08961ad98eead702",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:a678ca2fea91bd89",
+       "b": "Öfkelilerin dumanı",
+       "y": "Araf · Kanto 16",
+       "g": {
+        "k": "yerel",
+        "i": "a678ca2fea91bd89",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:de7b8d4d8905a20e",
+       "b": "Marco Lombardo",
+       "y": "Araf · Kanto 16",
+       "g": {
+        "k": "yerel",
+        "i": "de7b8d4d8905a20e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:d02c470ef88411ea",
+       "b": "Koşan tembeller",
+       "y": "Araf · Kanto 18",
+       "g": {
+        "k": "yerel",
+        "i": "d02c470ef88411ea",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:f3f1484ba61dbe9d",
+       "b": "Gayret meleği",
+       "y": "Araf · Kanto 19",
+       "g": {
+        "k": "yerel",
+        "i": "f3f1484ba61dbe9d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:930e80cf09a469d1",
+       "b": "Yüzüstü yatan açgözlüler",
+       "y": "Araf · Kanto 19",
+       "g": {
+        "k": "yerel",
+        "i": "930e80cf09a469d1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:1d925a0c62e0f2a0",
+       "b": "Açgözlüler arasında",
+       "y": "Araf · Kanto 20",
+       "g": {
+        "k": "yerel",
+        "i": "1d925a0c62e0f2a0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:b9ee35837432689b",
+       "b": "Forese Donati",
+       "y": "Araf · Kanto 23",
+       "g": {
+        "k": "yerel",
+        "i": "b9ee35837432689b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:d38b7a77e06c5d7d",
+       "b": "Oburlar",
+       "y": "Araf · Kanto 24",
+       "g": {
+        "k": "yerel",
+        "i": "d38b7a77e06c5d7d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:2bb0f17f4e37b160",
+       "b": "Yasak ağaç",
+       "y": "Araf · Kanto 24",
+       "g": {
+        "k": "yerel",
+        "i": "2bb0f17f4e37b160",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:50c73aeff9b2dc39",
+       "b": "Ateş halkasına çıkış",
+       "y": "Araf · Kanto 25",
+       "g": {
+        "k": "yerel",
+        "i": "50c73aeff9b2dc39",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ea56efeb6c1c1405",
+       "b": "Alevlerdeki şehvetliler",
+       "y": "Araf · Kanto 25",
+       "g": {
+        "k": "yerel",
+        "i": "ea56efeb6c1c1405",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:2378dd8c7b156e70",
+       "b": "Alevler içinde",
+       "y": "Araf · Kanto 25",
+       "g": {
+        "k": "yerel",
+        "i": "2378dd8c7b156e70",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:19cbc31d97af0a7e",
+       "b": "Lea’nın rüyası",
+       "y": "Araf · Kanto 27",
+       "g": {
+        "k": "yerel",
+        "i": "19cbc31d97af0a7e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:278aae9bac1f9faf",
+       "b": "Lethe kıyısında",
+       "y": "Araf · Kanto 28",
+       "g": {
+        "k": "yerel",
+        "i": "278aae9bac1f9faf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:917dbf45f8fd9694",
+       "b": "Kutsal alay",
+       "y": "Araf · Kanto 29",
+       "g": {
+        "k": "yerel",
+        "i": "917dbf45f8fd9694",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:b5e6c5664634497d",
+       "b": "Üç erdem",
+       "y": "Araf · Kanto 29",
+       "g": {
+        "k": "yerel",
+        "i": "b5e6c5664634497d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:b2f253e3e7a6bf23",
+       "b": "Beatrice’nin gelişi",
+       "y": "Araf · Kanto 30",
+       "g": {
+        "k": "yerel",
+        "i": "b2f253e3e7a6bf23",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:73bb97829344427f",
+       "b": "Lethe’de yıkanış",
+       "y": "Araf · Kanto 31",
+       "g": {
+        "k": "yerel",
+        "i": "73bb97829344427f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:2815057fe23bb6d3",
+       "b": "Dev ve fahişe",
+       "y": "Araf · Kanto 32",
+       "g": {
+        "k": "yerel",
+        "i": "2815057fe23bb6d3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:a178a9099c33460b",
+       "b": "Eunoe ırmağı",
+       "y": "Araf · Kanto 33",
+       "g": {
+        "k": "yerel",
+        "i": "a178a9099c33460b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:e59d70f856149301",
+       "b": "Ay göğündeki ruhlar",
+       "y": "Cennet · Kanto 3",
+       "g": {
+        "k": "yerel",
+        "i": "e59d70f856149301",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:489b06c0543f64e4",
+       "b": "Merkür göğü",
+       "y": "Cennet · Kanto 5",
+       "g": {
+        "k": "yerel",
+        "i": "489b06c0543f64e4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:4a7c8d08159b39fc",
+       "b": "Charles Martel",
+       "y": "Cennet · Kanto 8",
+       "g": {
+        "k": "yerel",
+        "i": "4a7c8d08159b39fc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:479a325b79ea4135",
+       "b": "Güneş göğünün çemberleri",
+       "y": "Cennet · Kanto 12",
+       "g": {
+        "k": "yerel",
+        "i": "479a325b79ea4135",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:ed16d494c9aa0517",
+       "b": "Mars’a yükseliş",
+       "y": "Cennet · Kanto 14",
+       "g": {
+        "k": "yerel",
+        "i": "ed16d494c9aa0517",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:58158121868595fe",
+       "b": "Işıktan haç",
+       "y": "Cennet · Kanto 14",
+       "g": {
+        "k": "yerel",
+        "i": "58158121868595fe",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:d4444f826ab8d925",
+       "b": "Cacciaguida",
+       "y": "Cennet · Kanto 16",
+       "g": {
+        "k": "yerel",
+        "i": "d4444f826ab8d925",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:f8f212b4ed2842f2",
+       "b": "Jüpiter’in ışıkları",
+       "y": "Cennet · Kanto 18",
+       "g": {
+        "k": "yerel",
+        "i": "f8f212b4ed2842f2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:04f1225a93b5ad49",
+       "b": "Jüpiter göğünün ruhları",
+       "y": "Cennet · Kanto 18",
+       "g": {
+        "k": "yerel",
+        "i": "04f1225a93b5ad49",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:616deae37fe8afca",
+       "b": "Işıktan kartal",
+       "y": "Cennet · Kanto 19",
+       "g": {
+        "k": "yerel",
+        "i": "616deae37fe8afca",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:43244b459208486e",
+       "b": "Adil hükümdarlar",
+       "y": "Cennet · Kanto 20",
+       "g": {
+        "k": "yerel",
+        "i": "43244b459208486e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
        "a": "yerel:2c9907303d88bb6f",
        "b": "Beatrice ile Satürn’de",
        "y": "Cennet · Kanto 21",
@@ -398,12 +1707,67 @@
        }
       },
       {
+       "a": "yerel:7f017e28336dcc3d",
+       "b": "Yakup’un merdiveni",
+       "y": "Cennet · Kanto 21",
+       "g": {
+        "k": "yerel",
+        "i": "7f017e28336dcc3d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:fe1a8169a332debf",
+       "b": "Havariler",
+       "y": "Cennet · Kanto 26",
+       "g": {
+        "k": "yerel",
+        "i": "fe1a8169a332debf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:5f1040b6a99fdfb1",
+       "b": "Cennette ilahi",
+       "y": "Cennet · Kanto 27",
+       "g": {
+        "k": "yerel",
+        "i": "5f1040b6a99fdfb1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:217ce97f3f833695",
+       "b": "Melek çemberleri",
+       "y": "Cennet · Kanto 28",
+       "g": {
+        "k": "yerel",
+        "i": "217ce97f3f833695",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
        "a": "yerel:639e6e2d65719a30",
        "b": "Göğün beyaz gülü",
        "y": "Cennet · Kanto 31",
        "g": {
         "k": "yerel",
         "i": "639e6e2d65719a30",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
+       }
+      },
+      {
+       "a": "yerel:4a84ed2afc9a5641",
+       "b": "Meryem Ana",
+       "y": "Cennet · Kanto 31",
+       "g": {
+        "k": "yerel",
+        "i": "4a84ed2afc9a5641",
         "l": "Kamu malı",
         "s": "https://archive.org/details/GustaveDoreIllustrationsForTheDivineComedyByDanteAlighieriHQ"
        }
