@@ -24,14 +24,15 @@ final class KitaplikTests: XCTestCase {
         return e
     }
 
-    /// Yayın yılına göre, aynı yıl katalog sırasıyla; doğrulanmış gravürü olmayan Kaybolmuş Cennet yok
+    /// Yayın yılına göre, aynı yıl katalog sırasıyla (Kutsal Kitap ile Kaybolmuş Cennet 1866)
     func testKitaplarYilSirasinda() throws {
         let v = try veri()
-        XCTAssertEqual(v.kitaplar.map(\.id), ["cehennem", "perrault-masallari", "don-kisot", "kutsal-kitap", "araf-ve-cennet",
-                                              "londra-bir-hac", "yasli-denizcinin-ezgisi", "hacli-seferleri-tarihi", "kuzgun"])
+        XCTAssertEqual(v.kitaplar.map(\.id), ["cehennem", "perrault-masallari", "don-kisot", "kutsal-kitap", "kaybolmus-cennet",
+                                              "araf-ve-cennet", "londra-bir-hac", "yasli-denizcinin-ezgisi", "hacli-seferleri-tarihi",
+                                              "kuzgun"])
         XCTAssertEqual(v.kitaplar.map(\.yil), v.kitaplar.map(\.yil).sorted())
-        XCTAssertEqual(v.kitaplar.map(\.eserler.count), [8, 2, 4, 8, 4, 1, 3, 3, 2])
-        XCTAssertEqual(v.tablolar.count, 14)
+        XCTAssertEqual(v.kitaplar.map(\.eserler.count), [8, 3, 5, 8, 4, 4, 5, 4, 3, 3])
+        XCTAssertEqual(v.tablolar.count, 15)
         // Gravürler metnin sırasıyla
         XCTAssertEqual(v.kitaplar[0].eserler.map { $0.y ?? "" },
                        ["Kanto 1", "Kanto 2", "Kanto 3", "Kanto 3", "Kanto 5", "Kanto 5", "Kanto 33", "Kanto 34"])
@@ -49,26 +50,33 @@ final class KitaplikTests: XCTestCase {
                 XCTAssertNotNil(r.g.i?.range(of: "^[0-9a-f]{16}$", options: .regularExpression), r.b)
             }
         }
-        // `kontrol` ve `yok` girmez (Gözyaşı Vadisi: müze çelişkisi; Peri vaftiz anne: kimliği şüpheli)
-        XCTAssertFalse(kayitlar.contains { $0.b == "Gözyaşı Vadisi" || $0.b == "Peri vaftiz anne" || $0.b == "Kanyon" })
-        // Sitenin seçtiği başka gravür kendi başlığı ve yeriyle
-        let degisen = try XCTUnwrap(v.kitaplar[2].eserler.first)
-        XCTAssertEqual(degisen.b, "Kitaplar arasında")
-        XCTAssertEqual(degisen.y, "I. kısım · 1. bölüm")
+        // `kontrol` ve `yok` girmez (Kanyon: yalnız WikiArt'ta; Glynn Vivian kopyası: doğrulanmadı)
+        XCTAssertFalse(kayitlar.contains { $0.b == "Kanyon" || $0.b == "İsa vali konağından ayrılırken, başka bir yorum" })
+        XCTAssertTrue(kayitlar.contains { $0.b == "Gözyaşı Vadisi" })
+        // Sitenin seçtiği başka gravür kendi başlığıyla (Doré'nin tek Külkedisi levhası: cam ayakkabı)
+        let degisen = try XCTUnwrap(v.kitaplar[1].eserler.last)
+        XCTAssertEqual(degisen.b, "Cam ayakkabı")
+        XCTAssertEqual(degisen.y, "Külkedisi")
+        // Kitap içi yer sitenin eşleşmesinden: tasarımda I.7, sahne 5. bölümde
+        let sovalye = try XCTUnwrap(v.kitaplar[2].eserler.first)
+        XCTAssertEqual(sovalye.b, "Şövalyenin dönüşü")
+        XCTAssertEqual(sovalye.y, "I. kısım · 5. bölüm")
+        // Newgate: sitenin doğruladığı BnF taraması
+        XCTAssertEqual(v.karsilastirma?.dore.g.d, "Bpt6k10470488_f313.jpg")
     }
 
-    /// Konu kimliklerinin hepsi sitede; hedefi girmeyen iki bağ (don-quixote, paradise-lost) düştü
+    /// Konu kimliklerinin hepsi sitede; tasarımın 13 bağının hepsi girdi
     func testKonuKimlikleriSitede() throws {
         let url = try XCTUnwrap(Bundle.module.url(forResource: "Ornekler/kitaplik/konu_kimlikleri", withExtension: "json"))
         let j = try JSONDeger.coz(try Data(contentsOf: url))
         let site = Set((j["kimlikler"]?.dizi ?? []).compactMap(\.metin))
         XCTAssertGreaterThan(site.count, 300)
         let v = try veri()
-        XCTAssertEqual(v.konular.count, 11)
-        XCTAssertEqual(Set(v.konular.map(\.k)).count, 9)
+        XCTAssertEqual(v.konular.count, 13)
+        XCTAssertEqual(Set(v.konular.map(\.k)).count, 11)
         for b in v.konular { XCTAssertTrue(site.contains(b.k), b.k) }
         let k = try kitaplik()
-        XCTAssertEqual(k.konular.count, 11)
+        XCTAssertEqual(k.konular.count, 13)
         // Bir konu birden çok esere gider: Paolo ve Francesca gravürü ve tablosu
         let pf = k.konular.filter { $0.konu == "paolo-and-francesca" }
         XCTAssertEqual(pf.map(\.kitap), ["cehennem", nil])
@@ -76,8 +84,8 @@ final class KitaplikTests: XCTestCase {
 
     func testKatalogDisiEserler() throws {
         let k = try kitaplik()
-        XCTAssertEqual(k.gravurSayisi, 35)
-        XCTAssertEqual(k.hepsi.count, 49)
+        XCTAssertEqual(k.gravurSayisi, 47)
+        XCTAssertEqual(k.hepsi.count, 62)
         for e in k.hepsi {
             XCTAssertEqual(e.sid, "gustave-dore")
             XCTAssertEqual(e.kaynak, "kitaplik")
@@ -118,7 +126,7 @@ final class KitaplikTests: XCTestCase {
         XCTAssertEqual(k.yer(cehennem.eserler[7].anahtar)?.sira, 7)
         let denizci = try XCTUnwrap(k.kitap("yasli-denizcinin-ezgisi"))
         // Yeri olmayan gravür: satırda yalnız kitap ve sıra
-        XCTAssertEqual(k.kunyeSatiri(denizci.eserler[1]), "Yaşlı Denizcinin Ezgisi · 2 / 3")
+        XCTAssertEqual(k.kunyeSatiri(denizci.eserler[2]), "Yaşlı Denizcinin Ezgisi · 3 / 4")
         XCTAssertNil(k.kunyeSatiri(k.tablolar[0]))
     }
 
@@ -142,7 +150,7 @@ final class KitaplikTests: XCTestCase {
 
     func testArama() throws {
         let k = try kitaplik()
-        XCTAssertEqual(k.ara("").count, 49)
+        XCTAssertEqual(k.ara("").count, 62)
         XCTAssertEqual(k.ara("Cehennem").count, 8)
         XCTAssertEqual(k.ara("dante").count, 12) // yazar: Cehennem 8 + Araf ve Cennet 4
         XCTAssertEqual(k.ara("İLYAS").map(\.baslik), ["İlyas’ın ateşten arabası"])
@@ -151,8 +159,8 @@ final class KitaplikTests: XCTestCase {
         XCTAssertEqual(k.ara("kabil").map(\.baslik), ["Habil’in ölümü"]) // konu adıyla
         XCTAssertEqual(k.ara("national gallery").count, 7) // müze
         XCTAssertEqual(k.ara("kanto 5").count, 2)
-        XCTAssertEqual(k.ara("1884").count, 2) // kitabın yılı
-        XCTAssertEqual(k.ara("gozyasi").count, 0)
+        XCTAssertEqual(k.ara("1884").count, 3) // kitabın yılı
+        XCTAssertEqual(k.ara("gozyasi").map(\.baslik), ["Gözyaşı Vadisi"])
     }
 
     func testDuzen() {
