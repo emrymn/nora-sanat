@@ -1,7 +1,7 @@
 # Doré kitaplığı: eksik ve değişen eşleşmeler
 
 Üreten: `Testler/kitaplik/donustur.mjs`. Tasarım: 10 kitap · 47 gravür, 19 tablo ve çizim, 13 konu bağı.
-Uygulamaya giren: 10 kitap · 171 gravür, 15 tablo ve çizim, 13 konu bağı, Newgate karşılaştırması.
+Uygulamaya giren: 10 kitap · 251 gravür, 15 tablo ve çizim, 13 konu bağı, Newgate karşılaştırması.
 
 Girmeyenler `kontrol` (kimliği şüpheli) ya da `yok` (görsel bulunamadı); `dusuk` girdi ama çözünürlüğü düşük.
 Site (sanat-atlasi #322) bir eşleşmeyi düzeltirse `eslesme.json` dosyasını yenileyip betiği yeniden çalıştır.
