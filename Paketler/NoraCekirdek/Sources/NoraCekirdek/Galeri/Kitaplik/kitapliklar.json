@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "kaynak": "Atlas-Claude-Dore 01-Dore/katalog.json + sanat-atlasi scripts/dore/eslesme.json @368e20b (#322)",
+ "kaynak": "Atlas-Claude-Dore 01-Dore/katalog.json + sanat-atlasi scripts/dore/eslesme.json @8c2c40d (#322)",
  "kitapliklar": {
   "gustave-dore": {
    "kitaplar": [
@@ -116,7 +116,7 @@
        "y": "Uyuyan Güzel",
        "g": {
         "k": "commons",
-        "d": "La Belle au Bois Dormant (136548149).jpg"
+        "d": "La_Belle_au_Bois_Dormant_(136548149).jpg"
        }
       },
       {
@@ -125,7 +125,16 @@
        "y": "Kırmızı Başlıklı Kız",
        "g": {
         "k": "commons",
-        "d": "Little Red Riding Hood (136547615).jpg"
+        "d": "Little_Red_Riding_Hood_(136547615).jpg"
+       }
+      },
+      {
+       "a": "c:cinderella_by_gustav_dore_(136548322).jpg",
+       "b": "Cam ayakkabı",
+       "y": "Külkedisi",
+       "g": {
+        "k": "commons",
+        "d": "Cinderella_by_Gustav_Dore_(136548322).jpg"
        }
       }
      ]
@@ -139,39 +148,58 @@
      "tanitim": "Sancho’nun yel değirmeni gördüğü yerde efendisi devler görür. Doré, şövalyenin gördüğü dünyayla başına gelenleri aynı yolculukta buluşturur.",
      "eserler": [
       {
-       "a": "c:gustave_doré_-_miguel_de_cervantes_-_don_quixote_-_part_1_-_chapter_1_-_plate_1_\"a_world_of_disorderly_notions,_picked_out_of_his_books,_crowded_into_his_imagination\".jpg",
-       "b": "Kitaplar arasında",
-       "y": "I. kısım · 1. bölüm",
+       "a": "yerel:fdc99ff0f33cbc8d",
+       "b": "Şövalyenin dönüşü",
+       "y": "I. kısım · 5. bölüm",
        "g": {
-        "k": "commons",
-        "d": "Gustave Doré - Miguel de Cervantes - Don Quixote - Part 1 - Chapter 1 - Plate 1 \"A world of disorderly notions, picked out of his books, crowded into his imagination\".jpg"
+        "k": "yerel",
+        "i": "fdc99ff0f33cbc8d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
        }
       },
       {
-       "a": "c:adventure_with_the_windmills.jpg",
+       "a": "yerel:4a8ca542738f6e9a",
        "b": "Değirmenlere doğru",
        "y": "I. kısım · 8. bölüm",
        "g": {
-        "k": "commons",
-        "d": "Adventure with the Windmills.jpg"
+        "k": "yerel",
+        "i": "4a8ca542738f6e9a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
        }
       },
       {
-       "a": "c:cap_viii_dom_quixote_caido_gustave_doré.jpg",
+       "a": "yerel:1528a83fb5a84ad9",
+       "b": "Havalanan şövalye",
+       "y": "I. kısım · 8. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1528a83fb5a84ad9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:92174d1fd2f46077",
        "b": "Kırılan mızrak",
        "y": "I. kısım · 8. bölüm",
        "g": {
-        "k": "commons",
-        "d": "Cap VIII Dom Quixote caido Gustave Doré.jpg"
+        "k": "yerel",
+        "i": "92174d1fd2f46077",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
        }
       },
       {
-       "a": "c:cap_x_sancho_pança_pede_a_dom_quixote_que_lhe_dê_a_ilha_prometida.jpg",
+       "a": "yerel:59e9638cea456ed7",
        "b": "Sancho ile yolda",
        "y": "I. kısım · 10. bölüm",
        "g": {
-        "k": "commons",
-        "d": "Cap X Sancho Pança pede a Dom Quixote que lhe dê a ilha prometida.jpg"
+        "k": "yerel",
+        "i": "59e9638cea456ed7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
        }
       }
      ]
@@ -275,6 +303,60 @@
      ]
     },
     {
+     "id": "kaybolmus-cennet",
+     "ad": "Kaybolmuş Cennet",
+     "yazar": "John Milton",
+     "yil": 1866,
+     "renk": "342d45",
+     "tanitim": "Milton destanı Âdem ile Havva’dan önce, savaşın kaybedildiği yerde başlatır. Cennetten sürülen melekler şimdi ne yapacaklarına karar vermek zorundadır.",
+     "eserler": [
+      {
+       "a": "yerel:6aa905c464214fb7",
+       "b": "Düşen melek",
+       "y": "I. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "6aa905c464214fb7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:257be395a5233c04",
+       "b": "Şeytan’ın meclisi",
+       "y": "II. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "257be395a5233c04",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:06e4dc33bee37e34",
+       "b": "Kaosun içinden geçiş",
+       "y": "II. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "06e4dc33bee37e34",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      },
+      {
+       "a": "yerel:e31eb8247f105ad7",
+       "b": "Cennet bahçesinde",
+       "y": "IV. kitap",
+       "g": {
+        "k": "yerel",
+        "i": "e31eb8247f105ad7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/miltonsparadisel00miltuoft"
+       }
+      }
+     ]
+    },
+    {
      "id": "araf-ve-cennet",
      "ad": "Araf ve Cennet",
      "yazar": "Dante Alighieri",
@@ -337,12 +419,48 @@
      "tanitim": "Bir Hac alt başlıklı kitap için Jerrold ile Doré birlikte Londra’yı dolaştı. Demiryolundan bakınca yolcuların penceresi, işçi evlerinin arka avlularına açılır.",
      "eserler": [
       {
-       "a": "c:dudley_st.,_seven_dials_wellcome_l0000881.jpg",
+       "a": "c:bpt6k10470488_f72.jpg",
+       "b": "Thames kıyısındaki depolar",
+       "y": "Sayfa 22",
+       "g": {
+        "k": "commons",
+        "d": "Bpt6k10470488_f72.jpg"
+       }
+      },
+      {
+       "a": "c:bpt6k10470488_f92.jpg",
+       "b": "Gece rıhtımda",
+       "y": "Sayfa 30",
+       "g": {
+        "k": "commons",
+        "d": "Bpt6k10470488_f92.jpg"
+       }
+      },
+      {
+       "a": "c:bpt6k10470488_f95.jpg",
+       "b": "Limehouse rıhtımı",
+       "y": "Sayfa 32",
+       "g": {
+        "k": "commons",
+        "d": "Bpt6k10470488_f95.jpg"
+       }
+      },
+      {
+       "a": "c:bpt6k10470488_f277.jpg",
+       "b": "Trenle Londra’nın üzerinden",
+       "y": "Sayfa 120",
+       "g": {
+        "k": "commons",
+        "d": "Bpt6k10470488_f277.jpg"
+       }
+      },
+      {
+       "a": "c:bpt6k10470488_f378.jpg",
        "b": "Dudley Sokağı",
        "y": "Sayfa 158",
        "g": {
         "k": "commons",
-        "d": "Dudley St., Seven Dials Wellcome L0000881.jpg"
+        "d": "Bpt6k10470488_f378.jpg"
        }
       }
      ]
@@ -356,12 +474,21 @@
      "tanitim": "Yaşlı denizci bir düğün konuğunu durdurur. Konuk salondan gelen müziği duysa da denizcinin öldürdüğü albatrosun hikâyesini sonuna kadar dinler.",
      "eserler": [
       {
-       "a": "c:dore-i_had_done_a_hellish_thing.jpg",
+       "a": "c:rime_of_the_ancient_mariner-albatross-dore.jpg",
+       "b": "Geminin peşindeki albatros",
+       "y": "I. kısım",
+       "g": {
+        "k": "commons",
+        "d": "Rime_of_the_Ancient_Mariner-Albatross-Dore.jpg"
+       }
+      },
+      {
+       "a": "c:der_alte_matrose_b_10.jpg",
        "b": "Denizcinin suçu",
        "y": "II. kısım",
        "g": {
         "k": "commons",
-        "d": "Dore-I had done a hellish thing.jpg"
+        "d": "Der_Alte_Matrose_b_10.jpg"
        }
       },
       {
@@ -369,7 +496,7 @@
        "b": "Güvertedeki ölüler",
        "g": {
         "k": "commons",
-        "d": "Der Alte Matrose b 17.jpg"
+        "d": "Der_Alte_Matrose_b_17.jpg"
        }
       },
       {
@@ -377,7 +504,7 @@
        "b": "Denizcinin duası",
        "g": {
         "k": "commons",
-        "d": "Der Alte Matrose b 21.jpg"
+        "d": "Der_Alte_Matrose_b_21.jpg"
        }
       }
      ]
@@ -391,30 +518,36 @@
      "tanitim": "Michaud’nun tarihini resimleyen Doré, bir vaazı dinlemek için toplananlarla aynı çağrıya uyup surların önüne gelenleri peş peşe gösterir.",
      "eserler": [
       {
-       "a": "c:gustave_doré_-_peter_the_hermit_preaching_the_crusade.jpg",
+       "a": "yerel:f48ec29b25d4805a",
        "b": "Keşiş Pierre’in vaazı",
        "y": "Birinci Haçlı Seferi",
        "g": {
-        "k": "commons",
-        "d": "Gustave Doré - Peter the Hermit Preaching the Crusade.jpg"
+        "k": "yerel",
+        "i": "f48ec29b25d4805a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/storyofcrusadesw00boyd"
        }
       },
       {
-       "a": "c:gustave_doré_-_crusaders_surrounded_by_saladin's_army.jpg",
+       "a": "yerel:3d63b7f40788669c",
        "b": "Selahaddin’in kuşattığı ordu",
        "y": "1187",
        "g": {
-        "k": "commons",
-        "d": "Gustave Doré - Crusaders Surrounded by Saladin's Army.jpg"
+        "k": "yerel",
+        "i": "3d63b7f40788669c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/storyofcrusadesw00boyd"
        }
       },
       {
-       "a": "c:gustave_dore_crusades_entry_of_the_crusaders_into_constantinople.jpg",
+       "a": "yerel:ae1cff971a741445",
        "b": "Konstantinopolis’e giriş",
        "y": "1204",
        "g": {
-        "k": "commons",
-        "d": "Gustave dore crusades entry of the crusaders into constantinople.jpg"
+        "k": "yerel",
+        "i": "ae1cff971a741445",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/storyofcrusadesw00boyd"
        }
       }
      ]
@@ -438,6 +571,14 @@
        }
       },
       {
+       "a": "c:dore_the_raven_1884-12.jpg",
+       "b": "Pencereden giren kuzgun",
+       "g": {
+        "k": "commons",
+        "d": "Dore_The_Raven_1884-12.jpg"
+       }
+      },
+      {
        "a": "gutenberg:https://www.gutenberg.org/cache/epub/17192/images/i025.jpg",
        "b": "Bir daha asla",
        "g": {
@@ -457,7 +598,7 @@
      "y": "1860’lar",
      "g": {
       "k": "commons",
-      "d": "Les Oceanides Les Naiades de la mer.jpg"
+      "d": "Les_Oceanides_Les_Naiades_de_la_mer.jpg"
      }
     },
     {
@@ -476,7 +617,7 @@
      "y": "1863",
      "g": {
       "k": "commons",
-      "d": "Gustave Doré - Paolo and Francesca da Rimini.jpg"
+      "d": "Gustave_Doré_-_Paolo_and_Francesca_da_Rimini.jpg"
      }
     },
     {
@@ -486,7 +627,7 @@
      "m": "Strazburg Modern ve Çağdaş Sanat Müzesi",
      "g": {
       "k": "commons",
-      "d": "Le Christ quittant le prétoire-Gustave Doré (3).jpg"
+      "d": "Le_Christ_quittant_le_prétoire-Gustave_Doré_(3).jpg"
      }
     },
     {
@@ -495,7 +636,7 @@
      "y": "y. 1868",
      "g": {
       "k": "commons",
-      "d": "Gustave Dore - La Siesta, Memory of Spain - Google Art Project.jpg"
+      "d": "Gustave_Dore_-_La_Siesta,_Memory_of_Spain_-_Google_Art_Project.jpg"
      }
     },
     {
@@ -514,7 +655,7 @@
      "y": "1868",
      "g": {
       "k": "commons",
-      "d": "The Triumph Of Christianity Over Paganism.Gustave Doré.jpg"
+      "d": "The_Triumph_Of_Christianity_Over_Paganism.Gustave_Doré.jpg"
      }
     },
     {
@@ -523,7 +664,7 @@
      "y": "1869",
      "g": {
       "k": "commons",
-      "d": "Gustave Doré Andromeda.jpg"
+      "d": "Gustave_Doré_Andromeda.jpg"
      }
     },
     {
@@ -553,7 +694,7 @@
      "m": "Orsay Müzesi",
      "g": {
       "k": "commons",
-      "d": "L'Enigme de Gustave Doré.jpg"
+      "d": "L'Enigme_de_Gustave_Doré.jpg"
      }
     },
     {
@@ -564,6 +705,15 @@
      "g": {
       "k": "nga",
       "i": "https://api.nga.gov/iiif/c5b1793c-050d-4f49-bddb-959bea797dd6"
+     }
+    },
+    {
+     "a": "c:gustave_doré_-_la_vallée_de_larmes.jpg",
+     "b": "Gözyaşı Vadisi",
+     "y": "1883",
+     "g": {
+      "k": "commons",
+      "d": "Gustave_Doré_-_La_Vallée_de_larmes.jpg"
      }
     },
     {
@@ -614,9 +764,14 @@
      "a": "yerel:ea7bf0e2b0f87d67"
     },
     {
+     "k": "don-quixote",
+     "ad": "Don Kişot",
+     "a": "yerel:1528a83fb5a84ad9"
+    },
+    {
      "k": "don-quixote-and-sancho-panza",
      "ad": "Don Kişot ve Sancho Panza",
-     "a": "c:cap_x_sancho_pança_pede_a_dom_quixote_que_lhe_dê_a_ilha_prometida.jpg"
+     "a": "yerel:59e9638cea456ed7"
     },
     {
      "k": "adam-and-eve",
@@ -637,6 +792,11 @@
      "k": "entombment",
      "ad": "İsa'nın Mezara Konuluşu",
      "a": "yerel:f9148f2e94fa5775"
+    },
+    {
+     "k": "paradise-lost",
+     "ad": "Kaybolmuş Cennet",
+     "a": "yerel:6aa905c464214fb7"
     },
     {
      "k": "perseus-and-andromeda",
@@ -664,12 +824,12 @@
     "baslik": "Van Gogh’un hikâyesinden",
     "metin": "Van Gogh, Saint-Rémy’deyken Doré’nin Newgate avlusunu renkle yeniden kurdu. Çemberin önünde, yüzünü bize dönen mahkûmu iki eserde de bulabilirsin.",
     "dore": {
-     "a": "c:newgate-prison-exercise-yard.jpg",
+     "a": "c:bpt6k10470488_f313.jpg",
      "b": "Newgate Hapishanesi",
      "y": "1872",
      "g": {
       "k": "commons",
-      "d": "Newgate-prison-exercise-yard.jpg"
+      "d": "Bpt6k10470488_f313.jpg"
      }
     },
     "karsi": {

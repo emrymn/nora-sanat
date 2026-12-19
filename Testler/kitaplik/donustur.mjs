@@ -1,5 +1,5 @@
 // Z22a · Doré kitaplığı: Atlas-Claude-Dore paketinin 01-Dore/katalog.json'u (tasarımın kitapları, sırası ve
-// metinleri) + sanat-atlasi `scripts/dore/eslesme.json` (@368e20b, sanat-atlasi #322: her gravürün doğrulanmış
+// metinleri) + sanat-atlasi `scripts/dore/eslesme.json` (@8c2c40d, sanat-atlasi #322: her gravürün doğrulanmış
 // görseli ve durumu) → `Paketler/NoraCekirdek/Sources/NoraCekirdek/Galeri/Kitaplik/kitapliklar.json`.
 //
 // Kurallar (paketin 00-OKU.md'si):
@@ -88,7 +88,8 @@ for (let gi = 0; gi < gruplar.length; gi++) {
     }
     const gr = gorsel(m)
     const kayit = { a: anahtar(gr), b: baslik }
-    const yer = alan(x, 'konum veya yıl', eA)
+    // Kitap içi yer sitenin eşleşmesinden (tasarımdaki yanlışı düzeltir: Şövalyenin dönüşü I.7 değil I.5), yoksa tasarımdan
+    const yer = (kitapMi && m.yer) || alan(x, 'konum veya yıl', eA)
     if (yer) kayit.y = yer
     const muze = alan(x, 'müze', eA)
     if (muze && (m.muze === undefined || m.muze === muze)) kayit.m = muze
@@ -141,8 +142,11 @@ const newgate = gruplar.find((g) => alan(g, 'ad', gA) === 'Newgate avlusu')
 let karsilastirma = null
 if (vgEser && newgate && kitaplar.some((k) => k.id === 'londra-bir-hac')) {
   const [ng] = alan(newgate, 'eserler', gA)
-  const dosya = decodeURIComponent(ng[3].split('/File:')[1])
-  const g = { k: 'commons', d: dosya.replaceAll('_', ' ') }
+  // Sitenin doğruladığı görsel (eslesme.karsilastirma, BnF taraması) varsa o; yoksa tasarımın Commons dosyası
+  const sk = (eslesme.karsilastirma || []).find((x) => x.baslik === ng[0])
+  const dogrulandi = !!(sk && KABUL.has(sk.durum) && sk.gorsel)
+  const dosya = dogrulandi ? sk.gorsel.d : decodeURIComponent(ng[3].split('/File:')[1])
+  const g = { k: 'commons', d: dogrulandi ? dosya : dosya.replaceAll('_', ' ') }
   karsilastirma = {
     kitap: 'londra-bir-hac',
     yazi: 'Van Gogh’un yorumuyla karşılaştır',
@@ -152,14 +156,14 @@ if (vgEser && newgate && kitaplar.some((k) => k.id === 'londra-bir-hac')) {
     karsi: { sid: 'vincent-van-gogh', a: 'q:' + vgEser.qid },
     hikaye: { sid: 'vincent-van-gogh', q: vgEser.qid },
   }
-  eksikler.push({ grup: 'Newgate avlusu', sira: 1, baslik: ng[0], durum: 'girdi, görsel tasarımın Commons dosyası', not: 'sitenin eşleşmesinde (karsilastirma) durumu yok: dosya adı doğrulanmadı', gorsel: dosya })
+  if (!dogrulandi) eksikler.push({ grup: 'Newgate avlusu', sira: 1, baslik: ng[0], durum: 'girdi, görsel tasarımın Commons dosyası', not: 'sitenin eşleşmesinde (karsilastirma) durumu yok: dosya adı doğrulanmadı', gorsel: dosya })
 } else {
   eksikler.push({ grup: 'Newgate avlusu', sira: 0, baslik: 'karşılaştırma', durum: 'girmedi', not: vgEser ? 'Londra kitabı yok' : 'Van Gogh’un Q1132723 eseri katalogda yok', gorsel: '' })
 }
 
 const sonuc = {
   surum: 1,
-  kaynak: 'Atlas-Claude-Dore 01-Dore/katalog.json + sanat-atlasi scripts/dore/eslesme.json @368e20b (#322)',
+  kaynak: 'Atlas-Claude-Dore 01-Dore/katalog.json + sanat-atlasi scripts/dore/eslesme.json @8c2c40d (#322)',
   kitapliklar: { 'gustave-dore': { kitaplar, tablolar, konular, ilgili, gecisler, karsilastirma } },
 }
 const cikti = 'Paketler/NoraCekirdek/Sources/NoraCekirdek/Galeri/Kitaplik/kitapliklar.json'

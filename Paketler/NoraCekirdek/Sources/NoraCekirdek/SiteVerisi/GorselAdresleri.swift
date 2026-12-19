@@ -9,6 +9,8 @@ public struct GorselAdresleri: Sendable {
         "commons": "Wikimedia Commons", "met": "The Met", "aic": "Art Institute of Chicago",
         "cma": "Cleveland Museum of Art", "nga": "National Gallery of Art", "wikiart": "WikiArt",
         "rijks": "Rijksmuseum", "yuag": "Yale University Art Gallery", "smk": "SMK – Statens Museum for Kunst",
+        // sanat-atlasi #322: Doré gravürleri (kitap taramaları)
+        "ia": "Internet Archive", "gutenberg": "Project Gutenberg",
     ]
     /// Wikimedia'nın hazır küçük resim basamakları
     public static let adimlar = [330, 500, 960, 1280, 1920]
