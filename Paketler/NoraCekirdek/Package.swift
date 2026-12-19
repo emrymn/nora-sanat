@@ -15,7 +15,8 @@ let package = Package(
         // Z22c: Çalış'ın Gör · Öğren · Atölye verisi (Atlas-Claude-Dore 02, koordinatlar sitenin görsellerine göre)
         .target(name: "NoraCekirdek", resources: [.copy("Galeri/Donemler/donem_sayfalari.json"),
                                                   .copy("Galeri/Kitaplik/kitapliklar.json"),
-                                                  .copy("Calis/Paket/calis_paketi.json")]),
+                                                  .copy("Calis/Paket/calis_paketi.json"),
+                                                  .copy("Calis/Paket/calis_susler.json")]),
         .testTarget(name: "NoraCekirdekTests", dependencies: ["NoraCekirdek"],
                     resources: [.copy("Ornekler")]),
     ]
