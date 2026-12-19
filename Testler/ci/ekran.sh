@@ -233,7 +233,7 @@ genel() {
   xcrun simctl launch "$UDID" "$PAKET" -adres "#/pekistir"
   sleep 25
   xcrun simctl io "$UDID" screenshot ekranlar/t7-acilis-calis.png
-  "$RUNNER_TEMP/ben-ekran" ekranlar/t7-acilis-calis.png "Bugünün dersi"
+  "$RUNNER_TEMP/ben-ekran" ekranlar/t7-acilis-calis.png "Dersler ve turlar"
   # Yolculuk yerli: haritanın ilerleme hapı
   xcrun simctl terminate "$UDID" "$PAKET"
   xcrun simctl launch "$UDID" "$PAKET" -adres "#/harita"
