@@ -859,12 +859,14 @@
      "tanitim": "Kurt çoktan büyükannenin yatağına girmiştir. Perrault’nun Kırmızı Başlıklı Kız’ında kapıdan girip kızı kurtaracak bir avcı yoktur.",
      "eserler": [
       {
-       "a": "c:la_belle_au_bois_dormant_(136548149).jpg",
-       "b": "Uyuyan Güzel’in ormanı",
-       "y": "Uyuyan Güzel",
+       "a": "yerel:5f7cdb937f78ecc1",
+       "b": "Masal anlatan nine",
+       "y": "Ön resim",
        "g": {
-        "k": "commons",
-        "d": "La_Belle_au_Bois_Dormant_(136548149).jpg"
+        "k": "yerel",
+        "i": "5f7cdb937f78ecc1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
        }
       },
       {
@@ -877,12 +879,428 @@
        }
       },
       {
+       "a": "yerel:5132596990c43988",
+       "b": "Kurt ve büyükanne",
+       "y": "Kırmızı Başlıklı Kız",
+       "g": {
+        "k": "yerel",
+        "i": "5132596990c43988",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:501d3baf4ab8d126",
+       "b": "Yataktaki kurt",
+       "y": "Kırmızı Başlıklı Kız",
+       "g": {
+        "k": "yerel",
+        "i": "501d3baf4ab8d126",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:6c671a8c5e12ab28",
+       "b": "Oduncu ile karısı",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "6c671a8c5e12ab28",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:6e1311225c88b6e4",
+       "b": "Dere kıyısında çakıl taşları",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "6e1311225c88b6e4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:829053b63027b0dd",
+       "b": "Ormana giden aile",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "829053b63027b0dd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:7d88498262784513",
+       "b": "Ormanda kalan çocuklar",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "7d88498262784513",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:ac01a7b36983fc1f",
+       "b": "Çocuklarına yemek veren anne",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "ac01a7b36983fc1f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:0beeb4c8115463b5",
+       "b": "Ağaçtan görülen ışık",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "0beeb4c8115463b5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:e0a72cdd4050c133",
+       "b": "Devin kapısında",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "e0a72cdd4050c133",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:32dbf20d9bead80c",
+       "b": "Dev ve karısı",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "32dbf20d9bead80c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:08594d63a098cd53",
+       "b": "Yatağın altındaki çocuklar",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "08594d63a098cd53",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:9292afc5d7214bb9",
+       "b": "Devin uyuyan kızları",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "9292afc5d7214bb9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:242721ce6d8612d2",
+       "b": "Uyuyan dev",
+       "y": "Parmak Çocuk",
+       "g": {
+        "k": "yerel",
+        "i": "242721ce6d8612d2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:440e64cc43bfcda5",
+       "b": "İğ eğiren yaşlı kadın",
+       "y": "Uyuyan Güzel",
+       "g": {
+        "k": "yerel",
+        "i": "440e64cc43bfcda5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:ff271e1d6800735c",
+       "b": "Dikenlerle sarılı şato",
+       "y": "Uyuyan Güzel",
+       "g": {
+        "k": "yerel",
+        "i": "ff271e1d6800735c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "c:la_belle_au_bois_dormant_(136548149).jpg",
+       "b": "Uyuyan Güzel’in ormanı",
+       "y": "Uyuyan Güzel",
+       "g": {
+        "k": "commons",
+        "d": "La_Belle_au_Bois_Dormant_(136548149).jpg"
+       }
+      },
+      {
+       "a": "yerel:e1a36f9de654fd27",
+       "b": "Uyuyan şatoya giren prens",
+       "y": "Uyuyan Güzel",
+       "g": {
+        "k": "yerel",
+        "i": "e1a36f9de654fd27",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:54611eef48f9d8ee",
+       "b": "Uyuyan saray halkı",
+       "y": "Uyuyan Güzel",
+       "g": {
+        "k": "yerel",
+        "i": "54611eef48f9d8ee",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:f1729773fa1b5cd4",
+       "b": "Uyuyan prenses",
+       "y": "Uyuyan Güzel",
+       "g": {
+        "k": "yerel",
+        "i": "f1729773fa1b5cd4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:4204d4d8ca9028e4",
+       "b": "Külkedisi ve perisi",
+       "y": "Külkedisi",
+       "g": {
+        "k": "yerel",
+        "i": "4204d4d8ca9028e4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:41d35cc9c4accba8",
+       "b": "Saraydaki balo",
+       "y": "Külkedisi",
+       "g": {
+        "k": "yerel",
+        "i": "41d35cc9c4accba8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
        "a": "c:cinderella_by_gustav_dore_(136548322).jpg",
        "b": "Cam ayakkabı",
        "y": "Külkedisi",
        "g": {
         "k": "commons",
         "d": "Cinderella_by_Gustav_Dore_(136548322).jpg"
+       }
+      },
+      {
+       "a": "yerel:3a5d2256428bcf3a",
+       "b": "Pusudaki kedi",
+       "y": "Çizmeli Kedi",
+       "g": {
+        "k": "yerel",
+        "i": "3a5d2256428bcf3a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:0cf566687b03281c",
+       "b": "Orakçılar ve kedi",
+       "y": "Çizmeli Kedi",
+       "g": {
+        "k": "yerel",
+        "i": "0cf566687b03281c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:b312a72796942af4",
+       "b": "Devin şatosu",
+       "y": "Çizmeli Kedi",
+       "g": {
+        "k": "yerel",
+        "i": "b312a72796942af4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:41fe4257ee2f0bc4",
+       "b": "Devin sofrası",
+       "y": "Çizmeli Kedi",
+       "g": {
+        "k": "yerel",
+        "i": "41fe4257ee2f0bc4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:ced8cc47cfa42e00",
+       "b": "Yer altındaki aşçılar",
+       "y": "Perçemli Riquet",
+       "g": {
+        "k": "yerel",
+        "i": "ced8cc47cfa42e00",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:2926a82f4ade7a9a",
+       "b": "Kral ve danışmanları",
+       "y": "Eşek Postu",
+       "g": {
+        "k": "yerel",
+        "i": "2926a82f4ade7a9a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:28629e767bf513da",
+       "b": "Prenses ve peri",
+       "y": "Eşek Postu",
+       "g": {
+        "k": "yerel",
+        "i": "28629e767bf513da",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:9abd6224a4b564a2",
+       "b": "Eşek postuyla kaçış",
+       "y": "Eşek Postu",
+       "g": {
+        "k": "yerel",
+        "i": "9abd6224a4b564a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:39e158ee2192da9f",
+       "b": "Gece yolculuğu",
+       "y": "Eşek Postu",
+       "g": {
+        "k": "yerel",
+        "i": "39e158ee2192da9f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:55fb23477f30ab03",
+       "b": "Çiftlikteki Eşek Postu",
+       "y": "Eşek Postu",
+       "g": {
+        "k": "yerel",
+        "i": "55fb23477f30ab03",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:ee5b34197a707da3",
+       "b": "Düğün alayı",
+       "y": "Eşek Postu",
+       "g": {
+        "k": "yerel",
+        "i": "ee5b34197a707da3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:d06faeb71275df4a",
+       "b": "Çeşme başında",
+       "y": "Periler",
+       "g": {
+        "k": "yerel",
+        "i": "d06faeb71275df4a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:495a49f520ffa2a5",
+       "b": "Prens ile kız",
+       "y": "Periler",
+       "g": {
+        "k": "yerel",
+        "i": "495a49f520ffa2a5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:4dda26ac1ece1a43",
+       "b": "Mavi Sakal anahtarları veriyor",
+       "y": "Mavi Sakal",
+       "g": {
+        "k": "yerel",
+        "i": "4dda26ac1ece1a43",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:47c5f261f832aba1",
+       "b": "Hazineleri gezen konuklar",
+       "y": "Mavi Sakal",
+       "g": {
+        "k": "yerel",
+        "i": "47c5f261f832aba1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:18717d34f0a270c3",
+       "b": "Kardeşler geliyor",
+       "y": "Mavi Sakal",
+       "g": {
+        "k": "yerel",
+        "i": "18717d34f0a270c3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
+       }
+      },
+      {
+       "a": "yerel:a4c567dc6b96587e",
+       "b": "Mavi Sakal’ın ölümü",
+       "y": "Mavi Sakal",
+       "g": {
+        "k": "yerel",
+        "i": "a4c567dc6b96587e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/charles-perraults-sagor-med-teckningar-a-charles-perrault"
        }
       }
      ]
@@ -896,12 +1314,276 @@
      "tanitim": "Sancho’nun yel değirmeni gördüğü yerde efendisi devler görür. Doré, şövalyenin gördüğü dünyayla başına gelenleri aynı yolculukta buluşturur.",
      "eserler": [
       {
+       "a": "yerel:7aace8bf2826575f",
+       "b": "Kitaplarla dolu bir kafa",
+       "y": "Ön resim",
+       "g": {
+        "k": "yerel",
+        "i": "7aace8bf2826575f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:2f1b525af290185f",
+       "b": "Kitapların üstünde kanatlı at",
+       "y": "Önsöz",
+       "g": {
+        "k": "yerel",
+        "i": "2f1b525af290185f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:872476d92a01fc37",
+       "b": "Kitaplarına dalmış şövalye",
+       "y": "Önsöz",
+       "g": {
+        "k": "yerel",
+        "i": "872476d92a01fc37",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:d3d0f8c53c248b26",
+       "b": "Hayallerle savaşan şövalye",
+       "y": "I. kısım · 1. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "d3d0f8c53c248b26",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5785e0980f94be52",
+       "b": "Zırhını temizleyen şövalye",
+       "y": "I. kısım · 1. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5785e0980f94be52",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:49ab8f8c2c54a0fc",
+       "b": "İlk yola çıkış",
+       "y": "I. kısım · 2. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "49ab8f8c2c54a0fc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0cdc8b74d428d0bb",
+       "b": "Bütün gün yolda",
+       "y": "I. kısım · 2. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0cdc8b74d428d0bb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1b4eb698132e830b",
+       "b": "Handaki kızlar",
+       "y": "I. kısım · 2. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1b4eb698132e830b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7ca74fd0b2ea7fdc",
+       "b": "Hancının önünde diz çöken",
+       "y": "I. kısım · 3. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7ca74fd0b2ea7fdc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:dcc21e6748afe08a",
+       "b": "Yalak başında nöbet",
+       "y": "I. kısım · 3. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "dcc21e6748afe08a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c545c8aafa5c83f7",
+       "b": "Şövalyelik töreni",
+       "y": "I. kısım · 3. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c545c8aafa5c83f7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a20a18e0f7ce83a2",
+       "b": "Ağaca bağlı çoban",
+       "y": "I. kısım · 4. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a20a18e0f7ce83a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:d0d29f101a8aec41",
+       "b": "Mızrağı çeken şövalye",
+       "y": "I. kısım · 4. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "d0d29f101a8aec41",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:6bed2be39824d953",
+       "b": "Buğday demeti gibi dövülen",
+       "y": "I. kısım · 4. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "6bed2be39824d953",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:eb25fafa6c008e00",
+       "b": "Yerde kalan şövalye",
+       "y": "I. kısım · 4. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "eb25fafa6c008e00",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:65a8ca0a5c8f14b0",
+       "b": "Köye getirilen şövalye",
+       "y": "I. kısım · 5. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "65a8ca0a5c8f14b0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:8a5f10d169b3c5d5",
+       "b": "Sevgilisine ağıt",
+       "y": "I. kısım · 5. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "8a5f10d169b3c5d5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
        "a": "yerel:fdc99ff0f33cbc8d",
        "b": "Şövalyenin dönüşü",
        "y": "I. kısım · 5. bölüm",
        "g": {
         "k": "yerel",
         "i": "fdc99ff0f33cbc8d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e8f6b9af479e95fb",
+       "b": "Eşeğe bindirilen şövalye",
+       "y": "I. kısım · 5. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e8f6b9af479e95fb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:dbf6f02fb592768a",
+       "b": "Yataktaki şövalye",
+       "y": "I. kısım · 6. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "dbf6f02fb592768a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5e9a966fc110ce29",
+       "b": "Kitapları yakan kâhya kadın",
+       "y": "I. kısım · 6. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5e9a966fc110ce29",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c2f5fe40d3cd5034",
+       "b": "İkinci yola çıkış",
+       "y": "I. kısım · 7. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c2f5fe40d3cd5034",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:2b0de5dd95087b70",
+       "b": "Sancho silahtar oluyor",
+       "y": "I. kısım · 7. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "2b0de5dd95087b70",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e216f73265b6cae5",
+       "b": "Sabahın erken saatleri",
+       "y": "I. kısım · 7. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e216f73265b6cae5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:024c7212a5b82f8b",
+       "b": "Pencereden atılan kitaplar",
+       "y": "I. kısım · 7. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "024c7212a5b82f8b",
         "l": "Kamu malı",
         "s": "https://archive.org/details/historyofdonquix00cerv_1"
        }
@@ -940,12 +1622,3587 @@
        }
       },
       {
+       "a": "yerel:b02298988276770a",
+       "b": "Değirmenlerden sonra yolda",
+       "y": "I. kısım · 8. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b02298988276770a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f97965a8323248be",
+       "b": "Keşişler ve araba",
+       "y": "I. kısım · 9. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f97965a8323248be",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:77374734738f3e54",
+       "b": "Biskayalı ile karşılaşma",
+       "y": "I. kısım · 9. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "77374734738f3e54",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
        "a": "yerel:59e9638cea456ed7",
        "b": "Sancho ile yolda",
        "y": "I. kısım · 10. bölüm",
        "g": {
         "k": "yerel",
         "i": "59e9638cea456ed7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:46e98440985a8353",
+       "b": "Ay ışığında uyku",
+       "y": "I. kısım · 10. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "46e98440985a8353",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f05d528b9e46dc9e",
+       "b": "Keçi çobanlarının ateşi",
+       "y": "I. kısım · 11. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f05d528b9e46dc9e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:11850165794813f6",
+       "b": "Altın çağ üzerine",
+       "y": "I. kısım · 11. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "11850165794813f6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:14a09d029ac870f4",
+       "b": "Kemençe çalan çoban",
+       "y": "I. kısım · 11. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "14a09d029ac870f4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f386ef716dfb821a",
+       "b": "Çoban kız Marcela",
+       "y": "I. kısım · 12. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f386ef716dfb821a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:434cfb5bd73d5916",
+       "b": "Dinlenen hayvanlar",
+       "y": "I. kısım · 12. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "434cfb5bd73d5916",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c9e353df1ddb84d4",
+       "b": "Çobanlarla yolda",
+       "y": "I. kısım · 13. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c9e353df1ddb84d4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:90cba882ff268d82",
+       "b": "Grisóstomo’nun mezarı",
+       "y": "I. kısım · 13. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "90cba882ff268d82",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:48b7798e0e7c3324",
+       "b": "Grisóstomo’nun cenazesi",
+       "y": "I. kısım · 14. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "48b7798e0e7c3324",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5782daa8b70c36ce",
+       "b": "Ölüm ve Aşk",
+       "y": "I. kısım · 14. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5782daa8b70c36ce",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b169904e544ef511",
+       "b": "Dere kıyısındaki çayır",
+       "y": "I. kısım · 14. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b169904e544ef511",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:bd4610b24372297c",
+       "b": "Kısrakların peşinde Rocinante",
+       "y": "I. kısım · 15. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "bd4610b24372297c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:6b8a1331f5d08dfd",
+       "b": "Yangüezliler sopalara sarılıyor",
+       "y": "I. kısım · 15. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "6b8a1331f5d08dfd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ff3a36ecb6fe91f6",
+       "b": "Eşeği yedekte çeken Sancho",
+       "y": "I. kısım · 15. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ff3a36ecb6fe91f6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a59636b21d79f976",
+       "b": "Dövülmüş efendi ve uşak",
+       "y": "I. kısım · 15. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a59636b21d79f976",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1043359650b8b9da",
+       "b": "Battaniyede zıplatma",
+       "y": "I. kısım · 16. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1043359650b8b9da",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:56a4a5f31f273cd6",
+       "b": "Son saatini sanan şövalye",
+       "y": "I. kısım · 16. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "56a4a5f31f273cd6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b64fa6094df84525",
+       "b": "Hesabı öde",
+       "y": "I. kısım · 16. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b64fa6094df84525",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:8b73072585112f1a",
+       "b": "Battaniyede havaya atılan Sancho",
+       "y": "I. kısım · 16. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "8b73072585112f1a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:daf5324502ef6e5c",
+       "b": "Sancho’ya su veren Maritornes",
+       "y": "I. kısım · 16. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "daf5324502ef6e5c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:06c39f04b5483ed6",
+       "b": "Handan ayrılış",
+       "y": "I. kısım · 17. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "06c39f04b5483ed6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:46cd01a4978ed5bb",
+       "b": "Koyun sürüsüne hücum",
+       "y": "I. kısım · 17. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "46cd01a4978ed5bb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ec7ba8d0ccdf46e0",
+       "b": "Efendisinin dişlerini sayan Sancho",
+       "y": "I. kısım · 17. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ec7ba8d0ccdf46e0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:6538471888cca440",
+       "b": "Toz bulutuna doğru",
+       "y": "I. kısım · 18. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "6538471888cca440",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:798eeaa5e355b54a",
+       "b": "Ağaç altında mola",
+       "y": "I. kısım · 18. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "798eeaa5e355b54a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:74e5adb39c76c303",
+       "b": "Yere düşürülen yolcu",
+       "y": "I. kısım · 19. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "74e5adb39c76c303",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:579778eedd765de2",
+       "b": "Rocinante’ye atlayan şövalye",
+       "y": "I. kısım · 19. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "579778eedd765de2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c36748bfc843c95f",
+       "b": "Korkunç ses",
+       "y": "I. kısım · 19. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c36748bfc843c95f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ffce7dc8aefdf0a2",
+       "b": "Ürkmüş Sancho",
+       "y": "I. kısım · 19. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ffce7dc8aefdf0a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1554fae88dde3f7b",
+       "b": "Yağmurda gelen berber",
+       "y": "I. kısım · 20. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1554fae88dde3f7b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e4566b84eec16dea",
+       "b": "Mambrino’nun miğferi",
+       "y": "I. kısım · 20. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e4566b84eec16dea",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:d227ed1c62f31a04",
+       "b": "Kürek mahkûmları",
+       "y": "I. kısım · 21. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "d227ed1c62f31a04",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:4429280f10f9b141",
+       "b": "Zincirli kürek mahkûmları",
+       "y": "I. kısım · 21. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "4429280f10f9b141",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:25d05ce65ef126b9",
+       "b": "Taşlanan şövalye",
+       "y": "I. kısım · 21. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "25d05ce65ef126b9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5cffe7c61d954f54",
+       "b": "Sierra Morena’ya giriş",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5cffe7c61d954f54",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:add3fbc030db0b63",
+       "b": "Nankörlere iyilik",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "add3fbc030db0b63",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:00d2926d5aa31a9b",
+       "b": "Dağın ıssız yerinde gece",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "00d2926d5aa31a9b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b5f8c8aca00e9450",
+       "b": "Sancho’nun eşeğini çalan Gines",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b5f8c8aca00e9450",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:941228b12ff15801",
+       "b": "Yeni maceralar umudu",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "941228b12ff15801",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:af729bcf9d816f1b",
+       "b": "Bulunan sone",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "af729bcf9d816f1b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9b5edd210e03d146",
+       "b": "Kayalarda sıçrayan adam",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9b5edd210e03d146",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7cda02b2a76407a9",
+       "b": "Ölü katırın bulunduğu vadi",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7cda02b2a76407a9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:be54097faee25086",
+       "b": "Yırtık giysili yolcu",
+       "y": "I. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "be54097faee25086",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:98dd25899cdfe3f7",
+       "b": "Kayalıklarda çobanlar",
+       "y": "I. kısım · 23. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "98dd25899cdfe3f7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f320d2a413ab230a",
+       "b": "Cardenio’nun saldırısı",
+       "y": "I. kısım · 23. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f320d2a413ab230a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:fceb1dd8a0f8d193",
+       "b": "Kayalığın dibinde",
+       "y": "I. kısım · 24. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "fceb1dd8a0f8d193",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:2987486b9c1d7517",
+       "b": "Çalılıklarda dolaşmak",
+       "y": "I. kısım · 24. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "2987486b9c1d7517",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f2fbaef67ce1b7f7",
+       "b": "Havada taklalar atan şövalye",
+       "y": "I. kısım · 24. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f2fbaef67ce1b7f7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:394f375b255faab7",
+       "b": "Rocinante’yle yola çıkan Sancho",
+       "y": "I. kısım · 24. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "394f375b255faab7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0a25e550c05668e9",
+       "b": "Dağdaki kefaret",
+       "y": "I. kısım · 25. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0a25e550c05668e9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:2e439414bfb55f27",
+       "b": "Kılık değiştiren papaz ve berber",
+       "y": "I. kısım · 25. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "2e439414bfb55f27",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:016c59b7d6558beb",
+       "b": "Luscinda’nın düğünü",
+       "y": "I. kısım · 26. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "016c59b7d6558beb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:24ea7186040125d6",
+       "b": "Ağaçtaki hayal",
+       "y": "I. kısım · 26. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "24ea7186040125d6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:fcde4b6827dfd902",
+       "b": "Kasabada kalabalık",
+       "y": "I. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "fcde4b6827dfd902",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b8351b8c4a5bae9e",
+       "b": "Dişbudak altındaki genç",
+       "y": "I. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b8351b8c4a5bae9e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f8adacf242d97692",
+       "b": "Aşk mektupları",
+       "y": "I. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f8adacf242d97692",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a936399f637bf499",
+       "b": "Dorothea’ya verilen el",
+       "y": "I. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a936399f637bf499",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:54de45d1c7738f73",
+       "b": "Uçuruma itilen adam",
+       "y": "I. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "54de45d1c7738f73",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:602ba98722b11b72",
+       "b": "Erkek kılığında Dorothea",
+       "y": "I. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "602ba98722b11b72",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:246c1620c61cc8df",
+       "b": "Dağ yolunda karşılaşma",
+       "y": "I. kısım · 28. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "246c1620c61cc8df",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7586c741676601cf",
+       "b": "Çıplak ve zayıf şövalye",
+       "y": "I. kısım · 28. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7586c741676601cf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e6768f3387ebe84e",
+       "b": "Kayalar arasında Don Kişot",
+       "y": "I. kısım · 28. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e6768f3387ebe84e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:44a35a37b1c40e9a",
+       "b": "Prensese hizmet",
+       "y": "I. kısım · 28. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "44a35a37b1c40e9a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:3b01b385f5cf87c1",
+       "b": "Yere düşen şövalye",
+       "y": "I. kısım · 28. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "3b01b385f5cf87c1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:cc3d46391eb2f236",
+       "b": "Mikomikon krallığına doğru",
+       "y": "I. kısım · 28. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "cc3d46391eb2f236",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9d2eef9fc7433521",
+       "b": "Prensesin önünde diz çöken",
+       "y": "I. kısım · 29. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9d2eef9fc7433521",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:aa1a48b34ff80a4f",
+       "b": "Eşeğine kavuşan Sancho",
+       "y": "I. kısım · 29. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "aa1a48b34ff80a4f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:85c73d8988d9f122",
+       "b": "Ormanda mola",
+       "y": "I. kısım · 30. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "85c73d8988d9f122",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c080bf4ac6fc0771",
+       "b": "Şövalyeye koşan oğlan",
+       "y": "I. kısım · 30. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c080bf4ac6fc0771",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:786a480cdbad22b0",
+       "b": "Ejderhayla savaşan şövalye",
+       "y": "I. kısım · 31. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "786a480cdbad22b0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:3d51a58d86731349",
+       "b": "Köprüyü tek başına savunan",
+       "y": "I. kısım · 31. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "3d51a58d86731349",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c53abcd7e97aa185",
+       "b": "Beş devi ikiye bölen Felixmarte",
+       "y": "I. kısım · 31. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c53abcd7e97aa185",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:984747f30e0b65c8",
+       "b": "Kâse tutan Aşk",
+       "y": "I. kısım · 31. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "984747f30e0b65c8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:96893722689058c6",
+       "b": "Handaki karışıklık",
+       "y": "I. kısım · 32. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "96893722689058c6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e4af0390211d9be4",
+       "b": "Kucaklaşan çiftler",
+       "y": "I. kısım · 32. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e4af0390211d9be4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9a758938e598ee2e",
+       "b": "Bayılan Lucinda",
+       "y": "I. kısım · 32. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9a758938e598ee2e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e310a0b7d6fd1f2b",
+       "b": "Şarap tulumlarıyla savaş",
+       "y": "I. kısım · 33. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e310a0b7d6fd1f2b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e060a37ec0da9a55",
+       "b": "Kılıç ve kitap",
+       "y": "I. kısım · 33. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e060a37ec0da9a55",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5a4165d1dba91f11",
+       "b": "Han sofrasında topluluk",
+       "y": "I. kısım · 34. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5a4165d1dba91f11",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:548c44b3d35ceed0",
+       "b": "Köpekleriyle oturan soylu",
+       "y": "I. kısım · 34. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "548c44b3d35ceed0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:fa777374e42a1ed4",
+       "b": "İnebahtı deniz savaşı",
+       "y": "I. kısım · 35. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "fa777374e42a1ed4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c15887d078d33428",
+       "b": "Türk komutana götürülen baş",
+       "y": "I. kısım · 35. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c15887d078d33428",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:414e4294d25bd52c",
+       "b": "Kıyıya vuran kazazedeler",
+       "y": "I. kısım · 35. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "414e4294d25bd52c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:232c52dd0337c752",
+       "b": "Cezayir’de esirlerin avlusu",
+       "y": "I. kısım · 36. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "232c52dd0337c752",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:66e11a27c6cb368b",
+       "b": "Murcialı dönmeye güven",
+       "y": "I. kısım · 36. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "66e11a27c6cb368b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:4d27d14edc63c3cd",
+       "b": "Asılan esir",
+       "y": "I. kısım · 36. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "4d27d14edc63c3cd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:36e4c139085b2720",
+       "b": "Zoraida’nın babası koşup geliyor",
+       "y": "I. kısım · 37. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "36e4c139085b2720",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:cd65b6be3fc70442",
+       "b": "Yüzünü gizleyen Zoraida",
+       "y": "I. kısım · 37. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "cd65b6be3fc70442",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9069b1d94eaa1a0f",
+       "b": "Geri dön kızım",
+       "y": "I. kısım · 37. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9069b1d94eaa1a0f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:52b5d674e3823717",
+       "b": "İki top atışı",
+       "y": "I. kısım · 37. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "52b5d674e3823717",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ee9b5744a1244864",
+       "b": "Kıyıda yatan adam",
+       "y": "I. kısım · 37. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ee9b5744a1244864",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f2fbdc01bba22007",
+       "b": "Kilisede çift",
+       "y": "I. kısım · 38. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f2fbdc01bba22007",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0d87355c92d63b9d",
+       "b": "El sallayan oğlan",
+       "y": "I. kısım · 38. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0d87355c92d63b9d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:73687595c5dfbc90",
+       "b": "Pencereden asılı kalan şövalye",
+       "y": "I. kısım · 39. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "73687595c5dfbc90",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ba88f174f26873d6",
+       "b": "Bileğinden asılı kalan şövalye",
+       "y": "I. kısım · 39. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ba88f174f26873d6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5b4df0d5dadf3daa",
+       "b": "Bileğinden sarkan şövalye",
+       "y": "I. kısım · 39. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5b4df0d5dadf3daa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b05b63331839b0b9",
+       "b": "Hanın avlusunda kalabalık",
+       "y": "I. kısım · 40. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b05b63331839b0b9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b506a12d32c946e3",
+       "b": "Babasının dizine kapanan kız",
+       "y": "I. kısım · 40. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b506a12d32c946e3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:35cb9b8ba5849d11",
+       "b": "Handa telaşlı kalabalık",
+       "y": "I. kısım · 41. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "35cb9b8ba5849d11",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:da42a257c355e367",
+       "b": "Handa büyük kavga",
+       "y": "I. kısım · 42. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "da42a257c355e367",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:67ceb3e7fa6a92a6",
+       "b": "Kafesteki şövalye",
+       "y": "I. kısım · 42. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "67ceb3e7fa6a92a6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:efd73b66d816b811",
+       "b": "Kucaklaşma ve sevinç",
+       "y": "I. kısım · 42. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "efd73b66d816b811",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e0a4c43833fe17be",
+       "b": "Maskeli büyücüler",
+       "y": "I. kısım · 43. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e0a4c43833fe17be",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:16dd71de9f5dad5a",
+       "b": "Büyüye şaşıran Don Kişot",
+       "y": "I. kısım · 43. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "16dd71de9f5dad5a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:333f0328f98880a2",
+       "b": "Dikkatle dinleyen papaz",
+       "y": "I. kısım · 43. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "333f0328f98880a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a81a09e6eec645e1",
+       "b": "Kafese konan şövalye",
+       "y": "I. kısım · 43. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a81a09e6eec645e1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1490c69639337e35",
+       "b": "Öküz arabasında kafes",
+       "y": "I. kısım · 44. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1490c69639337e35",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1a09b8af39de3bb1",
+       "b": "Zırhlı şövalye",
+       "y": "I. kısım · 44. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1a09b8af39de3bb1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:8bfb30ea0966c1c3",
+       "b": "Keçi çobanıyla boğuşma",
+       "y": "I. kısım · 45. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "8bfb30ea0966c1c3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1112fd4d3c8d373c",
+       "b": "Gülen yüz",
+       "y": "I. kısım · 45. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1112fd4d3c8d373c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b4197a1d7e2046e7",
+       "b": "Kaynayan zift gölü",
+       "y": "I. kısım · 45. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b4197a1d7e2046e7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:d82ff0ac9b491e6e",
+       "b": "Yol kenarında mola",
+       "y": "I. kısım · 46. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "d82ff0ac9b491e6e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:8dfeeac1290429a4",
+       "b": "Daha parlak bir güneş",
+       "y": "I. kısım · 46. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "8dfeeac1290429a4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:bd119b1df4d55c33",
+       "b": "Şatonun büyülü kızı",
+       "y": "I. kısım · 46. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "bd119b1df4d55c33",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b8cac8b0d76a8035",
+       "b": "Keçisiyle oturan çoban",
+       "y": "I. kısım · 46. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b8cac8b0d76a8035",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a1f2b8de4c7122f0",
+       "b": "Haç başında karşılama",
+       "y": "I. kısım · 47. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a1f2b8de4c7122f0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7858ef0ba4fc7f5c",
+       "b": "Görmediği ülke kalmamış asker",
+       "y": "I. kısım · 47. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7858ef0ba4fc7f5c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:3c81aa68a7dbea51",
+       "b": "Mağaradaki Leandra",
+       "y": "I. kısım · 47. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "3c81aa68a7dbea51",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7492e0661fe3b63d",
+       "b": "Süslü figür",
+       "y": "I. kısım · 47. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7492e0661fe3b63d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a4099aa581bf5b9b",
+       "b": "Köye dönüş",
+       "y": "I. kısım · 48. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a4099aa581bf5b9b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1d05975fff944536",
+       "b": "Öfkeden kudurmuş Sancho",
+       "y": "I. kısım · 48. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1d05975fff944536",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:040af4f7cf81cc60",
+       "b": "Kendine gelen şövalye",
+       "y": "I. kısım · 48. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "040af4f7cf81cc60",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5214af06085e553b",
+       "b": "Cide Hamete Benengeli",
+       "y": "I. kısım · 48. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5214af06085e553b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5264f14346b09442",
+       "b": "Odada silahlanan şövalye",
+       "y": "II. kısım · Önsöz",
+       "g": {
+        "k": "yerel",
+        "i": "5264f14346b09442",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:21868a94135438a3",
+       "b": "Mezardaki parşömenler",
+       "y": "II. kısım · Önsöz",
+       "g": {
+        "k": "yerel",
+        "i": "21868a94135438a3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1cb3f789de00f48a",
+       "b": "Şövalyenin odasında sohbet",
+       "y": "II. kısım · 1. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1cb3f789de00f48a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e7fdf284a5359079",
+       "b": "Kutudan fırlayan soytarı",
+       "y": "II. kısım · 1. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e7fdf284a5359079",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b4d65dc69871ea2d",
+       "b": "Sancho’yu kapıdan kovan kadınlar",
+       "y": "II. kısım · 2. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b4d65dc69871ea2d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:32541e29c773e6dd",
+       "b": "Sansón Carrasco",
+       "y": "II. kısım · 2. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "32541e29c773e6dd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:3af3c44a0664a38e",
+       "b": "Odada karşılama",
+       "y": "II. kısım · 3. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "3af3c44a0664a38e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:55c35c4f1dbbedc4",
+       "b": "Kazların arasında Sancho",
+       "y": "II. kısım · 3. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "55c35c4f1dbbedc4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:d3f75d5b526ebc9f",
+       "b": "Yol üstünde sohbet",
+       "y": "II. kısım · 4. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "d3f75d5b526ebc9f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1f6321c04863b04d",
+       "b": "Kuştüyü yataklardaki gibi uyku",
+       "y": "II. kısım · 4. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1f6321c04863b04d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ae9fab9a21a57d0f",
+       "b": "Eşekten düşen Sancho",
+       "y": "II. kısım · 4. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ae9fab9a21a57d0f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0f7bfa57b55b79bb",
+       "b": "Domuzlar ve hayaller",
+       "y": "II. kısım · 5. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0f7bfa57b55b79bb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:09248a0a155bec96",
+       "b": "Sancho ile Teresa",
+       "y": "II. kısım · 5. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "09248a0a155bec96",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:67d977fc179180b3",
+       "b": "Ejderhayı öldüren aziz",
+       "y": "II. kısım · 6. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "67d977fc179180b3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:69829ceae514a5a8",
+       "b": "Kapıdaki Sancho",
+       "y": "II. kısım · 6. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "69829ceae514a5a8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e45954852ecb2f2e",
+       "b": "Sancho ile pazarlık",
+       "y": "II. kısım · 7. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e45954852ecb2f2e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7c42004377468a49",
+       "b": "Üçüncü yola çıkış",
+       "y": "II. kısım · 7. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7c42004377468a49",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9f089459cc99664f",
+       "b": "Toboso’ya varmadan gece",
+       "y": "II. kısım · 8. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9f089459cc99664f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:04bb90071e13598f",
+       "b": "Ağaç altında uyuyanlar",
+       "y": "II. kısım · 8. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "04bb90071e13598f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5e4b61fe3781dfb7",
+       "b": "El Toboso yolunda",
+       "y": "II. kısım · 9. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5e4b61fe3781dfb7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:026bce30e70a6db2",
+       "b": "Buğday eleyen kız",
+       "y": "II. kısım · 9. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "026bce30e70a6db2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:6e75610b03a8a03c",
+       "b": "Üç köylü kız",
+       "y": "II. kısım · 10. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "6e75610b03a8a03c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:35972b367ca266cd",
+       "b": "Köylü kızı Dulcinea sanmak",
+       "y": "II. kısım · 10. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "35972b367ca266cd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:690d5bcfdcb9a4ac",
+       "b": "Eşek ve taç",
+       "y": "II. kısım · 10. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "690d5bcfdcb9a4ac",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:387b5b166ecf84c2",
+       "b": "Ölüm Meclisi’nin arabası",
+       "y": "II. kısım · 11. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "387b5b166ecf84c2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e2b352644b42c721",
+       "b": "Çıngıraklı soytarı",
+       "y": "II. kısım · 11. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e2b352644b42c721",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:68667b98bca57411",
+       "b": "Mesaneli soytarı",
+       "y": "II. kısım · 11. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "68667b98bca57411",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:622af3e7456e60a2",
+       "b": "Ağaç altında devrilen şövalye",
+       "y": "II. kısım · 12. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "622af3e7456e60a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:679c9eb95962bdee",
+       "b": "Gece boyunca söyleşi",
+       "y": "II. kısım · 12. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "679c9eb95962bdee",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:79d0cfd297fa6157",
+       "b": "Uzun burunlu yaver",
+       "y": "II. kısım · 12. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "79d0cfd297fa6157",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:90331400bb68bbc7",
+       "b": "Ağaç altında iki yaver",
+       "y": "II. kısım · 13. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "90331400bb68bbc7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ef5bb59d572a5d93",
+       "b": "Uyuyan yaverler",
+       "y": "II. kısım · 13. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ef5bb59d572a5d93",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f2a30f68e94b36bf",
+       "b": "Ormanın Şövalyesi",
+       "y": "II. kısım · 14. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f2a30f68e94b36bf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:451803f4610d1c8a",
+       "b": "Takma burunlu yaver",
+       "y": "II. kısım · 14. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "451803f4610d1c8a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:4c29995963e5c7b6",
+       "b": "Yenilen Aynalar Şövalyesi",
+       "y": "II. kısım · 15. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "4c29995963e5c7b6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:4b4bb7de391ced98",
+       "b": "Yatakta düş gören",
+       "y": "II. kısım · 15. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "4b4bb7de391ced98",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b78b822a0532d617",
+       "b": "Yeşil Paltolu Şövalye ile karşılaşma",
+       "y": "II. kısım · 16. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b78b822a0532d617",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b71c48a963f41ea7",
+       "b": "Aslan arabası",
+       "y": "II. kısım · 17. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b71c48a963f41ea7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:3fbfe6897967c665",
+       "b": "Aslan kafesinin önünde",
+       "y": "II. kısım · 17. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "3fbfe6897967c665",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a0d7989414f07f0a",
+       "b": "Kafesteki aslan",
+       "y": "II. kısım · 17. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a0d7989414f07f0a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:8ec255ef57375ed5",
+       "b": "Don Diego’nun evinde",
+       "y": "II. kısım · 18. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "8ec255ef57375ed5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7c115e0963db11ea",
+       "b": "Toboso testileri",
+       "y": "II. kısım · 18. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7c115e0963db11ea",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b91fafa779e5b5a4",
+       "b": "Şövalye ve genç şair",
+       "y": "II. kısım · 18. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b91fafa779e5b5a4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ade7c7b6f814be64",
+       "b": "Yolda öğrencilerle karşılaşma",
+       "y": "II. kısım · 19. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ade7c7b6f814be64",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:68f94324a0c0d4f5",
+       "b": "Hasır şapkalı köylü",
+       "y": "II. kısım · 19. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "68f94324a0c0d4f5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:11c62a598f1afbc4",
+       "b": "Düğün alayına doğru",
+       "y": "II. kısım · 20. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "11c62a598f1afbc4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a5536e1798a8efc9",
+       "b": "Sancho’nun sessizliği",
+       "y": "II. kısım · 20. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a5536e1798a8efc9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:bdf0b0e5bb4fb968",
+       "b": "Camacho’nun düğününe varış",
+       "y": "II. kısım · 20. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "bdf0b0e5bb4fb968",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7347757f29dab121",
+       "b": "Akşam yemeğine kadar",
+       "y": "II. kısım · 20. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7347757f29dab121",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a1c743b561777a97",
+       "b": "Yaşlı adam ve yaşlı kadın",
+       "y": "II. kısım · 20. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a1c743b561777a97",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:60a823d9c8fe2f36",
+       "b": "Kazana dalan Sancho",
+       "y": "II. kısım · 20. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "60a823d9c8fe2f36",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:98699e4dfd2747e8",
+       "b": "Aşk tanrıları ve terazi",
+       "y": "II. kısım · 21. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "98699e4dfd2747e8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:63235a6e42ab55f7",
+       "b": "Titreyen gelin Basilio’ya geliyor",
+       "y": "II. kısım · 21. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "63235a6e42ab55f7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f2ab44034e1cc433",
+       "b": "Eşeğiyle giden Sancho",
+       "y": "II. kısım · 21. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f2ab44034e1cc433",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:fa171a4a526ffe42",
+       "b": "Ağır yürekle efendisinin ardından",
+       "y": "II. kısım · 21. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "fa171a4a526ffe42",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:17380887cb6b10c4",
+       "b": "Basilio ile Quiteria’nın evinde",
+       "y": "II. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "17380887cb6b10c4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0b0e2abd9b743f3c",
+       "b": "Gençlerle üç gün",
+       "y": "II. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0b0e2abd9b743f3c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:59a3f343d32b63f5",
+       "b": "Mağaradan çıkan kargalar",
+       "y": "II. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "59a3f343d32b63f5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f62ac717be60c615",
+       "b": "Uykuya dalmış gibi",
+       "y": "II. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f62ac717be60c615",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:67104875e4bd4ebd",
+       "b": "Montesinos Mağarası’na iniş",
+       "y": "II. kısım · 22. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "67104875e4bd4ebd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b2e32fc70b55a885",
+       "b": "Yerde yatan şövalye",
+       "y": "II. kısım · 23. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b2e32fc70b55a885",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b6589c5d5e472361",
+       "b": "Montesinos diz çöküyor",
+       "y": "II. kısım · 23. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b6589c5d5e472361",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f161065637856e2a",
+       "b": "Siyahlı kızların alayı",
+       "y": "II. kısım · 23. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f161065637856e2a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:488dbf93aa0075a5",
+       "b": "Durandarte ve kalbi",
+       "y": "II. kısım · 23. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "488dbf93aa0075a5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:fffa1c97e99bc7fa",
+       "b": "Belerma’nın matem alayı",
+       "y": "II. kısım · 24. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "fffa1c97e99bc7fa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:eabf29e28962b1d0",
+       "b": "Yolda giden atlılar",
+       "y": "II. kısım · 24. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "eabf29e28962b1d0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:057c9c9386643fda",
+       "b": "Ormanda yolcu",
+       "y": "II. kısım · 25. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "057c9c9386643fda",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:de3edf4198d7b09e",
+       "b": "Şaşıran Don Kişot",
+       "y": "II. kısım · 25. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "de3edf4198d7b09e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:46a0140deffa074b",
+       "b": "Kukla gösterisinin seyircileri",
+       "y": "II. kısım · 25. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "46a0140deffa074b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:16695e92753885d9",
+       "b": "Paramparça kukla sahnesi",
+       "y": "II. kısım · 26. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "16695e92753885d9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e90b7742891c9a3e",
+       "b": "Sevgilileri kovalayan atlılar",
+       "y": "II. kısım · 26. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e90b7742891c9a3e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:bed837a14b2662cd",
+       "b": "Maymunlu Usta Pedro",
+       "y": "II. kısım · 26. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "bed837a14b2662cd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ca5ecb77a3d566a2",
+       "b": "Silahlı köylülere doğru",
+       "y": "II. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ca5ecb77a3d566a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c2e55ac1e41abc46",
+       "b": "Silah yasaları",
+       "y": "II. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c2e55ac1e41abc46",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1fd96dfcad2f88fa",
+       "b": "Anırma köyünden kaçış",
+       "y": "II. kısım · 27. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1fd96dfcad2f88fa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:26eb0f049fb0f88d",
+       "b": "Yere serilen Sancho",
+       "y": "II. kısım · 28. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "26eb0f049fb0f88d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:65f81ed4cc69897e",
+       "b": "Kaçan şövalye",
+       "y": "II. kısım · 28. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "65f81ed4cc69897e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:be2aad8f51aef16d",
+       "b": "Kıyıdaki sandal",
+       "y": "II. kısım · 29. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "be2aad8f51aef16d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:49857d8ccafb416b",
+       "b": "Sudan çıkarılan efendi ve uşak",
+       "y": "II. kısım · 29. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "49857d8ccafb416b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:049c527b0b9ead65",
+       "b": "Büyülü sandal ve değirmen",
+       "y": "II. kısım · 29. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "049c527b0b9ead65",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5c3ad333acac1bca",
+       "b": "Avcılarla karşılaşma",
+       "y": "II. kısım · 30. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5c3ad333acac1bca",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e7bba5ebe87fb47c",
+       "b": "Soylu konuklar",
+       "y": "II. kısım · 30. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e7bba5ebe87fb47c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:3d58774a65b2abdd",
+       "b": "Düşesin alayı",
+       "y": "II. kısım · 30. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "3d58774a65b2abdd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:10f6d8d56b634c5b",
+       "b": "Ağaçtan sarkan Sancho",
+       "y": "II. kısım · 31. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "10f6d8d56b634c5b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:238e41f2d5f93942",
+       "b": "Düşesi indirmeye yardım",
+       "y": "II. kısım · 31. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "238e41f2d5f93942",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:fc9075aa4a9ff2e0",
+       "b": "Dük’ün papazı",
+       "y": "II. kısım · 31. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "fc9075aa4a9ff2e0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b7be23092bdc0dff",
+       "b": "Dük’ün sofrası",
+       "y": "II. kısım · 32. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b7be23092bdc0dff",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f5ae28559b5a3732",
+       "b": "Kaçan Sancho",
+       "y": "II. kısım · 32. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f5ae28559b5a3732",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:896d804732395dff",
+       "b": "Düşesin yanında Sancho",
+       "y": "II. kısım · 33. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "896d804732395dff",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:81a63aad56fd2993",
+       "b": "Düşese büyü hikâyesi",
+       "y": "II. kısım · 33. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "81a63aad56fd2993",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b8653bb93136738a",
+       "b": "Eşeğini öpen Sancho",
+       "y": "II. kısım · 33. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b8653bb93136738a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:06f3b72efa6cc0d6",
+       "b": "Düşesle sohbet eden Sancho",
+       "y": "II. kısım · 34. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "06f3b72efa6cc0d6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:69817cf87d458f11",
+       "b": "Ağacın dibinde bekleyen şövalye",
+       "y": "II. kısım · 34. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "69817cf87d458f11",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f925d2e329215988",
+       "b": "Ormanda eşek sırtında",
+       "y": "II. kısım · 35. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f925d2e329215988",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9d277b89d885fb33",
+       "b": "Cüppeli figür ayağa kalkıyor",
+       "y": "II. kısım · 35. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9d277b89d885fb33",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ea536533d1954b82",
+       "b": "Sancho’yu kucaklayan şövalye",
+       "y": "II. kısım · 35. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ea536533d1954b82",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c0ac9e1225ee1b6a",
+       "b": "Doğan sabah",
+       "y": "II. kısım · 35. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c0ac9e1225ee1b6a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:2561abc923077d7d",
+       "b": "Büyücülerin arabası",
+       "y": "II. kısım · 36. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "2561abc923077d7d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f8fce7906f5833f1",
+       "b": "Perde ve sandalye",
+       "y": "II. kısım · 36. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f8fce7906f5833f1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:17ab7016b2608c17",
+       "b": "Kara giysili kadınlar",
+       "y": "II. kısım · 37. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "17ab7016b2608c17",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9bf0a27aae2db6a0",
+       "b": "Trifaldi Kontes’in gelişi",
+       "y": "II. kısım · 37. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9bf0a27aae2db6a0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c74024b425c8191c",
+       "b": "Matemli düenyalar alayı",
+       "y": "II. kısım · 38. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c74024b425c8191c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5a20b4c730122be9",
+       "b": "Sakallı adam",
+       "y": "II. kısım · 38. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5a20b4c730122be9",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9a7f231dfea80d1b",
+       "b": "Peçeli düenyalar",
+       "y": "II. kısım · 39. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9a7f231dfea80d1b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ebe14fc7670d6cf2",
+       "b": "Tüylü başlıklı figür",
+       "y": "II. kısım · 39. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ebe14fc7670d6cf2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:dbefb8fc4f2f6a4a",
+       "b": "Ağlayan sakallı adam",
+       "y": "II. kısım · 40. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "dbefb8fc4f2f6a4a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c15b58aa28bedefa",
+       "b": "Tahta at Clavileño",
+       "y": "II. kısım · 41. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c15b58aa28bedefa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:d6ee66929c8561c1",
+       "b": "Havaya uçan tahta at",
+       "y": "II. kısım · 41. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "d6ee66929c8561c1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:4c1acc929647ab4c",
+       "b": "Sancho’ya öğüt veren şövalye",
+       "y": "II. kısım · 42. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "4c1acc929647ab4c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0649c05d51d37e7a",
+       "b": "Valilik giysisi içinde Sancho",
+       "y": "II. kısım · 43. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0649c05d51d37e7a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5f0c8601e5b40541",
+       "b": "Merdivende şövalye ve Sancho",
+       "y": "II. kısım · 43. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5f0c8601e5b40541",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e9c8950324f95e83",
+       "b": "Saray halkı arasında Sancho",
+       "y": "II. kısım · 44. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e9c8950324f95e83",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0fe29ae4692d2a96",
+       "b": "Valiliğe giden Sancho",
+       "y": "II. kısım · 44. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0fe29ae4692d2a96",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ed1d17cc4cd06e08",
+       "b": "Kızın şarkısı",
+       "y": "II. kısım · 44. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ed1d17cc4cd06e08",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9bcff5f79104ca02",
+       "b": "Yatak odasında şövalye",
+       "y": "II. kısım · 44. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9bcff5f79104ca02",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:dc3de5f016c2adbc",
+       "b": "Barataria’da karşılama",
+       "y": "II. kısım · 45. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "dc3de5f016c2adbc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:4f69433ebfa16b68",
+       "b": "Yargıç Sancho",
+       "y": "II. kısım · 45. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "4f69433ebfa16b68",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ea93bfe856cac2e1",
+       "b": "Yargıç koltuğunda Sancho",
+       "y": "II. kısım · 45. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ea93bfe856cac2e1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:446f473bbf8c0698",
+       "b": "Yatakta uyuyan şövalye",
+       "y": "II. kısım · 46. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "446f473bbf8c0698",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:6f6c4e14361c66af",
+       "b": "Bayılan kızın yanından çekilin",
+       "y": "II. kısım · 46. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "6f6c4e14361c66af",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:fbdb6e63dcd23e1e",
+       "b": "Lavta çalan şövalye",
+       "y": "II. kısım · 46. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "fbdb6e63dcd23e1e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:11c1f037a9b3fb4c",
+       "b": "Vali Sancho’nun sofrası",
+       "y": "II. kısım · 47. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "11c1f037a9b3fb4c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:cadc0ac48d704559",
+       "b": "Absit diyen hekim",
+       "y": "II. kısım · 47. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "cadc0ac48d704559",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:455fecbcfec643ca",
+       "b": "Sandalyeyi deviren adam",
+       "y": "II. kısım · 47. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "455fecbcfec643ca",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:cbc8df43228e9ceb",
+       "b": "Yatakta yaralı şövalye",
+       "y": "II. kısım · 48. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "cbc8df43228e9ceb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:54691b9abc4ba21e",
+       "b": "Yaralı ve kederli şövalye",
+       "y": "II. kısım · 48. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "54691b9abc4ba21e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:393204a30a5c3411",
+       "b": "Bu da ne",
+       "y": "II. kısım · 48. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "393204a30a5c3411",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:89c8058e7ccc16e3",
+       "b": "Çığlık atan düenya",
+       "y": "II. kısım · 48. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "89c8058e7ccc16e3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:8f4c522fd7737312",
+       "b": "Muhafızlarla gece devriyesi",
+       "y": "II. kısım · 49. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "8f4c522fd7737312",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ac46209550f712a0",
+       "b": "Mektup okuyan adamlar",
+       "y": "II. kısım · 49. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ac46209550f712a0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0fa37d36773967da",
+       "b": "Rahip ve kız",
+       "y": "II. kısım · 50. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0fa37d36773967da",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:aa718cc6ea7ad1ec",
+       "b": "Sarayda yargı",
+       "y": "II. kısım · 51. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "aa718cc6ea7ad1ec",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:14f3bcb6294492e2",
+       "b": "Kedi ve lavta",
+       "y": "II. kısım · 51. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "14f3bcb6294492e2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f4276ee0d5a62263",
+       "b": "Düşesin huzurunda",
+       "y": "II. kısım · 52. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f4276ee0d5a62263",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:e7f24802a14ff8b2",
+       "b": "Kalkanlar arasında devrilen Sancho",
+       "y": "II. kısım · 52. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "e7f24802a14ff8b2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9cfaa6e1265028d8",
+       "b": "Rüzgârda savrulanlar",
+       "y": "II. kısım · 53. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9cfaa6e1265028d8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a1b49345bf44598b",
+       "b": "Yürü mü dediniz",
+       "y": "II. kısım · 53. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a1b49345bf44598b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:eb4bc9257922750e",
+       "b": "Sadık yol arkadaşı",
+       "y": "II. kısım · 53. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "eb4bc9257922750e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:74578b5ee156848f",
+       "b": "Kalkanlara bağlanmış Sancho",
+       "y": "II. kısım · 53. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "74578b5ee156848f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:cd94cb67ce191e61",
+       "b": "Yere kapanan köylüler",
+       "y": "II. kısım · 54. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "cd94cb67ce191e61",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:db54941cd20e3a0d",
+       "b": "Valilikten dönen Sancho",
+       "y": "II. kısım · 54. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "db54941cd20e3a0d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:015ab89c8ccaa8de",
+       "b": "Çukura düşen Sancho",
+       "y": "II. kısım · 55. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "015ab89c8ccaa8de",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:fdc9470f1ac2e4bb",
+       "b": "Eşeğine sarılan Sancho",
+       "y": "II. kısım · 55. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "fdc9470f1ac2e4bb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:52fab23780bb9b5d",
+       "b": "Eşeğiyle yürüyen Sancho",
+       "y": "II. kısım · 55. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "52fab23780bb9b5d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:3dd25ebf0919fa16",
+       "b": "Lakayla dövüş hazırlığı",
+       "y": "II. kısım · 56. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "3dd25ebf0919fa16",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:427ebb8981018722",
+       "b": "Süslü atlı şövalye",
+       "y": "II. kısım · 56. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "427ebb8981018722",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:73759c72cb462a97",
+       "b": "Dük ve düşesten izin",
+       "y": "II. kısım · 57. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "73759c72cb462a97",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:47ea441747ccb8fd",
+       "b": "Aşk tanrılarıyla şövalye",
+       "y": "II. kısım · 57. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "47ea441747ccb8fd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:2623adabbea2d076",
+       "b": "Toz bulutunda yolculuk",
+       "y": "II. kısım · 58. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "2623adabbea2d076",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b9f2055b816f8c44",
+       "b": "Sofraya davet",
+       "y": "II. kısım · 58. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b9f2055b816f8c44",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5e787d36059c01f5",
+       "b": "Ayaklar altında",
+       "y": "II. kısım · 58. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5e787d36059c01f5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:72b45f07fb343a51",
+       "b": "Atıyla devrilen şövalye",
+       "y": "II. kısım · 58. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "72b45f07fb343a51",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1ac5c62f91ad06db",
+       "b": "Handa sohbet",
+       "y": "II. kısım · 59. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1ac5c62f91ad06db",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:11a1a6010aa89768",
+       "b": "Ağaçlar arasında pınar",
+       "y": "II. kısım · 59. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "11a1a6010aa89768",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9436ddce3d494f54",
+       "b": "Konuşan soylu",
+       "y": "II. kısım · 59. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9436ddce3d494f54",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f1b84d9fb69fca2b",
+       "b": "Haydutların arasında",
+       "y": "II. kısım · 60. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f1b84d9fb69fca2b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:25e29913e109ed5e",
+       "b": "Büyülenmiş kızın hikâyesi",
+       "y": "II. kısım · 60. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "25e29913e109ed5e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:3512b1af9a908e75",
+       "b": "Yardım çağrısı",
+       "y": "II. kısım · 60. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "3512b1af9a908e75",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:746849d887564b26",
+       "b": "Haydutlara öğüt",
+       "y": "II. kısım · 60. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "746849d887564b26",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:36eed284bfc08060",
+       "b": "Roque ile bekleyiş",
+       "y": "II. kısım · 60. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "36eed284bfc08060",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c268168fd4773db8",
+       "b": "Ayaklanmayı cezalandıran Roque",
+       "y": "II. kısım · 60. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c268168fd4773db8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5fb05a6ecf53a164",
+       "b": "Efendisiyle boğuşan Sancho",
+       "y": "II. kısım · 60. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5fb05a6ecf53a164",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5579560771a1bb00",
+       "b": "Barselona’ya giriş",
+       "y": "II. kısım · 61. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5579560771a1bb00",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5afd8161f8816f03",
+       "b": "Sabahı bekleyen şövalye",
+       "y": "II. kısım · 61. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5afd8161f8816f03",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0b01cca41f6244fa",
+       "b": "Mızrak çarpışması",
+       "y": "II. kısım · 61. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0b01cca41f6244fa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1d4a248d02e0e4aa",
+       "b": "Kente götürülüş",
+       "y": "II. kısım · 61. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1d4a248d02e0e4aa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:b2a756cd0df4c28b",
+       "b": "Balkondaki kalabalık",
+       "y": "II. kısım · 62. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "b2a756cd0df4c28b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:579b6fbb92e378f6",
+       "b": "Barselona’da balo",
+       "y": "II. kısım · 62. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "579b6fbb92e378f6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:246361605a2507e8",
+       "b": "Şövalyeye kur yapan iki hanım",
+       "y": "II. kısım · 62. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "246361605a2507e8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a0ba0c19c8445448",
+       "b": "Kâhin baş",
+       "y": "II. kısım · 62. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a0ba0c19c8445448",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ba1abd5530a70c0b",
+       "b": "Uyuyanın başında bekleyen",
+       "y": "II. kısım · 62. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ba1abd5530a70c0b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a577bb00858ec3ef",
+       "b": "Sokakta kalabalık",
+       "y": "II. kısım · 63. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a577bb00858ec3ef",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:790a06081843eed2",
+       "b": "Kırbaçlanan genç",
+       "y": "II. kısım · 63. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "790a06081843eed2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:bbbadbe1e2d28265",
+       "b": "Soğuk terler içinde",
+       "y": "II. kısım · 64. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "bbbadbe1e2d28265",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:f2d3be6d7efd7319",
+       "b": "Arabayla gelen alay",
+       "y": "II. kısım · 64. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "f2d3be6d7efd7319",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:c0c3236ed1359525",
+       "b": "Yatakta hasta şövalye",
+       "y": "II. kısım · 65. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "c0c3236ed1359525",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:dfe8e3ea4582e2f3",
+       "b": "Yorgun dönüş",
+       "y": "II. kısım · 65. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "dfe8e3ea4582e2f3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:2b5e6c4119b2a258",
+       "b": "Uyuyan şövalye",
+       "y": "II. kısım · 66. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "2b5e6c4119b2a258",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:42387eed2aa3d6b4",
+       "b": "Mutluluğumun düştüğü yer",
+       "y": "II. kısım · 66. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "42387eed2aa3d6b4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a83b8b2415354c57",
+       "b": "Yolda beş gün",
+       "y": "II. kısım · 66. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a83b8b2415354c57",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ae7d349d9e7d5938",
+       "b": "Ağaca yaslanan şövalye ve Sancho",
+       "y": "II. kısım · 66. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ae7d349d9e7d5938",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9c9d694fe6aad7f2",
+       "b": "Çobanlık düşü",
+       "y": "II. kısım · 67. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9c9d694fe6aad7f2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:ab1d3a053b325ac5",
+       "b": "Ağaç dibinde uyuyan Sancho",
+       "y": "II. kısım · 67. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "ab1d3a053b325ac5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:08a30728fe117134",
+       "b": "Domuz sürüsünün çiğnediği yolcular",
+       "y": "II. kısım · 68. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "08a30728fe117134",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:39f0babf3990b854",
+       "b": "Uyu Sancho",
+       "y": "II. kısım · 68. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "39f0babf3990b854",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:9cc45decb47103e4",
+       "b": "Konuşan iki adam",
+       "y": "II. kısım · 68. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "9cc45decb47103e4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:0ea4eff7faae5297",
+       "b": "Atlılar arasında tutsaklar",
+       "y": "II. kısım · 69. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "0ea4eff7faae5297",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:981564655970772d",
+       "b": "Alevli cüppe ve külah",
+       "y": "II. kısım · 69. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "981564655970772d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:7e666a952ff5d298",
+       "b": "Kitaplarla top oynayan şeytanlar",
+       "y": "II. kısım · 70. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "7e666a952ff5d298",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:efae2a6e1bdbfb82",
+       "b": "Ağaç altında düşünceli şövalye",
+       "y": "II. kısım · 70. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "efae2a6e1bdbfb82",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:215f4ce053eee660",
+       "b": "Dur Sancho",
+       "y": "II. kısım · 71. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "215f4ce053eee660",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:130c0decc1d3284e",
+       "b": "Efendisinin yanında Sancho",
+       "y": "II. kısım · 71. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "130c0decc1d3284e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:61d7c25c0b1d836a",
+       "b": "Handa misafirler",
+       "y": "II. kısım · 72. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "61d7c25c0b1d836a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:5e32bf9b6d972f89",
+       "b": "Özlenen ev",
+       "y": "II. kısım · 72. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "5e32bf9b6d972f89",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:1d5e6dc1d4d3f028",
+       "b": "Avellaneda’nın kitabı",
+       "y": "II. kısım · 72. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "1d5e6dc1d4d3f028",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:eec01405bbc23e79",
+       "b": "Tazılardan kaçan tavşan",
+       "y": "II. kısım · 73. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "eec01405bbc23e79",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:811818b564a9c261",
+       "b": "Ölüm döşeğinde şövalye",
+       "y": "II. kısım · 74. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "811818b564a9c261",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:2333a39c06c233f5",
+       "b": "Don Kişot’un ölümü",
+       "y": "II. kısım · 74. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "2333a39c06c233f5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/historyofdonquix00cerv_1"
+       }
+      },
+      {
+       "a": "yerel:a048fb41aa06b211",
+       "b": "Zırh ve kitaplar",
+       "y": "II. kısım · 74. bölüm",
+       "g": {
+        "k": "yerel",
+        "i": "a048fb41aa06b211",
         "l": "Kamu malı",
         "s": "https://archive.org/details/historyofdonquix00cerv_1"
        }
@@ -960,6 +5217,17 @@
      "renk": "654631",
      "tanitim": "Tours’da yayımlanan büyük boy baskı için Doré iki yüzden fazla sahne çizdi. Seçki, Yaratılış’tan Pavlus’un deniz yolculuğuna uzanıyor.",
      "eserler": [
+      {
+       "a": "yerel:2f33acc0bdb38fd1",
+       "b": "Işığın yaratılışı",
+       "y": "Yaratılış 1",
+       "g": {
+        "k": "yerel",
+        "i": "2f33acc0bdb38fd1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
       {
        "a": "yerel:38a4fe7c3abaaead",
        "b": "Havva’nın yaratılışı",
@@ -983,12 +5251,67 @@
        }
       },
       {
+       "a": "yerel:b8a12633e61d649a",
+       "b": "Kabil ile Habil’in sunuları",
+       "y": "Yaratılış 4",
+       "g": {
+        "k": "yerel",
+        "i": "b8a12633e61d649a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
        "a": "yerel:660085025e7feac0",
        "b": "Habil’in ölümü",
        "y": "Yaratılış 4",
        "g": {
         "k": "yerel",
         "i": "660085025e7feac0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:87ce0d2f9625d865",
+       "b": "Tufan dünyayı yok ediyor",
+       "y": "Yaratılış 7",
+       "g": {
+        "k": "yerel",
+        "i": "87ce0d2f9625d865",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a69c2c33955bd973",
+       "b": "Büyük Tufan",
+       "y": "Yaratılış 7",
+       "g": {
+        "k": "yerel",
+        "i": "a69c2c33955bd973",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:6489acad6cf22543",
+       "b": "Gemiden salınan güvercin",
+       "y": "Yaratılış 8",
+       "g": {
+        "k": "yerel",
+        "i": "6489acad6cf22543",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:70d27b2c247f97b0",
+       "b": "Nuh, Ham’ı lanetliyor",
+       "y": "Yaratılış 9",
+       "g": {
+        "k": "yerel",
+        "i": "70d27b2c247f97b0",
         "l": "Kamu malı",
         "s": "https://archive.org/details/gustavedore"
        }
@@ -1005,12 +5328,1651 @@
        }
       },
       {
+       "a": "yerel:ac8ea3d091979af1",
+       "b": "İbrahim Kenan’a gidiyor",
+       "y": "Yaratılış 12",
+       "g": {
+        "k": "yerel",
+        "i": "ac8ea3d091979af1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:905bdbff98f593d6",
+       "b": "İbrahim ve üç melek",
+       "y": "Yaratılış 18",
+       "g": {
+        "k": "yerel",
+        "i": "905bdbff98f593d6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:6a1d1fcc72ab3105",
+       "b": "Sodom ile Gomora yanarken",
+       "y": "Yaratılış 19",
+       "g": {
+        "k": "yerel",
+        "i": "6a1d1fcc72ab3105",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:7e1babb8d31db988",
+       "b": "Hacer ile İsmail gönderiliyor",
+       "y": "Yaratılış 21",
+       "g": {
+        "k": "yerel",
+        "i": "7e1babb8d31db988",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:ddae7e697106874b",
+       "b": "Hacer ile İsmail çölde",
+       "y": "Yaratılış 21",
+       "g": {
+        "k": "yerel",
+        "i": "ddae7e697106874b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:00fde804cdf843d4",
+       "b": "İbrahim’in sınanması",
+       "y": "Yaratılış 22",
+       "g": {
+        "k": "yerel",
+        "i": "00fde804cdf843d4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2903940416c49afd",
+       "b": "Sara’nın gömülmesi",
+       "y": "Yaratılış 23",
+       "g": {
+        "k": "yerel",
+        "i": "2903940416c49afd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e02890985c453403",
+       "b": "Eliezer ile Rebeka kuyu başında",
+       "y": "Yaratılış 24",
+       "g": {
+        "k": "yerel",
+        "i": "e02890985c453403",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:28865b71f1b6dbaf",
+       "b": "İshak ile Rebeka’nın buluşması",
+       "y": "Yaratılış 24",
+       "g": {
+        "k": "yerel",
+        "i": "28865b71f1b6dbaf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:469521f51fc50b47",
+       "b": "İshak, Yakup’u kutsuyor",
+       "y": "Yaratılış 27",
+       "g": {
+        "k": "yerel",
+        "i": "469521f51fc50b47",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:1286e81856cc11cc",
+       "b": "Yakup’un rüyası",
+       "y": "Yaratılış 28",
+       "g": {
+        "k": "yerel",
+        "i": "1286e81856cc11cc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:ba9b04761e2cd659",
+       "b": "Yakup ile Rahel",
+       "y": "Yaratılış 29",
+       "g": {
+        "k": "yerel",
+        "i": "ba9b04761e2cd659",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:eef9bf29adc3c552",
+       "b": "Yakup’un duası",
+       "y": "Yaratılış 32",
+       "g": {
+        "k": "yerel",
+        "i": "eef9bf29adc3c552",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:814baea0eebbc626",
+       "b": "Yakup melekle güreşiyor",
+       "y": "Yaratılış 32",
+       "g": {
+        "k": "yerel",
+        "i": "814baea0eebbc626",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:5da84fec77524783",
+       "b": "Yakup ile Esav’ın buluşması",
+       "y": "Yaratılış 33",
+       "g": {
+        "k": "yerel",
+        "i": "5da84fec77524783",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:1aae872ccdbc79ac",
+       "b": "Yusuf’un satılması",
+       "y": "Yaratılış 37",
+       "g": {
+        "k": "yerel",
+        "i": "1aae872ccdbc79ac",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:97fc97916d50aeaa",
+       "b": "Yusuf firavunun rüyasını yorumluyor",
+       "y": "Yaratılış 41",
+       "g": {
+        "k": "yerel",
+        "i": "97fc97916d50aeaa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c4f855438486cee8",
+       "b": "Yusuf kendini kardeşlerine tanıtıyor",
+       "y": "Yaratılış 45",
+       "g": {
+        "k": "yerel",
+        "i": "c4f855438486cee8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:1d849e14ffef415c",
+       "b": "Yakup Mısır’a gidiyor",
+       "y": "Yaratılış 46",
+       "g": {
+        "k": "yerel",
+        "i": "1d849e14ffef415c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:d4690ff3a2724b5f",
+       "b": "Nil’deki bebek Musa",
+       "y": "Mısır’dan Çıkış 2",
+       "g": {
+        "k": "yerel",
+        "i": "d4690ff3a2724b5f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:8f9af316dbfcb398",
+       "b": "Musa’nın bulunuşu",
+       "y": "Mısır’dan Çıkış 2",
+       "g": {
+        "k": "yerel",
+        "i": "8f9af316dbfcb398",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:6dc94d9e05af939b",
+       "b": "Musa ile Harun firavunun önünde",
+       "y": "Mısır’dan Çıkış 7",
+       "g": {
+        "k": "yerel",
+        "i": "6dc94d9e05af939b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9738290725ecc04c",
+       "b": "Beşinci bela: hayvan kırımı",
+       "y": "Mısır’dan Çıkış 9",
+       "g": {
+        "k": "yerel",
+        "i": "9738290725ecc04c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c570623519e848ae",
+       "b": "Dokuzuncu bela: karanlık",
+       "y": "Mısır’dan Çıkış 10",
+       "g": {
+        "k": "yerel",
+        "i": "c570623519e848ae",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:4d10879c6ff36b7b",
+       "b": "Mısırlıların ilk doğanları",
+       "y": "Mısır’dan Çıkış 12",
+       "g": {
+        "k": "yerel",
+        "i": "4d10879c6ff36b7b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9167647e47426040",
+       "b": "Mısırlılar Musa’ya gitmesini diliyor",
+       "y": "Mısır’dan Çıkış 12",
+       "g": {
+        "k": "yerel",
+        "i": "9167647e47426040",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:34b81bbf8f55e12b",
+       "b": "Mısırlılar Kızıldeniz’de boğuluyor",
+       "y": "Mısır’dan Çıkış 14",
+       "g": {
+        "k": "yerel",
+        "i": "34b81bbf8f55e12b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:907dc88efa5ec79d",
+       "b": "Musa Horev’de kayaya vuruyor",
+       "y": "Mısır’dan Çıkış 17",
+       "g": {
+        "k": "yerel",
+        "i": "907dc88efa5ec79d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:b5cb278714264f94",
+       "b": "Sina Dağı’nda Yasa",
+       "y": "Mısır’dan Çıkış 19",
+       "g": {
+        "k": "yerel",
+        "i": "b5cb278714264f94",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:1b609809c7db0a02",
+       "b": "Musa Sina’dan iniyor",
+       "y": "Mısır’dan Çıkış 34",
+       "g": {
+        "k": "yerel",
+        "i": "1b609809c7db0a02",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2dfded24a0ba2991",
+       "b": "Musa levhaları kırıyor",
+       "y": "Mısır’dan Çıkış 32",
+       "g": {
+        "k": "yerel",
+        "i": "2dfded24a0ba2991",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:83de4b3d328f83ce",
+       "b": "Kenan’dan dönen casuslar",
+       "y": "Çölde Sayım 13",
+       "g": {
+        "k": "yerel",
+        "i": "83de4b3d328f83ce",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:d0e2ae09c644883e",
+       "b": "Korah, Datan ve Aviram’ın ölümü",
+       "y": "Çölde Sayım 16",
+       "g": {
+        "k": "yerel",
+        "i": "d0e2ae09c644883e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:633fe5f9d0225a2a",
+       "b": "Tunç yılan",
+       "y": "Çölde Sayım 21",
+       "g": {
+        "k": "yerel",
+        "i": "633fe5f9d0225a2a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f8d65b0d9a4122a2",
+       "b": "Melek Balam’a görünüyor",
+       "y": "Çölde Sayım 22",
+       "g": {
+        "k": "yerel",
+        "i": "f8d65b0d9a4122a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:1bf571ecf62f451d",
+       "b": "İsrailliler Şeria’yı geçiyor",
+       "y": "Yeşu 3",
+       "g": {
+        "k": "yerel",
+        "i": "1bf571ecf62f451d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f7000eedc1f29aaf",
+       "b": "Melek Yeşu’ya görünüyor",
+       "y": "Yeşu 5",
+       "g": {
+        "k": "yerel",
+        "i": "f7000eedc1f29aaf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2230e44fc1c27c34",
+       "b": "Eriha surları yıkılıyor",
+       "y": "Yeşu 6",
+       "g": {
+        "k": "yerel",
+        "i": "2230e44fc1c27c34",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e4ca32339e88a4ce",
+       "b": "Yeşu, Rahav’ı bağışlıyor",
+       "y": "Yeşu 6",
+       "g": {
+        "k": "yerel",
+        "i": "e4ca32339e88a4ce",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:375d0e72da34e7cf",
+       "b": "Akan’ın taşlanması",
+       "y": "Yeşu 7",
+       "g": {
+        "k": "yerel",
+        "i": "375d0e72da34e7cf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:0e08ec4fff02523e",
+       "b": "Yeşu Ay kentini yakıyor",
+       "y": "Yeşu 8",
+       "g": {
+        "k": "yerel",
+        "i": "0e08ec4fff02523e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:b5cb49066ed65faa",
+       "b": "Amorluların ordusu yok ediliyor",
+       "y": "Yeşu 10",
+       "g": {
+        "k": "yerel",
+        "i": "b5cb49066ed65faa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:0957064598fe620b",
+       "b": "Yeşu güneşi durduruyor",
+       "y": "Yeşu 10",
+       "g": {
+        "k": "yerel",
+        "i": "0957064598fe620b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:5dd4a7aeaa0dda54",
+       "b": "Yael, Sisera’yı öldürüyor",
+       "y": "Hâkimler 4",
+       "g": {
+        "k": "yerel",
+        "i": "5dd4a7aeaa0dda54",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:830f4f0d6f57ca29",
+       "b": "Debora, Yael’i övüyor",
+       "y": "Hâkimler 5",
+       "g": {
+        "k": "yerel",
+        "i": "830f4f0d6f57ca29",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2a05265dce2b44f4",
+       "b": "Gideon üç yüz asker seçiyor",
+       "y": "Hâkimler 7",
+       "g": {
+        "k": "yerel",
+        "i": "2a05265dce2b44f4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:5667ed90417bb428",
+       "b": "Midyanlıların bozgunu",
+       "y": "Hâkimler 7",
+       "g": {
+        "k": "yerel",
+        "i": "5667ed90417bb428",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:b7c1587667a3af01",
+       "b": "Gideon’un oğullarının ölümü",
+       "y": "Hâkimler 9",
+       "g": {
+        "k": "yerel",
+        "i": "b7c1587667a3af01",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f99f2264f7877ebd",
+       "b": "Avimelek’in ölümü",
+       "y": "Hâkimler 9",
+       "g": {
+        "k": "yerel",
+        "i": "f99f2264f7877ebd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:08a50f5899685568",
+       "b": "Yiftah’ın kızı babasını karşılıyor",
+       "y": "Hâkimler 11",
+       "g": {
+        "k": "yerel",
+        "i": "08a50f5899685568",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:cde432803afc4e6a",
+       "b": "Yiftah’ın kızına ağıt",
+       "y": "Hâkimler 11",
+       "g": {
+        "k": "yerel",
+        "i": "cde432803afc4e6a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:18ca0ab5fa552bbe",
+       "b": "Şimşon aslanı öldürüyor",
+       "y": "Hâkimler 14",
+       "g": {
+        "k": "yerel",
+        "i": "18ca0ab5fa552bbe",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a77a73d35825c337",
+       "b": "Şimşon eşek çene kemiğiyle",
+       "y": "Hâkimler 15",
+       "g": {
+        "k": "yerel",
+        "i": "a77a73d35825c337",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:3ea291ab85869118",
+       "b": "Şimşon Gazze kapılarını taşıyor",
+       "y": "Hâkimler 16",
+       "g": {
+        "k": "yerel",
+        "i": "3ea291ab85869118",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:67c2cd5aa45bba78",
+       "b": "Şimşon ile Delila",
+       "y": "Hâkimler 16",
+       "g": {
+        "k": "yerel",
+        "i": "67c2cd5aa45bba78",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:dbb82365859db5be",
+       "b": "Şimşon’un ölümü",
+       "y": "Hâkimler 16",
+       "g": {
+        "k": "yerel",
+        "i": "dbb82365859db5be",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c50f768dd21f7621",
+       "b": "Levili kadının cesedini buluyor",
+       "y": "Hâkimler 19",
+       "g": {
+        "k": "yerel",
+        "i": "c50f768dd21f7621",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a5d3221d594e409f",
+       "b": "Levili cesedi götürüyor",
+       "y": "Hâkimler 19",
+       "g": {
+        "k": "yerel",
+        "i": "a5d3221d594e409f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:07ccf18ab8b7b8f1",
+       "b": "Benyaminliler Yaveş kızlarını alıyor",
+       "y": "Hâkimler 21",
+       "g": {
+        "k": "yerel",
+        "i": "07ccf18ab8b7b8f1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:04f756eaf5ecd461",
+       "b": "Naomi ve gelinleri",
+       "y": "Rut 1",
+       "g": {
+        "k": "yerel",
+        "i": "04f756eaf5ecd461",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:0995d91aee5f0a27",
+       "b": "Rut ile Boaz",
+       "y": "Rut 2",
+       "g": {
+        "k": "yerel",
+        "i": "0995d91aee5f0a27",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:194d4e10afb2f151",
+       "b": "Sandık Beytşemeş’e dönüyor",
+       "y": "1. Samuel 6",
+       "g": {
+        "k": "yerel",
+        "i": "194d4e10afb2f151",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:51e40b39cad33161",
+       "b": "Samuel, Saul’u kutsuyor",
+       "y": "1. Samuel 10",
+       "g": {
+        "k": "yerel",
+        "i": "51e40b39cad33161",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:21581d525615933f",
+       "b": "Agag’ın ölümü",
+       "y": "1. Samuel 15",
+       "g": {
+        "k": "yerel",
+        "i": "21581d525615933f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:62d1c296c31360de",
+       "b": "Davut Golyat’ı öldürüyor",
+       "y": "1. Samuel 17",
+       "g": {
+        "k": "yerel",
+        "i": "62d1c296c31360de",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:760f6170b84fec00",
+       "b": "Saul Davut’u öldürmeye çalışıyor",
+       "y": "1. Samuel 18",
+       "g": {
+        "k": "yerel",
+        "i": "760f6170b84fec00",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:5b495a7894d74dfb",
+       "b": "Davut pencereden kaçıyor",
+       "y": "1. Samuel 19",
+       "g": {
+        "k": "yerel",
+        "i": "5b495a7894d74dfb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:3a0043754302f831",
+       "b": "Davut ile Yonatan",
+       "y": "1. Samuel 20",
+       "g": {
+        "k": "yerel",
+        "i": "3a0043754302f831",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:7675f71e9f385d82",
+       "b": "Davut Saul’un canını bağışlıyor",
+       "y": "1. Samuel 24",
+       "g": {
+        "k": "yerel",
+        "i": "7675f71e9f385d82",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f14662b7b2a728b3",
+       "b": "Saul ve Eyn-Dor’daki cinci",
+       "y": "1. Samuel 28",
+       "g": {
+        "k": "yerel",
+        "i": "f14662b7b2a728b3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:09f2ab7d28885f63",
+       "b": "Saul’un ölümü",
+       "y": "1. Samuel 31",
+       "g": {
+        "k": "yerel",
+        "i": "09f2ab7d28885f63",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:44fb4fa95f864662",
+       "b": "İş-Boşet ile Davut’un askerleri",
+       "y": "2. Samuel 2",
+       "g": {
+        "k": "yerel",
+        "i": "44fb4fa95f864662",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c018f585ed09f146",
+       "b": "Davut Ammonlulara saldırıyor",
+       "y": "2. Samuel 12",
+       "g": {
+        "k": "yerel",
+        "i": "c018f585ed09f146",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2c8bac08bea0f923",
+       "b": "Avşalom’un ölümü",
+       "y": "2. Samuel 18",
+       "g": {
+        "k": "yerel",
+        "i": "2c8bac08bea0f923",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:0f6ff9854ea82804",
+       "b": "Davut Avşalom’a ağlıyor",
+       "y": "2. Samuel 18",
+       "g": {
+        "k": "yerel",
+        "i": "0f6ff9854ea82804",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:21bcbacdf7ef8cef",
+       "b": "Rispa ölüleri koruyor",
+       "y": "2. Samuel 21",
+       "g": {
+        "k": "yerel",
+        "i": "21bcbacdf7ef8cef",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:64289a9e1d2a8cc6",
+       "b": "Avişay Davut’u kurtarıyor",
+       "y": "2. Samuel 21",
+       "g": {
+        "k": "yerel",
+        "i": "64289a9e1d2a8cc6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:03be260de09f30f2",
+       "b": "Süleyman’ın yargısı",
+       "y": "1. Krallar 3",
+       "g": {
+        "k": "yerel",
+        "i": "03be260de09f30f2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e387cf7991580244",
+       "b": "Tapınak için sedirler kesiliyor",
+       "y": "1. Krallar 5",
+       "g": {
+        "k": "yerel",
+        "i": "e387cf7991580244",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:5fb956cdcb028505",
+       "b": "Söz dinlemeyen peygamber ve aslan",
+       "y": "1. Krallar 13",
+       "g": {
+        "k": "yerel",
+        "i": "5fb956cdcb028505",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:cbac1fa13e91c164",
+       "b": "İlyas dul kadının oğlunu diriltiyor",
+       "y": "1. Krallar 17",
+       "g": {
+        "k": "yerel",
+        "i": "cbac1fa13e91c164",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e4f77a4bda5c0bc7",
+       "b": "Baal peygamberlerinin öldürülmesi",
+       "y": "1. Krallar 18",
+       "g": {
+        "k": "yerel",
+        "i": "e4f77a4bda5c0bc7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:893dfe91cb96db05",
+       "b": "Melek İlyas’ı besliyor",
+       "y": "1. Krallar 19",
+       "g": {
+        "k": "yerel",
+        "i": "893dfe91cb96db05",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e9d1135389e77f1a",
+       "b": "İsrailliler Aramlıları kırıyor",
+       "y": "1. Krallar 20",
+       "g": {
+        "k": "yerel",
+        "i": "e9d1135389e77f1a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a95fd2e6eb1b9d4f",
+       "b": "Ahav’ın ölümü",
+       "y": "1. Krallar 22",
+       "g": {
+        "k": "yerel",
+        "i": "a95fd2e6eb1b9d4f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:01ef352276347faa",
+       "b": "İlyas Ahazya’nın ulaklarını yok ediyor",
+       "y": "2. Krallar 1",
+       "g": {
+        "k": "yerel",
+        "i": "01ef352276347faa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
        "a": "yerel:9bc8f2745502c030",
        "b": "İlyas’ın ateşten arabası",
        "y": "2. Krallar 2",
        "g": {
         "k": "yerel",
         "i": "9bc8f2745502c030",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9b90ab92a0a4f8ab",
+       "b": "Çocuklar ve ayılar",
+       "y": "2. Krallar 2",
+       "g": {
+        "k": "yerel",
+        "i": "9b90ab92a0a4f8ab",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:92605d23155d6711",
+       "b": "Samiriye’de kıtlık",
+       "y": "2. Krallar 6",
+       "g": {
+        "k": "yerel",
+        "i": "92605d23155d6711",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:366f67ac220ec9df",
+       "b": "İzebel’in ölümü",
+       "y": "2. Krallar 9",
+       "g": {
+        "k": "yerel",
+        "i": "366f67ac220ec9df",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:10758dcfe64c2c9d",
+       "b": "İzebel’in kalıntıları bulunuyor",
+       "y": "2. Krallar 9",
+       "g": {
+        "k": "yerel",
+        "i": "10758dcfe64c2c9d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:3857af71f8a8f762",
+       "b": "Samiriye’de aslanlar",
+       "y": "2. Krallar 17",
+       "g": {
+        "k": "yerel",
+        "i": "3857af71f8a8f762",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:40291363e1482562",
+       "b": "Sanherib’in ordusu yok ediliyor",
+       "y": "2. Krallar 19",
+       "g": {
+        "k": "yerel",
+        "i": "40291363e1482562",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:3f605b1cb0d2ba39",
+       "b": "Sidkiya’nın oğulları öldürülüyor",
+       "y": "2. Krallar 25",
+       "g": {
+        "k": "yerel",
+        "i": "3f605b1cb0d2ba39",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:7e48923cba3b2101",
+       "b": "Yaveşliler Saul’un cesedini alıyor",
+       "y": "1. Tarihler 10",
+       "g": {
+        "k": "yerel",
+        "i": "7e48923cba3b2101",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:56faff99940b4a93",
+       "b": "Yeruşalim’de salgın",
+       "y": "1. Tarihler 21",
+       "g": {
+        "k": "yerel",
+        "i": "56faff99940b4a93",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2ba2ab21dbf9d676",
+       "b": "Süleyman ve Saba Kraliçesi",
+       "y": "2. Tarihler 9",
+       "g": {
+        "k": "yerel",
+        "i": "2ba2ab21dbf9d676",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:3bcdcd2385f263aa",
+       "b": "Yaşlı Kral Süleyman",
+       "y": "1. Krallar 11",
+       "g": {
+        "k": "yerel",
+        "i": "3bcdcd2385f263aa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e72e5423f191d5a3",
+       "b": "Ammon ve Moav orduları yok ediliyor",
+       "y": "2. Tarihler 20",
+       "g": {
+        "k": "yerel",
+        "i": "e72e5423f191d5a3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:1684149c0317253f",
+       "b": "Atalya’nın ölümü",
+       "y": "2. Tarihler 23",
+       "g": {
+        "k": "yerel",
+        "i": "1684149c0317253f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f9ac9b6e506396d6",
+       "b": "Koreş tapınak eşyalarını geri veriyor",
+       "y": "Ezra 1",
+       "g": {
+        "k": "yerel",
+        "i": "f9ac9b6e506396d6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:6bb77d7faddf6c29",
+       "b": "Tapınağın yeniden yapımı başlıyor",
+       "y": "Ezra 3",
+       "g": {
+        "k": "yerel",
+        "i": "6bb77d7faddf6c29",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:87de998b3cf360c0",
+       "b": "Artahşasta Yahudileri özgür bırakıyor",
+       "y": "Ezra 7",
+       "g": {
+        "k": "yerel",
+        "i": "87de998b3cf360c0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f31c56e1d1adb920",
+       "b": "Ezra diz çöküp dua ediyor",
+       "y": "Ezra 9",
+       "g": {
+        "k": "yerel",
+        "i": "f31c56e1d1adb920",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9b6723bc702addd0",
+       "b": "Nehemya yıkık surlara bakıyor",
+       "y": "Nehemya 2",
+       "g": {
+        "k": "yerel",
+        "i": "9b6723bc702addd0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:4df0611968e829d3",
+       "b": "Ezra halka Yasa’yı okuyor",
+       "y": "Nehemya 8",
+       "g": {
+        "k": "yerel",
+        "i": "4df0611968e829d3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:6561852f74302e4f",
+       "b": "Tobiya ve melek",
+       "y": "Tobit 6",
+       "g": {
+        "k": "yerel",
+        "i": "6561852f74302e4f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:0bc9e4415e22cdf4",
+       "b": "Melek Rafael ve Tobit’in ailesi",
+       "y": "Tobit 12",
+       "g": {
+        "k": "yerel",
+        "i": "0bc9e4415e22cdf4",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:eb2648a5802cf45a",
+       "b": "Yudit ile Holofernes",
+       "y": "Yudit 13",
+       "g": {
+        "k": "yerel",
+        "i": "eb2648a5802cf45a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:929bd2bd32b08755",
+       "b": "Yudit Holofernes’in başını gösteriyor",
+       "y": "Yudit 13",
+       "g": {
+        "k": "yerel",
+        "i": "929bd2bd32b08755",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a1ee91b94f804439",
+       "b": "Vaşti buyruğa karşı geliyor",
+       "y": "Ester 1",
+       "g": {
+        "k": "yerel",
+        "i": "a1ee91b94f804439",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:0751d0e1e224dad3",
+       "b": "Mordekay’ın zaferi",
+       "y": "Ester 6",
+       "g": {
+        "k": "yerel",
+        "i": "0751d0e1e224dad3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:3f17429abaa6fe63",
+       "b": "Ester, Haman’ı suçluyor",
+       "y": "Ester 7",
+       "g": {
+        "k": "yerel",
+        "i": "3f17429abaa6fe63",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:49b5888255f38fb8",
+       "b": "Ester kralın önünde",
+       "y": "Ester 15",
+       "g": {
+        "k": "yerel",
+        "i": "49b5888255f38fb8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:667a2378444bb5b6",
+       "b": "Mattatias ve dönek",
+       "y": "1. Makabeler 2",
+       "g": {
+        "k": "yerel",
+        "i": "667a2378444bb5b6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a8f73ebc0427ba3f",
+       "b": "Mattatias kaçaklara sesleniyor",
+       "y": "1. Makabeler 2",
+       "g": {
+        "k": "yerel",
+        "i": "a8f73ebc0427ba3f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c8f7bbe4583bceba",
+       "b": "Yahuda Makabi Timoteos’u kovalıyor",
+       "y": "1. Makabeler 5",
+       "g": {
+        "k": "yerel",
+        "i": "c8f7bbe4583bceba",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:4e4e04a95a2c468b",
+       "b": "Eleazar’ın ölümü",
+       "y": "1. Makabeler 6",
+       "g": {
+        "k": "yerel",
+        "i": "4e4e04a95a2c468b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:655bc8488060457f",
+       "b": "Yonatan Dagon tapınağını yıkıyor",
+       "y": "1. Makabeler 10",
+       "g": {
+        "k": "yerel",
+        "i": "655bc8488060457f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:4c19193f1b32af58",
+       "b": "Heliodoros yere seriliyor",
+       "y": "2. Makabeler 3",
+       "g": {
+        "k": "yerel",
+        "i": "4c19193f1b32af58",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:5e7e2c7fc288f63b",
+       "b": "Gökte beliren ordu",
+       "y": "2. Makabeler 5",
+       "g": {
+        "k": "yerel",
+        "i": "5e7e2c7fc288f63b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f88cc2093e03234e",
+       "b": "Yazıcı Eleazar’ın şehitliği",
+       "y": "2. Makabeler 6",
+       "g": {
+        "k": "yerel",
+        "i": "f88cc2093e03234e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:7e6435be991b9b1a",
+       "b": "Bir annenin yiğitliği",
+       "y": "2. Makabeler 7",
+       "g": {
+        "k": "yerel",
+        "i": "7e6435be991b9b1a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:341a28d52c0ea8ce",
+       "b": "Antiokos’un cezası",
+       "y": "2. Makabeler 9",
+       "g": {
+        "k": "yerel",
+        "i": "341a28d52c0ea8ce",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:45c5dfd9c6aa0eb3",
+       "b": "İsrail’i kurtaran melek",
+       "y": "2. Makabeler 11",
+       "g": {
+        "k": "yerel",
+        "i": "45c5dfd9c6aa0eb3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:5be60fc147bff419",
+       "b": "Yahuda Makabi ve Nikanor’un ordusu",
+       "y": "2. Makabeler 15",
+       "g": {
+        "k": "yerel",
+        "i": "5be60fc147bff419",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c500755a94cbcf17",
+       "b": "Eyüp felaket haberlerini alıyor",
+       "y": "Eyüp 1",
+       "g": {
+        "k": "yerel",
+        "i": "c500755a94cbcf17",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:275204aa356bc78f",
+       "b": "Eyüp ve dostları",
+       "y": "Eyüp 2",
+       "g": {
+        "k": "yerel",
+        "i": "275204aa356bc78f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2d1709f8b6588f75",
+       "b": "Yeşaya peygamber",
+       "y": "Yeşaya",
+       "g": {
+        "k": "yerel",
+        "i": "2d1709f8b6588f75",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:4b923a9094e07381",
+       "b": "Yeşaya’nın Babil görümü",
+       "y": "Yeşaya 13",
+       "g": {
+        "k": "yerel",
+        "i": "4b923a9094e07381",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:61cd82efc2f9378c",
+       "b": "Livyatan’ın yok edilişi",
+       "y": "Yeşaya 27",
+       "g": {
+        "k": "yerel",
+        "i": "61cd82efc2f9378c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:5b931129c31dbddd",
+       "b": "Yeremya peygamber",
+       "y": "Yeremya",
+       "g": {
+        "k": "yerel",
+        "i": "5b931129c31dbddd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f25a08106e433200",
+       "b": "Baruk, Yeremya’nın sözlerini yazıyor",
+       "y": "Yeremya 36",
+       "g": {
+        "k": "yerel",
+        "i": "f25a08106e433200",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:14561925b7884323",
+       "b": "Yeruşalim’in yıkımına ağıt",
+       "y": "Ağıtlar 1",
+       "g": {
+        "k": "yerel",
+        "i": "14561925b7884323",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:132c7298811e20f1",
+       "b": "Baruk",
+       "y": "Baruk",
+       "g": {
+        "k": "yerel",
+        "i": "132c7298811e20f1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:319ec565d621289d",
+       "b": "Hezekiel peygamber",
+       "y": "Hezekiel",
+       "g": {
+        "k": "yerel",
+        "i": "319ec565d621289d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:4c4148f215b0ecac",
+       "b": "Kuru kemikler vadisi",
+       "y": "Hezekiel 37",
+       "g": {
+        "k": "yerel",
+        "i": "4c4148f215b0ecac",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:520c4acfce473c00",
+       "b": "Sürgündeki Daniel",
+       "y": "Daniel 1",
+       "g": {
+        "k": "yerel",
+        "i": "520c4acfce473c00",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:57b1655a046720d7",
+       "b": "Ateşli fırındaki üç genç",
+       "y": "Daniel 3",
+       "g": {
+        "k": "yerel",
+        "i": "57b1655a046720d7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:88f96d4556917a0e",
+       "b": "Daniel duvardaki yazıyı yorumluyor",
+       "y": "Daniel 5",
+       "g": {
+        "k": "yerel",
+        "i": "88f96d4556917a0e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:ab2df129f406cd15",
+       "b": "Aslan çukurundaki Daniel",
+       "y": "Daniel 6",
+       "g": {
+        "k": "yerel",
+        "i": "ab2df129f406cd15",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9b2283e54a1cfdcc",
+       "b": "Daniel’in dört hayvan görümü",
+       "y": "Daniel 7",
+       "g": {
+        "k": "yerel",
+        "i": "9b2283e54a1cfdcc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:09f274fa16c97af0",
+       "b": "Yıkanan Suzanna",
+       "y": "Daniel 13",
+       "g": {
+        "k": "yerel",
+        "i": "09f274fa16c97af0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9469e2def5b7a362",
+       "b": "Suzanna’nın aklanması",
+       "y": "Daniel 13",
+       "g": {
+        "k": "yerel",
+        "i": "9469e2def5b7a362",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:269e560f96b06ec3",
+       "b": "Daniel, Bel’in kâhinlerini utandırıyor",
+       "y": "Daniel 14",
+       "g": {
+        "k": "yerel",
+        "i": "269e560f96b06ec3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:68f5412b2b901bec",
+       "b": "Amos peygamber",
+       "y": "Amos",
+       "g": {
+        "k": "yerel",
+        "i": "68f5412b2b901bec",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2ca0af9e6d34206d",
+       "b": "Balina Yunus’u karaya atıyor",
+       "y": "Yunus 2",
+       "g": {
+        "k": "yerel",
+        "i": "2ca0af9e6d34206d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c6c7ab8bb83893c7",
+       "b": "Yunus Ninova’da vaaz ediyor",
+       "y": "Yunus 3",
+       "g": {
+        "k": "yerel",
+        "i": "c6c7ab8bb83893c7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:16b0020652338541",
+       "b": "Mika İsraillileri tövbeye çağırıyor",
+       "y": "Mika",
+       "g": {
+        "k": "yerel",
+        "i": "16b0020652338541",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:1b042271ab455a88",
+       "b": "Zekeriya’nın dört araba görümü",
+       "y": "Zekeriya 6",
+       "g": {
+        "k": "yerel",
+        "i": "1b042271ab455a88",
         "l": "Kamu malı",
         "s": "https://archive.org/details/gustavedore"
        }
@@ -1027,6 +6989,666 @@
        }
       },
       {
+       "a": "yerel:7168984f37330769",
+       "b": "Mısır’a kaçış",
+       "y": "Matta 2",
+       "g": {
+        "k": "yerel",
+        "i": "7168984f37330769",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:686edcf16e6529ea",
+       "b": "Beytlehem’de çocuk kırımı",
+       "y": "Matta 2",
+       "g": {
+        "k": "yerel",
+        "i": "686edcf16e6529ea",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9095eae668c57439",
+       "b": "Dağdaki vaaz",
+       "y": "Matta 6",
+       "g": {
+        "k": "yerel",
+        "i": "9095eae668c57439",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:3948bf881c3b9612",
+       "b": "İsa felçliyi iyileştiriyor",
+       "y": "Matta 12",
+       "g": {
+        "k": "yerel",
+        "i": "3948bf881c3b9612",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:74dabb30efd5dacd",
+       "b": "Vaftizci Yahya’nın başı",
+       "y": "Matta 14",
+       "g": {
+        "k": "yerel",
+        "i": "74dabb30efd5dacd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c3b1b95b0eb0b360",
+       "b": "İsa kalabalığı doyuruyor",
+       "y": "Matta 14",
+       "g": {
+        "k": "yerel",
+        "i": "c3b1b95b0eb0b360",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a314d68849f973c1",
+       "b": "İsa hastaları iyileştiriyor",
+       "y": "Matta 15",
+       "g": {
+        "k": "yerel",
+        "i": "a314d68849f973c1",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:8987e916cb640eff",
+       "b": "Cinli çocuğun iyileşmesi",
+       "y": "Matta 17",
+       "g": {
+        "k": "yerel",
+        "i": "8987e916cb640eff",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:58f005a4ad496cdb",
+       "b": "İsa Yeruşalim’e giriyor",
+       "y": "Matta 21",
+       "g": {
+        "k": "yerel",
+        "i": "58f005a4ad496cdb",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:fbd13cd66c267a4d",
+       "b": "Vergi parası",
+       "y": "Matta 22",
+       "g": {
+        "k": "yerel",
+        "i": "fbd13cd66c267a4d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e3f00042ea946bc6",
+       "b": "İsa bahçede dua ediyor",
+       "y": "Matta 26",
+       "g": {
+        "k": "yerel",
+        "i": "e3f00042ea946bc6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:92a36d117f14eb1f",
+       "b": "Dikenli taç",
+       "y": "Matta 27",
+       "g": {
+        "k": "yerel",
+        "i": "92a36d117f14eb1f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:ed31cdbf3ff8df81",
+       "b": "İsa’yla alay ediliyor",
+       "y": "Matta 27",
+       "g": {
+        "k": "yerel",
+        "i": "ed31cdbf3ff8df81",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:8f013312dc3e7572",
+       "b": "İsa iki suçluyla çarmıhta",
+       "y": "Matta 27",
+       "g": {
+        "k": "yerel",
+        "i": "8f013312dc3e7572",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2941f1554435666d",
+       "b": "Boş mezardaki melek",
+       "y": "Matta 28",
+       "g": {
+        "k": "yerel",
+        "i": "2941f1554435666d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:0d41f16c5ac7638f",
+       "b": "Vaftizci Yahya çölde vaaz ediyor",
+       "y": "Markos 1",
+       "g": {
+        "k": "yerel",
+        "i": "0d41f16c5ac7638f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:b06c56caa337e7c7",
+       "b": "İsa havrada öğretiyor",
+       "y": "Markos 1",
+       "g": {
+        "k": "yerel",
+        "i": "b06c56caa337e7c7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:877a5c5c15caaf7c",
+       "b": "Şabat günü başak koparan öğrenciler",
+       "y": "Markos 2",
+       "g": {
+        "k": "yerel",
+        "i": "877a5c5c15caaf7c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:89f45636c564514f",
+       "b": "İsa fırtınayı dindiriyor",
+       "y": "Markos 4",
+       "g": {
+        "k": "yerel",
+        "i": "89f45636c564514f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:344e2e878ca742b7",
+       "b": "İsa’nın görünümünün değişmesi",
+       "y": "Markos 9",
+       "g": {
+        "k": "yerel",
+        "i": "344e2e878ca742b7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:0858574c2228e9a6",
+       "b": "İsa çocukları kutsuyor",
+       "y": "Markos 10",
+       "g": {
+        "k": "yerel",
+        "i": "0858574c2228e9a6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:125a490724ed2644",
+       "b": "Dul kadının bağışı",
+       "y": "Markos 12",
+       "g": {
+        "k": "yerel",
+        "i": "125a490724ed2644",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f1714f2b334c36fd",
+       "b": "Yahuda İsa’ya ihanet ediyor",
+       "y": "Markos 14",
+       "g": {
+        "k": "yerel",
+        "i": "f1714f2b334c36fd",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:efd307810ddc55c2",
+       "b": "İsa kamçılanıyor",
+       "y": "Markos 15",
+       "g": {
+        "k": "yerel",
+        "i": "efd307810ddc55c2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2e0408ebc3bb807e",
+       "b": "İsa çarmıhın altında düşüyor",
+       "y": "Markos 15",
+       "g": {
+        "k": "yerel",
+        "i": "2e0408ebc3bb807e",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e2383c307c812b56",
+       "b": "İsa çarmıhtan indiriliyor",
+       "y": "Markos 15",
+       "g": {
+        "k": "yerel",
+        "i": "e2383c307c812b56",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:10df0867deed8602",
+       "b": "Müjde",
+       "y": "Luka 1",
+       "g": {
+        "k": "yerel",
+        "i": "10df0867deed8602",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:67633b6da648ca0c",
+       "b": "İsa’nın doğuşu",
+       "y": "Luka 2",
+       "g": {
+        "k": "yerel",
+        "i": "67633b6da648ca0c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:6c3cade7b63f7e32",
+       "b": "İsa ve din bilginleri",
+       "y": "Luka 2",
+       "g": {
+        "k": "yerel",
+        "i": "6c3cade7b63f7e32",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:dec6eb9e69a0d348",
+       "b": "İsa’nın sınanması",
+       "y": "Luka 4",
+       "g": {
+        "k": "yerel",
+        "i": "dec6eb9e69a0d348",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e35fc4b20a0e4c7a",
+       "b": "İsa cinliyi iyileştiriyor",
+       "y": "Luka 4",
+       "g": {
+        "k": "yerel",
+        "i": "e35fc4b20a0e4c7a",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:fcf2eb6c692446d7",
+       "b": "İsa Celile Gölü kıyısında",
+       "y": "Luka 5",
+       "g": {
+        "k": "yerel",
+        "i": "fcf2eb6c692446d7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:3db2959e7909e07c",
+       "b": "Günahkâr kadının tövbesi",
+       "y": "Luka 7",
+       "g": {
+        "k": "yerel",
+        "i": "3db2959e7909e07c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e83e9b814f350623",
+       "b": "Yairus’un kızı diriliyor",
+       "y": "Luka 8",
+       "g": {
+        "k": "yerel",
+        "i": "e83e9b814f350623",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:506ca0752422b205",
+       "b": "İyi Samiriyeli",
+       "y": "Luka 10",
+       "g": {
+        "k": "yerel",
+        "i": "506ca0752422b205",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:47100f85bb769cd5",
+       "b": "İyi Samiriyeli handa",
+       "y": "Luka 10",
+       "g": {
+        "k": "yerel",
+        "i": "47100f85bb769cd5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:d27987c93e6f74a3",
+       "b": "İsa Marta ile Meryem’in evinde",
+       "y": "Luka 10",
+       "g": {
+        "k": "yerel",
+        "i": "d27987c93e6f74a3",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:fd8a64301a31a31c",
+       "b": "İsa kalabalığa vaaz ediyor",
+       "y": "Luka 12",
+       "g": {
+        "k": "yerel",
+        "i": "fd8a64301a31a31c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:ceb16c3194da326c",
+       "b": "Müsrif oğulun dönüşü",
+       "y": "Luka 15",
+       "g": {
+        "k": "yerel",
+        "i": "ceb16c3194da326c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:84ccdfcd0276569f",
+       "b": "Müsrif oğul babasının kollarında",
+       "y": "Luka 15",
+       "g": {
+        "k": "yerel",
+        "i": "84ccdfcd0276569f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:249ee2a59d384a41",
+       "b": "Zenginin kapısındaki Lazar",
+       "y": "Luka 16",
+       "g": {
+        "k": "yerel",
+        "i": "249ee2a59d384a41",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a36d1fdad8d2a4ec",
+       "b": "Ferisi ile vergi görevlisi",
+       "y": "Luka 18",
+       "g": {
+        "k": "yerel",
+        "i": "a36d1fdad8d2a4ec",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:576d8a188edf3ca7",
+       "b": "Tapınaktan kovulan satıcılar",
+       "y": "Luka 19",
+       "g": {
+        "k": "yerel",
+        "i": "576d8a188edf3ca7",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:e4ddb32c1b880b67",
+       "b": "Bahçede İsa’ya görünen melek",
+       "y": "Luka 22",
+       "g": {
+        "k": "yerel",
+        "i": "e4ddb32c1b880b67",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:496a302a1a53ad64",
+       "b": "İsa Golgota’da",
+       "y": "Luka 23",
+       "g": {
+        "k": "yerel",
+        "i": "496a302a1a53ad64",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:21e4df261595ee67",
+       "b": "Çarmıh dikiliyor",
+       "y": "Luka 23",
+       "g": {
+        "k": "yerel",
+        "i": "21e4df261595ee67",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9acb05a06e954ecc",
+       "b": "Çarmıhta karanlık",
+       "y": "Luka 23",
+       "g": {
+        "k": "yerel",
+        "i": "9acb05a06e954ecc",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:7f6d1bc26fda950d",
+       "b": "Emmaus yolunda",
+       "y": "Luka 24",
+       "g": {
+        "k": "yerel",
+        "i": "7f6d1bc26fda950d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a125daa292e0ae83",
+       "b": "İsa’nın göğe alınışı",
+       "y": "Luka 24",
+       "g": {
+        "k": "yerel",
+        "i": "a125daa292e0ae83",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:9b62784c5502adcf",
+       "b": "İsa’nın vaftizi",
+       "y": "Yuhanna 1",
+       "g": {
+        "k": "yerel",
+        "i": "9b62784c5502adcf",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:a831ffb23094c857",
+       "b": "Kana’daki düğün",
+       "y": "Yuhanna 2",
+       "g": {
+        "k": "yerel",
+        "i": "a831ffb23094c857",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:fc6582360c2d8ec6",
+       "b": "İsa ve Samiriyeli kadın",
+       "y": "Yuhanna 4",
+       "g": {
+        "k": "yerel",
+        "i": "fc6582360c2d8ec6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:7b82927bf8947d00",
+       "b": "İsa su üstünde yürüyor",
+       "y": "Yuhanna 6",
+       "g": {
+        "k": "yerel",
+        "i": "7b82927bf8947d00",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:cbd926bad09b90a6",
+       "b": "İsa ve zina eden kadın",
+       "y": "Yuhanna 8",
+       "g": {
+        "k": "yerel",
+        "i": "cbd926bad09b90a6",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:ae4666e153e41eea",
+       "b": "Lazar’ın dirilişi",
+       "y": "Yuhanna 11",
+       "g": {
+        "k": "yerel",
+        "i": "ae4666e153e41eea",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:2ae45173d8406e99",
+       "b": "Son Akşam Yemeği",
+       "y": "Yuhanna 13",
+       "g": {
+        "k": "yerel",
+        "i": "2ae45173d8406e99",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:682f0e4dfedfdd2c",
+       "b": "Petrus İsa’yı inkâr ediyor",
+       "y": "Yuhanna 18",
+       "g": {
+        "k": "yerel",
+        "i": "682f0e4dfedfdd2c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:d7e0854c35e0e464",
+       "b": "İsa halka gösteriliyor",
+       "y": "Yuhanna 19",
+       "g": {
+        "k": "yerel",
+        "i": "d7e0854c35e0e464",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:c37303d171b8a58d",
+       "b": "İsa çarmıha geriliyor",
+       "y": "Yuhanna 19",
+       "g": {
+        "k": "yerel",
+        "i": "c37303d171b8a58d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:b869a7abfeb1f7a2",
+       "b": "Öğrenciler ölen İsa’ya ağlıyor",
+       "y": "Yuhanna 19",
+       "g": {
+        "k": "yerel",
+        "i": "b869a7abfeb1f7a2",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
        "a": "yerel:f9148f2e94fa5775",
        "b": "İsa’nın mezara konuluşu",
        "y": "Matta 27",
@@ -1038,12 +7660,210 @@
        }
       },
       {
+       "a": "yerel:09c58c08c50749d8",
+       "b": "Mucizevi balık avı",
+       "y": "Yuhanna 21",
+       "g": {
+        "k": "yerel",
+        "i": "09c58c08c50749d8",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f9a5fa305a51814d",
+       "b": "Kutsal Ruh’un inişi",
+       "y": "Elçilerin İşleri 2",
+       "g": {
+        "k": "yerel",
+        "i": "f9a5fa305a51814d",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:56ad23b6ccd78c37",
+       "b": "Elçiler Müjde’yi duyuruyor",
+       "y": "Elçilerin İşleri 2",
+       "g": {
+        "k": "yerel",
+        "i": "56ad23b6ccd78c37",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:b7a74d1c1977443b",
+       "b": "Petrus ile Yuhanna Güzel Kapı’da",
+       "y": "Elçilerin İşleri 3",
+       "g": {
+        "k": "yerel",
+        "i": "b7a74d1c1977443b",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:6d9504ff396bb47f",
+       "b": "Hananya’nın ölümü",
+       "y": "Elçilerin İşleri 5",
+       "g": {
+        "k": "yerel",
+        "i": "6d9504ff396bb47f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:f59800382c76de75",
+       "b": "İstefanos’un şehitliği",
+       "y": "Elçilerin İşleri 7",
+       "g": {
+        "k": "yerel",
+        "i": "f59800382c76de75",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:7d44842d209d1189",
+       "b": "Saul’un iman edişi",
+       "y": "Elçilerin İşleri 9",
+       "g": {
+        "k": "yerel",
+        "i": "7d44842d209d1189",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:14bc0340f619219f",
+       "b": "Petrus Kornelius’un evinde",
+       "y": "Elçilerin İşleri 10",
+       "g": {
+        "k": "yerel",
+        "i": "14bc0340f619219f",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:40be3a7279557cc0",
+       "b": "Petrus zindandan kurtuluyor",
+       "y": "Elçilerin İşleri 12",
+       "g": {
+        "k": "yerel",
+        "i": "40be3a7279557cc0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:162e6033c8b7b2a5",
+       "b": "Pavlus Selaniklilere vaaz ediyor",
+       "y": "Elçilerin İşleri 17",
+       "g": {
+        "k": "yerel",
+        "i": "162e6033c8b7b2a5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:593114a03f302880",
+       "b": "Pavlus Efes’te vaaz ediyor",
+       "y": "Elçilerin İşleri 19",
+       "g": {
+        "k": "yerel",
+        "i": "593114a03f302880",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:840563308783386c",
+       "b": "Pavlus kalabalıktan kurtarılıyor",
+       "y": "Elçilerin İşleri 21",
+       "g": {
+        "k": "yerel",
+        "i": "840563308783386c",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
        "a": "yerel:18d6efb7d23fecf0",
        "b": "Pavlus’un gemisi batarken",
        "y": "Elçilerin İşleri 27",
        "g": {
         "k": "yerel",
         "i": "18d6efb7d23fecf0",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:1e62a02beb73f9fa",
+       "b": "Yuhanna Patmos’ta",
+       "y": "Vahiy 1",
+       "g": {
+        "k": "yerel",
+        "i": "1e62a02beb73f9fa",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:ae7ab5f2120e7528",
+       "b": "Solgun atlı Ölüm",
+       "y": "Vahiy 6",
+       "g": {
+        "k": "yerel",
+        "i": "ae7ab5f2120e7528",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:7715c80de557a8b5",
+       "b": "Taç giyen Bakire",
+       "y": "Vahiy 12",
+       "g": {
+        "k": "yerel",
+        "i": "7715c80de557a8b5",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:935c6b167461f261",
+       "b": "Babil düştü",
+       "y": "Vahiy 18",
+       "g": {
+        "k": "yerel",
+        "i": "935c6b167461f261",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:14d139ff244f2558",
+       "b": "Son Yargı",
+       "y": "Vahiy 20",
+       "g": {
+        "k": "yerel",
+        "i": "14d139ff244f2558",
+        "l": "Kamu malı",
+        "s": "https://archive.org/details/gustavedore"
+       }
+      },
+      {
+       "a": "yerel:dab1b0fc58bf7243",
+       "b": "Yeni Yeruşalim",
+       "y": "Vahiy 21",
+       "g": {
+        "k": "yerel",
+        "i": "dab1b0fc58bf7243",
         "l": "Kamu malı",
         "s": "https://archive.org/details/gustavedore"
        }
