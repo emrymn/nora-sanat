@@ -88,11 +88,11 @@ final class KitaplikTests: XCTestCase {
         XCTAssertFalse(kayitlar.contains { $0.b == "Kanyon" || $0.b == "İsa vali konağından ayrılırken, başka bir yorum" })
         XCTAssertTrue(kayitlar.contains { $0.b == "Gözyaşı Vadisi" })
         // Sitenin seçtiği başka gravür kendi başlığıyla (Doré'nin tek Külkedisi levhası: cam ayakkabı)
-        let degisen = try XCTUnwrap(v.kitaplar[1].eserler.last)
+        let degisen = v.kitaplar[1].eserler[23]   // tam sette 24. levha
         XCTAssertEqual(degisen.b, "Cam ayakkabı")
         XCTAssertEqual(degisen.y, "Külkedisi")
         // Kitap içi yer sitenin eşleşmesinden: tasarımda I.7, sahne 5. bölümde
-        let sovalye = try XCTUnwrap(v.kitaplar[2].eserler.first)
+        let sovalye = v.kitaplar[2].eserler[17]   // tam sette 18. levha
         XCTAssertEqual(sovalye.b, "Şövalyenin dönüşü")
         XCTAssertEqual(sovalye.y, "I. kısım · 5. bölüm")
         // Newgate: sitenin doğruladığı BnF taraması
