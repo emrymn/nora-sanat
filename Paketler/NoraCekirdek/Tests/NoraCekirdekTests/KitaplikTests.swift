@@ -120,9 +120,9 @@ final class KitaplikTests: XCTestCase {
         XCTAssertEqual(katalog[0].gorseller[0].anahtar, tablo.anahtar)
         let k = try kitaplik(katalog: katalog)
         XCTAssertEqual(k.tablolar.first { $0.anahtar == "q:Q1" }?.kaynak, "wikidata")
-        XCTAssertEqual(k.kitaplar[0].eserler[0].anahtar, "q:Q2")
+        XCTAssertEqual(k.kitaplar[0].eserler[1].anahtar, "q:Q2") // 0: Dante portresi
         // Bağlar da katalogdaki eseri gösterir
-        let firtina = k.kitaplar[0].eserler[5]
+        let firtina = k.kitaplar[0].eserler[15]
         XCTAssertEqual(k.ilgili(firtina)?.eser.anahtar, "q:Q1")
         XCTAssertTrue(k.konular.contains { $0.konu == "dante-and-the-divine-comedy" && $0.eser.anahtar == "q:Q2" })
     }
@@ -130,13 +130,13 @@ final class KitaplikTests: XCTestCase {
     func testBaglarVeGecis() throws {
         let k = try kitaplik()
         let cehennem = try XCTUnwrap(k.kitap("cehennem"))
-        XCTAssertEqual(cehennem.eserler[5].baslik, "Fırtınadaki âşıklar")
-        let ilgili = try XCTUnwrap(k.ilgili(cehennem.eserler[5]))
+        XCTAssertEqual(cehennem.eserler[15].baslik, "Fırtınadaki âşıklar")
+        let ilgili = try XCTUnwrap(k.ilgili(cehennem.eserler[15]))
         XCTAssertEqual(ilgili.eser.baslik, "Paolo ile Francesca")
-        XCTAssertNil(k.ilgili(cehennem.eserler[4]))
+        XCTAssertNil(k.ilgili(cehennem.eserler[14]))
         XCTAssertEqual(k.gecis(kitap: "cehennem")?.kitap.id, "araf-ve-cennet")
         XCTAssertNil(k.gecis(kitap: "araf-ve-cennet"))
-        XCTAssertEqual(k.kunyeSatiri(cehennem.eserler[5]), "Cehennem · Kanto 5 · 6 / 8")
+        XCTAssertEqual(k.kunyeSatiri(cehennem.eserler[15]), "Cehennem · Kanto 5 · 16 / 76")
         XCTAssertEqual(k.yer(cehennem.eserler[7].anahtar)?.sira, 7)
         let denizci = try XCTUnwrap(k.kitap("yasli-denizcinin-ezgisi"))
         // Yeri olmayan gravür: satırda yalnız kitap ve sıra
