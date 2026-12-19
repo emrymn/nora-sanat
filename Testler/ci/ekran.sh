@@ -484,7 +484,7 @@ calis() {
     test -f "$VERI/tmp/calis-hazir"
     sleep 3
     xcrun simctl io "$UDID" screenshot "ekranlar/$AD.png"
-    if [ "$SAYFA" = calis ] && [ -z "$BOLUM" ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/$AD.png" "Bugünün dersi"; fi
+    if [ "$SAYFA" = calis ] && [ -z "$BOLUM" ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/$AD.png" "Dersler ve turlar"; fi
     if [ "$SAYFA" = donem ] && [ -z "$BOLUM" ]; then "$RUNNER_TEMP/ben-ekran" "ekranlar/$AD.png" "Turu başlat"; fi
     # Site: -yalnizSite ile aynı adres
     xcrun simctl terminate "$UDID" "$PAKET"
