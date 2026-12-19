@@ -248,4 +248,26 @@ final class DonemSayfalariTests: XCTestCase {
         guard case .tasi(let p) = u.parcalar[7].komutlar.first else { return XCTFail("aynalı süs") }
         XCTAssertEqual(p.x, 320, accuracy: 0.001)
     }
+
+    static func sanatci(_ id: String, _ ad: String, _ akim: String) throws -> Sanatci {
+        let d = try JSONSerialization.data(withJSONObject: ["id": id, "ad": ad, "akim": akim])
+        return Sanatci(json: try JSONDeger.coz(d))
+    }
+
+    /// Paketten sonra kataloğa eklenen sanatçı (Doré, sanat-atlasi #322) dönem sayfasının sonunda; paketteki sıra aynı
+    func testKatalogaSonradanEklenenSanatci() throws {
+        let (d, _) = try hazirla()
+        let romantizm = try XCTUnwrap(d.sayfa("Romantizm"))
+        let paket = romantizm.sanatcilar
+        let dore = try Self.sanatci("gustave-dore", "Gustave Doré", "Romantizm")
+        let baska = try Self.sanatci("x", "X Y", "Barok")
+        let katalog = try paket.map { try Self.sanatci($0.id, $0.ad, "Romantizm") } + [dore, baska]
+        let s = romantizm.katalogla(katalog)
+        XCTAssertEqual(s.sanatcilar.count, paket.count + 1)
+        XCTAssertEqual(Array(s.sanatcilar.prefix(paket.count)), paket)
+        XCTAssertEqual(s.sanatcilar.last?.id, "gustave-dore")
+        XCTAssertEqual(s.sanatcilar.last?.kisa, "Doré")
+        // Eklenecek sanatçı yoksa sayfa aynı
+        XCTAssertEqual(romantizm.katalogla([baska]).sanatcilar, paket)
+    }
 }

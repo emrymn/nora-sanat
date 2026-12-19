@@ -66,8 +66,8 @@ public struct DonemSayfasi: Decodable, Sendable, Identifiable {
     public let komsular: [String]
     /// Beş eser (`works`): 0 kapak, `secili` öne çıkan, 4 "Yakından bak"
     public let eserler: [DonemEseri]
-    /// `people` + `ids` + kısa adlar (`nick`)
-    public let sanatcilar: [DonemSanatcisi]
+    /// `people` + `ids` + kısa adlar (`nick`); paketten sonra kataloğa eklenenler `katalogla` ile sonda
+    public internal(set) var sanatcilar: [DonemSanatcisi]
     public let renk: Renk
     /// Dönemin yazı tipi (`font`): gothic, cinzel, almendra, i, e, librecaslondisplay, petitformalscript, bodonimoda,
     /// fraunces, gloock, bigshouldersdisplay
@@ -470,6 +470,22 @@ public struct DonemEseri: Decodable, Sendable, Hashable {
     public func kilavuzUyar(_ gorselOrani: Double?) -> Bool {
         guard farkliKirpim != true, let o = gorselOrani, o > 0, oran > 0 else { return false }
         return abs(o - oran) / oran <= 0.03
+    }
+}
+
+extension DonemSayfasi {
+    /// Paket (AtlasDonemler) hazırlandıktan sonra kataloğa eklenen sanatçılar (ör. Gustave Doré, sanat-atlasi #322)
+    /// paketin listesinden sonra, katalog sırasıyla eklenir; paketteki sıra, kısa adlar ve kemerdeki üçlü değişmez.
+    /// `katalog`: sitenin görünen sanatçıları (`SiteKatalogu.sanatcilar`).
+    public func katalogla(_ katalog: [Sanatci]) -> DonemSayfasi {
+        let varolan = Set(sanatcilar.map(\.id))
+        let ek = katalog.filter { Birlesme.akimAdi($0.akim) == akim && !varolan.contains($0.id) }
+        guard !ek.isEmpty else { return self }
+        var s = self
+        s.sanatcilar += ek.map { k in
+            DonemSanatcisi(id: k.id, ad: k.ad, kisa: k.ad.split(separator: " ").last.map(String.init) ?? k.ad, portre: false)
+        }
+        return s
     }
 }
 
