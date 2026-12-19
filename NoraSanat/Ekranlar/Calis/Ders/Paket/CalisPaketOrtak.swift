@@ -28,6 +28,9 @@ struct PaketRenkleri {
     let cizgi: Color
     /// `--hair`: çizginin %42'si
     let ince: Color
+    /// Ana sayfadaki karışımlar için (`color-mix`)
+    let zeminRGBA: RGBA
+    let cizgiRGBA: RGBA
 
     init(_ g: CalisDonemi.Gorunus, koyu: Bool) {
         var z = RGBA(css: g.zemin) ?? RGBA(0.08, 0.16, 0.26)
@@ -42,6 +45,8 @@ struct PaketRenkleri {
         metin = Color(m)
         cizgi = Color(c)
         ince = Color(c, 0.42)
+        zeminRGBA = z
+        cizgiRGBA = c
     }
 
     static func parlaklik(_ c: RGBA) -> Double { 0.299 * c.r + 0.587 * c.g + 0.114 * c.b }

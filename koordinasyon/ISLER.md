@@ -246,6 +246,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z22a | Doré kitaplığı (Atlas-Claude-Dore 01): sanatçı sayfasında Kitaplar, kitap sayfası, Eserleri bul, Newgate karşılaştırması | K | Z5a–d | 1 | birleşti (#151) |
 | Z22b | Ortak tam ekran (Atlas-Claude-Dore 03): tablo üst çubukla künye kartı arasına sığar, kitap · kanto · j/n | K | Z22a | 1 | birleşti (#151) |
 | Z22c | Çalış (Atlas-Claude-Dore 02): 24 dönemde paketin Gör'ü (67 eser · 355 ayrıntı), yeni Öğren (74 ders) ve Atölye (48 deneme) | K | Z6 | 1 | birleşti (#151) |
+| Z22d | Çalış ana sayfası (Atlas-Calis-Claude): yeni kapak, hall/folio/wave birimleri, kenar süsü, harita satırı, Günlük tekrar kartı | K | Z22c | 1 | sürüyor |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
@@ -1758,6 +1759,7 @@ Kaynak: GPT'nin tasarım raporu (`Nora-Inceleme.html`, 2026-12-11); iddialar mai
   - Açılış (`CalisAnaGorunumu`): adım adları, ipucunda adımın içeriği, düğme yazıları, künyede ayrıntı sayısı. **Yapılmadı:** designs.json'un açılış görünümü (kahraman alan, hall/folio/wave birimleri); bugünkü açılış korunuyor. Ayrı iş olarak açılabilir.
 - **Ekran görüntüsü**: `ders-yan-yana-*` Gotik'te; Gotik paket dönemi olduğundan sağdaki yerli ekran artık paketin Gör/Öğren/Atölye'si, soldaki site eski dersi (birebir karşılaştırma değil). `ayirt-cevap` Atölye'de cevap vermez, ilk hâli gösterir.
 - **Görülmedi:** simülatör/telefon (Z22-1…8). Linux'ta Swift yok: derleme ve testler yalnız CI'da. Telefonda bakılmalı: eğim (CoreMotion), titreşim, gerçek parmak hareketleri, Atölye boyamasının Debug derlemedeki hızı, çevrimdışı görsel.
+- **Z22d Çalış ana sayfası** (Atlas-Calis-Claude, 00-CLAUDE.md): paketin veri ve HTML dosyaları Z22c'ninkilerle bayt bayt aynı; eksik kalan yalnız `designs.json`'un açılış görünümüydü. Kapak: `clamp(300, 44dvh, 440)`, dönemin tarihi, dönemin yazısıyla adı (boyu `CalisAnaDuzeni.baslikBoyu`), "ressam · N sanatçı" (gerçek açık sanatçı sayısı), iki yuvarlak ok, "Dersler ve turlar" hapı. Gövde: `calis_susler.json` (prototipin `period()` işlevinden `Testler/calis/susler.mjs` ile düzleştirildi; 24 dönem, Playwright'la özgün SVG'yle karşılaştırıldı), üç birim dönemin düzeninde, açıklamalar gerçek veriden (Gör `gorOzeti`, Öğren "N ders", Atölye aracın adı), "Dersin sonunda harita sınavı" satırı (kilitliyse açılış yazısı, ders bitince harita daveti), Günlük tekrar. İlerleme, kilit, tekrar, tema (koyu temada `PaketRenkleri` açık zeminleri çevirir) ve Hareketi Azalt korunur. Paketsiz dört dönem Z6 gövdesiyle (Ayırt et) sürer.
 
 ### Fikir havuzu (henüz iş değil)
 - Bildirimde soru (tekrar hatırlatmasında resim ve şıklar)
