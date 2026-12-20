@@ -94,6 +94,8 @@ struct GaleriSekmesi: View {
     /// Z3j: arama, dokunulan haptan büyüyerek açılır (iOS 18)
     @Namespace private var aramaAlani
     @State private var aramaKaynagi: String?
+    /// Z23: başka sekmeden açılan sayfanın dönüş sekmesi ve yığın derinliği
+    @State private var donus: (sekme: Sekme, derinlik: Int)?
     private static let depo = SiteVerisi()
     @State private var dersler = DersDeposu(depo: GaleriSekmesi.depo)
 
@@ -174,6 +176,8 @@ struct GaleriSekmesi: View {
             menuyuAc()
         }
         .onChange(of: durum.yerliAdres[.galeri]) { _, _ in adresiAc() }
+        .onChange(of: yol.count) { _, _ in donusDenetle() }
+        .onChange(of: durum.secili) { _, _ in donusDenetle() }
         .fullScreenCover(item: $acilan, onDismiss: {
             Task {
                 do { ilerleme = try await IlerlemeKoprusu.shared.oku() }
@@ -194,7 +198,19 @@ struct GaleriSekmesi: View {
     private func adresiAc() {
         guard galeri != nil, let a = durum.yerliAdres[.galeri] else { return }
         yoluAc(GaleriYolu(adres: a).map { [$0] } ?? [])
+        // Z23: Bugün'den açılan sayfa: geri çıkınca Bugün'e dönülür (Emre: "geri dönünce galeriye dönüyor")
+        donus = durum.donusSekmesi.map { ($0, yol.count) }
+        durum.donusSekmesi = nil
         durum.adresIslendi(.galeri)
+    }
+
+    /// Z23: yığın açıldığı derinliğin altına inince (geri düğmesi ya da kenardan kaydırma) açan sekmeye dönülür
+    private func donusDenetle() {
+        guard let d = donus else { return }
+        if durum.secili != .galeri { donus = nil; return }
+        guard yol.count < d.derinlik else { return }
+        donus = nil
+        durum.sec(d.sekme)
     }
 
     /// Adresle açılış: bölüm kökü o bölüme geçer; ayrıntı sayfası bulunulan bölümün yığınına tek sayfa olur; boşsa Akımlar.

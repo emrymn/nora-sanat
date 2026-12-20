@@ -130,6 +130,10 @@ final class KabukDurumu {
 
     func adresIslendi(_ s: Sekme) { yerliAdres[s] = nil }
 
+    /// Z23: başka sekmeden açılan sayfanın dönüş sekmesi (Bugün → sanatçı sayfası). Açılan sekme bunu adresle birlikte
+    /// alır; sayfadan geri çıkılınca bu sekmeye döner.
+    var donusSekmesi: Sekme?
+
     // MARK: Yerli sekme çubuğu (T4)
 
     /// Açık sekmeye yeniden dokunma sayacı. Sitede açık sekmenin ana ekranındayken dokunmak en başa kaydırır; yerli
