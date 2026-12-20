@@ -285,8 +285,10 @@ struct BugunSekmesi: View {
         if adres.hasPrefix("#/gunun/") {
           git("#/sanatci/" + String(adres.dropFirst("#/gunun/".count)), .galeri)
         } else if adres == "#/gunun" {
+          anlik.serbest()
           kaydir.scrollTo("hayat", anchor: .top)
         } else {
+          anlik.serbest()
           kaydir.scrollTo("bas", anchor: .top)
         }
         kabuk.adresIslendi(.bugun)
@@ -326,6 +328,7 @@ struct BugunSekmesi: View {
   }
 
   private func kaydirGit(_ hedef: String, _ kaydir: ScrollViewProxy) {
+    anlik.serbest()
     if durgun {
       kaydir.scrollTo(hedef, anchor: .top)
     } else if hedef == "bas", kayma > adimBoyu * 1.5 {
@@ -344,6 +347,7 @@ struct BugunSekmesi: View {
       try? await Task.sleep(for: .milliseconds(300))
       var t = Transaction()
       t.disablesAnimations = true
+      anlik.serbest()
       withTransaction(t) { kaydir.scrollTo("bas", anchor: .top) }
       acilisBasladi = false
       try? await Task.sleep(for: .milliseconds(60))
@@ -473,6 +477,7 @@ struct BugunSekmesi: View {
         try? await Task.sleep(for: .milliseconds(200))
       }
       try? await Task.sleep(for: .milliseconds(600))
+      anlik.serbest()
       switch bolum {
       case "ayrinti":
         let n = Int(NoraSanatApp.arguman("-bugunAdim") ?? "") ?? 2
@@ -534,6 +539,7 @@ private struct BugunAdimDavranisi: ScrollTargetBehavior {
   let anlik: BugunAnlikKayma
   func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
     let enCok = max(0, Double(context.contentSize.height - context.containerSize.height))
+    if Date() < anlik.serbestBitis { return }
     // Z23: başlangıç bırakılan yer (önceden sistemin önerdiği varıştı: fark hep 0 olduğundan hızlı bir savurma en yakın
     // durağa, çoğu zaman geldiği yere geri dönüyordu; Emre: "hızlıca kaydırınca hareketi iptal ediyor")
     let y = sahne.yaslanma(baslangic: anlik.y, hedef: Double(target.rect.minY))
@@ -544,6 +550,10 @@ private struct BugunAdimDavranisi: ScrollTargetBehavior {
 /// Z23: kaydırmanın son okunan konumu (ScrollTargetBehavior değer tipi; bırakış anındaki konumu buradan okur)
 final class BugunAnlikKayma {
   var y = 0.0
+  /// Programla kaydırma (başa dön, menüdeki bölüm): bu ana dek yaslanma uygulanmaz. ScrollTargetBehavior `scrollTo`'ya
+  /// da uygulanıyor; yoksa "başa" hedefi bir önceki durağa çekiliyordu (Emre: "Bugün'e basınca rastgele bir yere geliyor").
+  var serbestBitis = Date.distantPast
+  func serbest(_ sure: Double = 1.4) { serbestBitis = Date().addingTimeInterval(sure) }
 }
 
 /// Kaydırma konumu. iOS 18'de ScrollView'in kaydırma geometrisi doğrudan okunur (`icerik: false`, ScrollView'e
