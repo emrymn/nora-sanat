@@ -249,7 +249,7 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z22d | Çalış ana sayfası (Atlas-Calis-Claude): yeni kapak, hall/folio/wave birimleri, kenar süsü, harita satırı, Günlük tekrar kartı | K | Z22c | 1 | birleşti (#157) |
 | Z22e | Çalış yalnız paketteki 24 dönem: Ekspresyonizm sonrası (Kübizm, Dada, Sürrealizm, Savaş sonrası figürasyon) Çalış'tan çıktı; kapakta Deneme hapı yok | K | Z22d | 1 | birleşti (#159) |
 | Z22f | Paketteki dönemde eski ders sayfası açılmaz: ana sayfa o dönemle açılır, kapak Gör'ü açar | K | Z22e | 1 | birleşti (#160) |
-| Z23 | Bugün kaydırma/başa dönüş/sanatçı bağlantıları, seçkide "Galeride gez" kalktı, eser detayında dokunuş tam ekran; ortak tam ekran yeni tasarımda (Nora-Tam-Ekran-Claude) | K | Z22f | 1 | PR açık |
+| Z23 | Bugün kaydırma/başa dönüş/sanatçı bağlantıları, seçkide "Galeride gez" kalktı, eser detayında dokunuş tam ekran; ortak tam ekran yeni tasarımda (Nora-Tam-Ekran-Claude) | K | Z22f | 1 | birleşti (#161) |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**
