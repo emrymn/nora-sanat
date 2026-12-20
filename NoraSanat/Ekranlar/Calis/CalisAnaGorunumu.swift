@@ -93,7 +93,7 @@ struct CalisAnaGorunumu: View {
     static func donemDersleri(_ model: PekistirmeModeli, katalog: SiteKatalogu, il: Ilerleme, aciklar: [DersBilgisi])
         -> [DonemDersi] {
         let durumlar = Kilit.akimDurumlari(katalog.akimlar, katalog.sanatcilar, islenen: il.islenenKume)
-        return durumlar.compactMap { d -> DonemDersi? in
+        return durumlar.filter { calistaVar($0.ad) }.compactMap { d -> DonemDersi? in
             guard let b = aciklar.first(where: { $0.akim == d.ad })
                 ?? CalisDersKurallari.dersBilgisi(kaynak: model.dersKaynagi, yuruyus: model.yuruyus,
                                                   katalog: katalog, ilerleme: il, akim: d.ad)
@@ -104,6 +104,12 @@ struct CalisAnaGorunumu: View {
             let t = DonemTasarimlari.tasarim(akim: d.ad) ?? Self.yedekTasarim(d.ad)
             return DonemDersi(akim: d.ad, durum: d, bilgi: b, kapak: kapak, tasarim: t, sanatcilar: hepsi.map(\.ad))
         }
+    }
+
+    /// Çalış yalnız paketteki 24 dönemi (Gotik → Ekspresyonizm) gösterir; Emre'nin isteğiyle Ekspresyonizm sonrası
+    /// (Kübizm, Dada, Sürrealizm, Savaş sonrası figürasyon) Çalış'tan çıktı. Paket yüklenemezse hiçbiri süzülmez.
+    static func calistaVar(_ akim: String) -> Bool {
+        CalisPaketi.paket == nil || CalisPaketi.donem(akim) != nil
     }
 
     /// Pakette olmayan (yeni eklenmiş) bir dersin görünüşü: ilk dönemin renkleri, düz mühür ve süs
@@ -1023,7 +1029,9 @@ struct CalisAnaGorunumu: View {
     static func dersler(_ model: PekistirmeModeli, katalog: SiteKatalogu, il: Ilerleme)
         -> (acik: [DersBilgisi], kilitli: [AkimDurumu], bugun: DersBilgisi?, bugunkuAkim: String?) {
         let durumlar = Kilit.akimDurumlari(katalog.akimlar, katalog.sanatcilar, islenen: il.islenenKume)
-        let sirali = durumlar.filter { CalisDersKurallari.dersBul(kaynak: model.dersKaynagi, akim: $0.ad) != nil }
+        let sirali = durumlar.filter {
+            calistaVar($0.ad) && CalisDersKurallari.dersBul(kaynak: model.dersKaynagi, akim: $0.ad) != nil
+        }
         let acikDersler = sirali.filter(\.acik).compactMap {
             CalisDersKurallari.dersBilgisi(
                 kaynak: model.dersKaynagi,
