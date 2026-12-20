@@ -1,6 +1,6 @@
 // Kaynak: Atlas-Sanatci paketi (Claude-Atlas-Sanatci.txt: `.vgakis` seçki, `.vgamb` arka ışık, `.vgasma` yaldızlı
 // çerçeve, `.vgiz` küçük resimler, `.vgarsiv` tüm eserler; Atlas-Sanatci-Referans.pdf s. 3–4). Sitede henüz yok; Z5b.
-// Z5c: "Galeride gez" galeri odasını açar (GaleriOdasi.swift).
+// Z5c: "Galeride gez" galeri odasını açıyordu (GaleriOdasi.swift); Z23 ile kalktı.
 // Z5d (03-Eser): çerçeveye ve Tümü'ndeki esere tek dokunuş doğrudan eser detayını açar (EserDetayi.swift); aradaki siyah
 // tam ekran ve "Ayrıntılı incele" kalktı.
 // Kurallar (seçki, sayaç, arama, yıl sırası, büyük/ikili sıralar): NoraCekirdek `SeckiKurallari`.
@@ -40,15 +40,13 @@ struct YaldizCercevesi: ViewModifier {
 }
 
 /// Sanatçı sayfasındaki "Eserler" seçkisi: en bilinen beş eser yatay sayfalarda, yaldızlı çerçevede; altında sayaç, ad,
-/// "tarih · müze", eşzamanlı küçük resimler ve "Galeride gez". Arkada seçili eserin bulanık ışığı 0,65 sn'de değişir.
+/// "tarih · müze" ve eşzamanlı küçük resimler. Arkada seçili eserin bulanık ışığı 0,65 sn'de değişir.
 struct EserSeckisi: View {
     let s: Sanatci
     let eserler: [Eser]
     let resim: GaleriResim
     /// Tümü ekranı
     let tumu: () -> Void
-    /// Galeri odası (Z5c): seçki (`eserler` içindeki sıralar) ve başlangıç; "Galeride gez" seçili eserden açar
-    let gez: (OdaAcilisi) -> Void
     /// Z5d: çerçeveye dokununca eser detayı (dokunulan çerçevenin ekrandaki yeriyle)
     let ac: (Eser, CGRect?) -> Void
     @Environment(TemaDeposu.self) private var tema
@@ -103,25 +101,13 @@ struct EserSeckisi: View {
                 .scrollPosition(id: $secili)
                 .scrollIndicators(.hidden)
 
-                // `.vgbag` (sütun ters): küçük resimler, altında "Galeride gez"
-                VStack(spacing: 14) {
-                    if l.count > 1 {
-                        HStack(spacing: 11) {
-                            ForEach(Array(l.enumerated()), id: \.offset) { j, i in kucuk(j, eserler[i], etkin: etkin == j) }
-                        }
+                // `.vgbag`: küçük resimler. Z23: "Galeride gez" kalktı (Emre: "çok işlevsiz, resme dokununca gezilebiliyor")
+                if l.count > 1 {
+                    HStack(spacing: 11) {
+                        ForEach(Array(l.enumerated()), id: \.offset) { j, i in kucuk(j, eserler[i], etkin: etkin == j) }
                     }
-                    Button { Titresim.secim(); gez(OdaAcilisi(secki: l, baslangic: etkin, kaynak: nil)) } label: {
-                        HStack(spacing: 6) {
-                            Text("Galeride gez").font(Yazi.sans(14, stil: .subheadline))
-                            GaleriIkon(simge: .ileri, boyut: 17, kalinlik: 1.5)
-                        }
-                        .foregroundStyle(Color(r.pirinc))
-                        .frame(minHeight: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Galeriyi \(eserler[l[etkin]].gorunenAd) ile başlatır")
+                    .padding(.top, 25)
                 }
-                .padding(.top, 25)
             }
             .padding(.top, 46).padding(.bottom, 44)
             .background { arkaIsik(l, etkin: etkin) }

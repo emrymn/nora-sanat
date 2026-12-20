@@ -318,9 +318,15 @@ struct EserDetayi: View {
             .clipped()
             .shadow(color: Color(RGBA(css: "#100c0a40")!), radius: 10, y: 6)
             .contentShape(Rectangle())
+            // Z23 (Emre: "resme tıklayınca büyütüyor ama tam ekran yapmıyor"): tek dokunuş tam ekranı açar; yakınlaşmışken
+            // dokunuş tümüne döner. Yerinde yakınlaşma rayın "Yakınlaştır"ı ve çimdikle sürer.
             .gesture(SpatialTapGesture().onEnded { v in
                 Titresim.secim()
-                donustur(EserDetayKurallari.dokun(d, nokta: (Double(v.location.x), Double(v.location.y)), kutu: kutu, resim: kutu))
+                if d.yakin {
+                    donustur(EserDetayKurallari.dokun(d, nokta: (Double(v.location.x), Double(v.location.y)), kutu: kutu, resim: kutu))
+                } else {
+                    tamEkran = true
+                }
             })
             .simultaneousGesture(surukleme(kutu))
             .simultaneousGesture(cimdik(kutu))
@@ -330,7 +336,7 @@ struct EserDetayi: View {
             .accessibilityElement()
             .accessibilityLabel(gizli ? "Sorulan eser" : e.gorunenAd)
             .accessibilityAddTraits(.isImage)
-            .accessibilityHint(d.yakin ? "Yakınlaştırıldı" : "Dokunduğun yere yakınlaşır")
+            .accessibilityHint(d.yakin ? "Yakınlaştırıldı" : "Tam ekran açar")
             .accessibilityAction(named: d.yakin ? "Tümünü göster" : "Yakınlaştır") { buyutec(kutu) }
             .accessibilityAction(named: "Önceki eser") { git(i - 1) }
             .accessibilityAction(named: "Sonraki eser") { git(i + 1) }

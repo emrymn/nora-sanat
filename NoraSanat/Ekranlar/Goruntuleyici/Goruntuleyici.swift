@@ -5,6 +5,12 @@ import NoraCekirdek
 
 /// Tam ekran eser görüntüleyici (`Goruntuleyici(eserler:baslangic:)`).
 ///
+/// Z23 (Nora ortak tam ekran, Eser.html): koyu zemin ve tablonun bulanık ışığı; üstte kaydet, "‹ 01 / 08 ›" sayaç ve
+/// kapat; tablo üst çubuk ile alt panelin arasına sığar (yazı tabloyu örtmez); altta sanatçı, ad, "tarih · akım" ve
+/// "Eser hakkında" (ayrıntısı olan eserde ⓘ · "N ayrıntıyı keşfet" · ⋯). Kipler: ana, bilgi (yukarı kaydırınca), ayrıntı
+/// (kamera noktaya gider, metin altta; yana kaydırınca sıradaki ayrıntı), sade (tek dokunuş ya da çimdik). "⋯" yaprağı:
+/// yalnızca eseri göster, dinle, paylaş, hatalı görsel, geliştiricide odak.
+///
 /// Sitedeki `js/goruntuleyici.js` davranışlarını SwiftUI ile taşır:
 /// - İki parmakla yakınlaştırma (1x…6x), çift dokunuşla 2.5x ↔ 1x yakınlaştırma, kaydırma.
 /// - Tek dokunuşla sade görünüm (düğmeler ve alt künye kartı gizlenir, zemin tam siyah olur).
@@ -56,7 +62,17 @@ public struct Goruntuleyici: View {
 
     // Alt paneller ve menüler
     @State private var bildirMenuAcik: Bool = false
+    /// Odak kipinin yönergesi (panelde kalır)
     @State private var mesaj: String = ""
+    /// Z23: kısa bildirim (`#toast`, 1,45 sn)
+    @State private var bildirim: String?
+    @State private var bildirimIsi: Task<Void, Never>?
+    /// Z23: "Eser hakkında" kipi ve "⋯" yaprağı
+    @State private var bilgiAcik = false
+    @State private var yaprakAcik = false
+    /// Z23: eserin vurgu rengi (`--gold`)
+    @State private var ton: RGBA = EserTonu.varsayilan
+    @State private var panelBoyu: CGFloat = 0
     @State private var etkinInceleme: AyrintiKaydi? = nil
     @State private var incelemeSira: Int = -1
     @State private var hikayeAcik: Bool = false
@@ -65,19 +81,9 @@ public struct Goruntuleyici: View {
     /// Y1: "Dinleyerek bak"
     @State private var dinleAcik = false
 
-    // Z3p (İş 180): yazı kartı ve kamera
-    @State private var kartKapali = false
-    /// Kartın her adımda süzülerek belirmesi (`.gor-inc-kart.gel`): her yeni adımda artar
-    @State private var kartAdimi = 0
-    @State private var kartCercevesi: CGRect = .zero
-    @State private var dugmeCercevesi: CGRect = .zero
-    @State private var ustCubukCercevesi: CGRect = .zero
-    /// Z22b: alttaki künye kartının yüksekliği; tablo kartın üstündeki boşluğa sığar
-    @State private var altKartBoyu: CGFloat = 0
+    // Kamera (Z23: ayrıntı kipi; sahne alt panelin üstündeki alan)
     @State private var sonTaban: CGSize = .zero
     @State private var sonSahne: CGSize = .zero
-    /// Genel bakışta tablonun dikey kayması (kartın üstünde kalan boşluğa doğru)
-    @State private var genelBakisTy: CGFloat = 0
     @State private var kameraGorevi: Task<Void, Never>? = nil
     @Environment(\.accessibilityReduceMotion) private var azHareket
     /// Animasyonlar (Atlas-Galeri 4): Galeri'de dokunulan küçük görselin yeri; tablo oradan büyür, künye 295 ms sonra
@@ -166,135 +172,116 @@ public struct Goruntuleyici: View {
         return max(0.0, 1.0 - cekOrani * 3.0)
     }
 
-    public var body: some View {
-        GeometryReader { geo in
-            let sahneBoyutu = geo.size
-            let zeminOpakligi = sadeGorunum ? 1.0 : max(0.08, 1.0 - cekOrani * 0.92)
+    // MARK: - Z23 kipleri
 
+    private enum Kip { case ana, bilgi, ayrinti, sade, odak }
+
+    private var kip: Kip {
+        if sadeGorunum { return .sade }
+        if odakModu { return .odak }
+        if etkinInceleme != nil && incelemeSira >= 0 { return .ayrinti }
+        if bilgiAcik { return .bilgi }
+        return .ana
+    }
+
+    private var altin: Color { Color(ton) }
+
+    /// Eser.html renkleri
+    private enum Renk {
+        static let zemin = Color(RGBA(css: "#12100f")!)
+        static let sadeZemin = Color(RGBA(css: "#090807")!)
+        static let fildisi = Color(RGBA(css: "#fffaef")!)
+        static let sayac = Color(RGBA(css: "#f1e4ce")!)
+        static let yil = Color(RGBA(css: "#e7dbca")!)
+        static let metin = Color(RGBA(css: "#f5ecdf")!)
+        static let kucuk = Color(RGBA(css: "#e7dece")!)
+        static let bilgi = Color(RGBA(css: "#f3e6d3")!)
+        static let yaprak = Color(RGBA(css: "#211e1b")!)
+        static let bildirim = Color(RGBA(css: "#17120de6")!)
+        static let halka = Color(RGBA(css: "#ffebcc42")!)
+        static let halkaZemin = Color(RGBA(css: "#17110c22")!)
+    }
+
+    private var sanatciAdi: String {
+        guard let e = simdikiEser else { return "" }
+        if let k = etkinBaglam.katalog, let ad = k.bilinenAd(e.sid), !ad.isEmpty { return ad }
+        return ""
+    }
+
+    private var akimAdi: String {
+        guard let e = simdikiEser else { return "" }
+        return etkinBaglam.katalog?.harita[e.sid]?.akim ?? ""
+    }
+
+    private var hareketEgri: Animation { .timingCurve(0.22, 0.7, 0.23, 1, duration: 0.43) }
+
+    public var body: some View {
+        GeometryReader { tum in
+            let cekme = cekOrani
             ZStack {
-                (sadeGorunum ? Color.black : GoruntuleyiciTema.zemin)
-                    .opacity(zeminOpakligi)
+                (kip == .sade ? Renk.sadeZemin : Renk.zemin)
+                    .opacity(kip == .sade ? 1 : max(0.08, 1.0 - cekme * 0.92))
                     .ignoresSafeArea()
 
                 if let eser = simdikiEser {
                     let gorsel = simdikiGorsel
                     let adresler = gorsel.map { etkinBaglam.adresler($0) } ?? GoruntuleyiciGorselAdresleri()
-                    let oran = gorsel.flatMap { etkinBaglam.gorselAdresleri.oran($0) } ?? 1.0
-                    // Z22b: yazı tabloyu örtmez: tablo üst çubuk ile künye kartının arasına sığar (sade görünümde,
-                    // incelemede ve kart ölçülmeden önce bütün sahne)
-                    let tabanBoyutu = sigdirBoyutu(sahne: tabloSahnesi(sahneBoyutu), oran: oran)
-                    let dikeyPay = tabloDikeyPayi(sahneBoyutu)
 
-                    // Sahne: tablo ışığı + görsel + ayrıntı noktaları
-                    ZStack {
-                        // İş 180: incelemede tablonun kendi bulanık ışığı daha belirgin (0.55 yerine 0.85)
-                        TabloIsigiGorunumu(
-                            url: adresler.isik,
-                            opaklikCarpani: (1.0 - cekOrani) * (etkinInceleme != nil ? 0.85 / 0.55 : 1.0)
-                        )
-
-                        GoruntuleyiciGorseli(
-                            birincil: adresler.birincil,
-                            yedek: adresler.yedek,
-                            devasa: adresler.devasa,
-                            yakin: adresler.yakin,
-                            yakinlasti: olcek > 1.01
-                        ) { boyut in
-                            dogalUzunKenar = max(Double(boyut.width), Double(boyut.height))
-                        }
-                        // Z11c: giriş hareketinin kırpımı yakınlaşmadan önce. Önceden kırpım büyütmeden sonra, görselin
-                        // büyümemiş çerçevesine uygulanıyordu: yakınlaşınca tablo ilk şeridin içinde kalıyor, üstü ve altı
-                        // siyah şerit oluyordu.
-                        .modifier(GoruntuleyiciGirisi(
-                            p: giris,
-                            kaynak: girisKaynagi.map { $0.offsetBy(dx: -geo.frame(in: .global).minX, dy: -geo.frame(in: .global).minY) },
-                            hedef: CGRect(x: (sahneBoyutu.width - tabanBoyutu.width) / 2,
-                                          y: (sahneBoyutu.height - tabanBoyutu.height) / 2 + dikeyPay,
-                                          width: tabanBoyutu.width, height: tabanBoyutu.height)))
-                        .scaleEffect(olcek * CGFloat(1.0 - cekOrani * 0.45))
-                        .offset(x: kayma.width, y: kayma.height + dikeyPay)
-
-                        if odakModu, let r = tuvalCercevesi(taban: tabanBoyutu, sahne: sahneBoyutu) {
-                            Rectangle()
-                                .strokeBorder(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-                                .frame(width: r.width, height: r.height)
-                                .position(x: r.midX, y: r.midY)
-                                .allowsHitTesting(false)
-                        }
-
-                        if let inceleme = etkinInceleme {
-                            AyrintiNoktalariKatmani(
-                                kayit: inceleme,
-                                tabanBoyutu: tabanBoyutu,
-                                olcek: olcek * CGFloat(1.0 - cekOrani * 0.45),
-                                kayma: kayma
-                            ) { secilenNokta in
-                                noktayaGit(secilenNokta, taban: tabanBoyutu, sahne: sahneBoyutu, gorsel: gorsel)
-                            }
-                            .opacity(asagiCekme > 0 ? 0 : 1)
-                            .task {
-                                // `incelemeNokta`: inceleme açılınca doğrudan o ayrıntıya git
-                                guard let n = bekleyenNokta else { return }
-                                bekleyenNokta = nil
-                                try? await Task.sleep(nanoseconds: 350_000_000)
-                                noktayaGit(n, taban: tabanBoyutu, sahne: sahneBoyutu, gorsel: gorsel)
-                            }
-                        }
+                    // `#glow` ve `#viewer:before`: tablonun bulanık ışığı, üstte ve altta koyulaşan perde
+                    if kip != .sade {
+                        TabloIsigiGorunumu(url: adresler.isik, opaklikCarpani: (1.0 - cekme) * 0.98)
+                            .ignoresSafeArea()
+                        LinearGradient(stops: [
+                            .init(color: Color(RGBA(css: "#0d0b09db")!), location: 0),
+                            .init(color: .clear, location: 0.37),
+                            .init(color: Color(RGBA(css: "#0c0b0acc")!), location: 0.81),
+                            .init(color: Color(RGBA(css: "#0b0a09fa")!), location: 1),
+                        ], startPoint: .top, endPoint: .bottom)
+                        .opacity(1.0 - cekme)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
-                    .onTapGesture(count: 2) {
-                        ciftDokunus(taban: tabanBoyutu, sahne: sahneBoyutu)
-                    }
-                    .onTapGesture(count: 1, coordinateSpace: .local) { konum in
-                        if odakModu {
-                            odakIsaretle(konum, taban: tabanBoyutu, sahne: sahneBoyutu)
-                            return
-                        }
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            sadeGorunum.toggle()
-                        }
-                    }
-                    .gesture(yakinlastirmaJesti(taban: tabanBoyutu, sahne: sahneBoyutu))
-                    .simultaneousGesture(kaydirmaJesti(taban: tabanBoyutu, sahne: sahneBoyutu))
-                    .onChange(of: tabanBoyutu, initial: true) { _, yeni in sonTaban = yeni }
-                    .onChange(of: sahneBoyutu, initial: true) { _, yeni in sonSahne = yeni }
 
-                    // Üst ve yan yuvarlak düğmeler + alt künye kartı
                     VStack(spacing: 0) {
-                        ustCubuk(eser: eser)
-                            .padding(.horizontal, 12)
-                            .padding(.top, 10)
-                            .birKezBelir(0.36, dy: 0, etkin: girisOynar)
-                            .sahneCercevesi(Self.sahneAlani, $ustCubukCercevesi)
-
-                        Spacer()
-
-                        if eserler.count > 1 {
-                            yanOklar(sahne: sahneBoyutu, taban: tabanBoyutu)
-                                .padding(.horizontal, 8)
-                                .birKezBelir(0.385, dy: 0, etkin: girisOynar)
-                            Spacer()
+                        if kip != .sade {
+                            ustCubuk(eser: eser)
+                                .padding(.horizontal, tum.size.width * 0.046)
+                                .padding(.top, 8)
+                                .padding(.bottom, 6)
+                                .opacity(arayuzOpakligi)
+                                .birKezBelir(0.36, dy: 0, etkin: girisOynar)
+                                .transition(.opacity)
                         }
 
-                        if !sadeGorunum && etkinInceleme == nil {
-                            altKart(eser: eser, gorsel: gorsel, taban: tabanBoyutu, sahne: sahneBoyutu)
-                                .background(GeometryReader { g in
-                                    Color.clear
-                                        .onAppear { altKartBoyu = g.size.height }
-                                        .onChange(of: g.size.height) { _, h in altKartBoyu = h }
-                                })
+                        sahne(eser: eser, gorsel: gorsel, adresler: adresler, tum: tum)
+                            .padding(.vertical, kip == .sade ? 0 : 9)
+
+                        if kip != .sade {
+                            altPanel(eser: eser, gorsel: gorsel, adresler: adresler, en: tum.size.height)
+                                .opacity(arayuzOpakligi)
+                                .allowsHitTesting(asagiCekme == 0)
                                 .birKezBelir(0.295, dy: 34, sure: 0.41, etkin: girisOynar)
+                                .transition(.opacity.combined(with: .offset(y: 10)))
                         }
                     }
-                    .opacity(arayuzOpakligi)
-                    .allowsHitTesting(!sadeGorunum && asagiCekme == 0)
 
-                    // İş 180: yazı kartı ve alttaki gezinme (sade görünümde onlar da gizlenir)
-                    if let inceleme = etkinInceleme {
-                        incelemeKatmani(inceleme, eser: eser, gorsel: gorsel, taban: tabanBoyutu, sahne: sahneBoyutu)
-                            .opacity(arayuzOpakligi)
-                            .allowsHitTesting(!sadeGorunum && asagiCekme == 0)
+                    if let bildirim {
+                        Text(bildirim)
+                            .font(TonYazi.outfit(15))
+                            .foregroundStyle(Renk.fildisi)
+                            .padding(.vertical, 9).padding(.horizontal, 17)
+                            .background(Capsule().fill(Renk.bildirim))
+                            .frame(maxHeight: .infinity, alignment: .top)
+                            .padding(.top, tum.size.height * 0.13)
+                            .allowsHitTesting(false)
+                            .transition(.opacity)
+                            .accessibilityHidden(true)
+                    }
+
+                    if yaprakAcik {
+                        secenekYapragi(eser: eser, gorsel: gorsel, adresler: adresler)
+                            .transition(.opacity)
+                            .zIndex(5)
                     }
 
                     // Hikâye paneli
@@ -309,7 +296,6 @@ public struct Goruntuleyici: View {
                             karakterleriGor: { karKaydi in
                                 hikayeAcik = false
                                 incelemeBaslat(karKaydi)
-                                noktayaGit(0, taban: tabanBoyutu, sahne: sahneBoyutu, gorsel: gorsel)
                             }
                         )
                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -318,12 +304,16 @@ public struct Goruntuleyici: View {
                 }
             }
         }
-        // İş 180: kartın ve düğmelerin ölçüsü sahnenin (GeometryReader'ın) koordinatında
-        .coordinateSpace(.named(Self.sahneAlani))
         .preferredColorScheme(.dark)
         .onAppear { girisiBaslat() }
         .task {
             await verileriYukle()
+        }
+        .task(id: "\(sira)-\(simdikiGorsel.map { etkinBaglam.adresler($0).isik?.absoluteString ?? "" } ?? "")") {
+            let url = simdikiGorsel.flatMap { etkinBaglam.adresler($0).isik }
+            let h = await TabloRengi.hale(url)
+            let yeni = EserTonu.vurgu(h?.first)
+            if hareketAz { ton = yeni } else { withAnimation(.easeInOut(duration: 0.45)) { ton = yeni } }
         }
         .onChange(of: sira) { _, _ in
             eserDegisti()
@@ -333,339 +323,556 @@ public struct Goruntuleyici: View {
                 DinleEkrani(eser: e, baglam: etkinBaglam, gorsel: simdikiGorsel)
             }
         }
+        .accessibilityAction(.escape) { kapatDugmesi() }
     }
 
-    // MARK: - Üst çubuk ve yan oklar
+    // MARK: - Sahne (`#stage`)
+
+    @ViewBuilder
+    private func sahne(eser: Eser, gorsel: Gorsel?, adresler: GoruntuleyiciGorselAdresleri, tum: GeometryProxy) -> some View {
+        GeometryReader { geo in
+            let sahneBoyutu = geo.size
+            let oran = gorsel.flatMap { etkinBaglam.gorselAdresleri.oran($0) } ?? 1.0
+            let tabanBoyutu = sigdirBoyutu(sahne: sahneBoyutu, oran: oran)
+            let cerceve = geo.frame(in: .global)
+
+            ZStack {
+                GoruntuleyiciGorseli(
+                    birincil: adresler.birincil,
+                    yedek: adresler.yedek,
+                    devasa: adresler.devasa,
+                    yakin: adresler.yakin,
+                    yakinlasti: olcek > 1.01
+                ) { boyut in
+                    dogalUzunKenar = max(Double(boyut.width), Double(boyut.height))
+                }
+                // Z11c: giriş hareketinin kırpımı yakınlaşmadan önce
+                .modifier(GoruntuleyiciGirisi(
+                    p: giris,
+                    kaynak: girisKaynagi.map { $0.offsetBy(dx: -cerceve.minX, dy: -cerceve.minY) },
+                    hedef: CGRect(x: (sahneBoyutu.width - tabanBoyutu.width) / 2,
+                                  y: (sahneBoyutu.height - tabanBoyutu.height) / 2,
+                                  width: tabanBoyutu.width, height: tabanBoyutu.height)))
+                .shadow(color: Color(RGBA(css: "#0b070540")!), radius: 12, y: 9)
+                .scaleEffect(olcek * CGFloat(1.0 - cekOrani * 0.45))
+                .offset(x: kayma.width, y: kayma.height)
+
+                if odakModu, let r = tuvalCercevesi(taban: tabanBoyutu, sahne: sahneBoyutu) {
+                    Rectangle()
+                        .strokeBorder(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                        .frame(width: r.width, height: r.height)
+                        .position(x: r.midX, y: r.midY)
+                        .allowsHitTesting(false)
+                }
+            }
+            .frame(width: sahneBoyutu.width, height: sahneBoyutu.height)
+            .clipped()
+            .contentShape(Rectangle())
+            .gesture(
+                SpatialTapGesture(count: 2).onEnded { v in
+                    ciftDokunus(v.location, taban: tabanBoyutu, sahne: sahneBoyutu)
+                }
+                .exclusively(before: SpatialTapGesture(count: 1).onEnded { v in
+                    tekDokunus(v.location, taban: tabanBoyutu, sahne: sahneBoyutu)
+                })
+            )
+            .gesture(yakinlastirmaJesti(taban: tabanBoyutu, sahne: sahneBoyutu))
+            .simultaneousGesture(kaydirmaJesti(taban: tabanBoyutu, sahne: sahneBoyutu))
+            .onChange(of: tabanBoyutu, initial: true) { _, yeni in sonTaban = yeni }
+            .onChange(of: sahneBoyutu, initial: true) { _, yeni in
+                sonSahne = yeni
+                // Alt panelin boyu değişince (ayrıntıdan ayrıntıya) kamera yeni alana yerleşir
+                if incelemeSira >= 0 { kamerayiKur { noktaKamerasi(incelemeSira, gorsel: simdikiGorsel) } }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(gizli ? "Sorulan eser" : "\(eser.gorunenAd), \(sanatciAdi)")
+            .accessibilityAddTraits(.isImage)
+            .accessibilityHint(kip == .sade ? "Dokununca yazılar geri gelir" : "Dokununca yalnızca eser kalır")
+            .accessibilityAction(named: "Önceki eser") { git(-1) }
+            .accessibilityAction(named: "Sonraki eser") { git(1) }
+        }
+    }
+
+    // MARK: - Üst çubuk (`header`)
+
+    private func yuvarlak(_ icerik: some View) -> some View {
+        icerik
+            .frame(width: 44, height: 44)
+            .background(Circle().fill(Renk.halkaZemin))
+            .overlay(Circle().strokeBorder(Renk.halka, lineWidth: 1))
+            .contentShape(Circle())
+    }
 
     private func ustCubuk(eser: Eser) -> some View {
-        HStack {
-            if !eser.sid.isEmpty {
+        HStack(spacing: 0) {
+            if !eser.sid.isEmpty && !gizli {
                 Button {
                     Task { await koleksiyonDegistir(eser: eser) }
                 } label: {
-                    KoleksiyonSimgesi(dolu: koleksiyonda, boyut: 18)
-                        .foregroundStyle(koleksiyonda ? GoruntuleyiciTema.zemin : GoruntuleyiciTema.murekkep)
-                        .frame(width: 44, height: 44)
-                        .background(
-                            Circle()
-                                .fill(koleksiyonda ? GoruntuleyiciTema.murekkep : GoruntuleyiciTema.yuvarlakDugmeZemini)
-                        )
-                        .overlay(
-                            Circle()
-                                .strokeBorder(koleksiyonda ? GoruntuleyiciTema.murekkep : GoruntuleyiciTema.kenar, lineWidth: 1)
-                        )
+                    yuvarlak(KoleksiyonSimgesi(dolu: koleksiyonda, boyut: 18)
+                        .foregroundStyle(koleksiyonda ? altin : Renk.fildisi))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(KoleksiyonSimgesi.dugmeAdi(koleksiyonda))
+            } else {
+                Color.clear.frame(width: 44, height: 44)
             }
 
-            Spacer()
-
-            // İş 180: "Bitir" yerine kapat düğmesinin solunda küçült
-            if etkinInceleme != nil {
-                IncelemeKucultDugmesi { incelemeBitir(geriDon: true) }
-                    .padding(.trailing, 2)
-            }
+            Spacer(minLength: 4)
+            sayac
+            Spacer(minLength: 4)
 
             Button {
-                kapat()
+                kapatDugmesi()
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(GoruntuleyiciTema.murekkep)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(GoruntuleyiciTema.yuvarlakDugmeZemini))
-                    .overlay(Circle().strokeBorder(GoruntuleyiciTema.kenar, lineWidth: 1))
+                yuvarlak(Image(systemName: kip == .ana ? "xmark" : "chevron.down")
+                    .font(.system(size: 17, weight: .light))
+                    .foregroundStyle(Renk.fildisi))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Kapat")
+            .accessibilityLabel(kip == .ana ? "Kapat" : "Esere dön")
         }
     }
 
-    private func yanOklar(sahne: CGSize, taban: CGSize) -> some View {
-        HStack {
-            Button {
-                git(-1)
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(GoruntuleyiciTema.murekkep)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(GoruntuleyiciTema.yuvarlakDugmeZemini))
-                    .overlay(Circle().strokeBorder(GoruntuleyiciTema.kenar, lineWidth: 1))
+    /// `#counter`: "‹ 01 / 08 ›"; bilgide "ESER HAKKINDA", ayrıntıda "İNCELE", odakta "ODAK"
+    @ViewBuilder private var sayac: some View {
+        switch kip {
+        case .bilgi: sayacYazisi("ESER HAKKINDA")
+        case .ayrinti: sayacYazisi("İNCELE")
+        case .odak: sayacYazisi("ODAK")
+        default:
+            if eserler.count > 1 {
+                HStack(spacing: 3) {
+                    Button { git(-1) } label: {
+                        Image(systemName: "chevron.left").font(.system(size: 13, weight: .light)).frame(width: 40, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .opacity(sira > 0 ? 1 : 0.35)
+                    .disabled(sira <= 0)
+                    .accessibilityLabel("Önceki eser")
+                    (Text(String(format: "%02d", sira + 1))
+                        + Text("  /  ").font(TonYazi.news(18, italik: true)).foregroundColor(altin)
+                        + Text(String(format: "%02d", eserler.count)))
+                        .font(TonYazi.outfit(14))
+                        .tracking(1.6)
+                        .foregroundStyle(Renk.sayac)
+                        .monospacedDigit()
+                        .accessibilityLabel("\(sira + 1) / \(eserler.count)")
+                    Button { git(1) } label: {
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .light)).frame(width: 40, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .opacity(sira < eserler.count - 1 ? 1 : 0.35)
+                    .disabled(sira >= eserler.count - 1)
+                    .accessibilityLabel("Sonraki eser")
+                }
+                .foregroundStyle(Renk.sayac)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Önceki eser")
-            .opacity(sira > 0 ? 1 : 0.35)
-            .disabled(sira <= 0)
-
-            Spacer()
-
-            Button {
-                git(1)
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(GoruntuleyiciTema.murekkep)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(GoruntuleyiciTema.yuvarlakDugmeZemini))
-                    .overlay(Circle().strokeBorder(GoruntuleyiciTema.kenar, lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Sonraki eser")
-            .opacity(sira < eserler.count - 1 ? 1 : 0.35)
-            .disabled(sira >= eserler.count - 1)
         }
     }
 
-    // MARK: - Alt künye ve eylem kartı (`.gor-alt`)
+    private func sayacYazisi(_ t: String) -> some View {
+        Text(t).font(TonYazi.outfit(14)).tracking(1.6).foregroundStyle(Renk.sayac)
+    }
 
-    private func altKart(eser: Eser, gorsel: Gorsel?, taban: CGSize, sahne: CGSize) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if !gizli {
-                kunyeGorunumu(eser: eser, gorsel: gorsel)
-            }
-
-            eylemSatiri(eser: eser, gorsel: gorsel)
-
-            if odakGorunur {
-                odakSatiri()
-            }
-
-            if bildirMenuAcik {
-                bildirMenusu(eser: eser, gorsel: gorsel)
-            }
-
-            if !mesaj.isEmpty {
-                Text(mesaj)
-                    .font(.system(size: 13))
-                    .foregroundStyle(GoruntuleyiciTema.ikincilMurekkep)
-                    .padding(.top, 2)
-            }
+    private func kapatDugmesi() {
+        switch kip {
+        case .ana, .sade: kapat()
+        case .odak: odakModu = false; mesaj = ""
+        default: anaya()
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 16)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 24)
-                .fill(GoruntuleyiciTema.yuzey)
-        )
-        .overlay(alignment: .top) {
-            UnevenRoundedRectangle(topLeadingRadius: 24, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 24)
-                .strokeBorder(GoruntuleyiciTema.kenar, lineWidth: 1)
+    }
+
+    /// Bilgi ya da ayrıntıdan esere dönüş (`render('home')`)
+    private func anaya() {
+        withAnimation(hareketAz ? nil : hareketEgri) {
+            bilgiAcik = false
+            if etkinInceleme != nil { incelemeBitir(geriDon: true) }
         }
+    }
+
+    // MARK: - Alt panel (`#bottom`)
+
+    @ViewBuilder
+    private func altPanel(eser: Eser, gorsel: Gorsel?, adresler: GoruntuleyiciGorselAdresleri, en: CGFloat) -> some View {
+        let enCok = en * (kip == .bilgi ? 0.52 : 0.49)
+        ScrollView(.vertical) {
+            panelIcerigi(eser: eser, gorsel: gorsel)
+                .padding(.horizontal, 24)
+                .padding(.top, kip == .ana ? 6 : 4)
+                .padding(.bottom, 18)
+                .frame(maxWidth: 460)
+                .frame(maxWidth: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelBoyu = $0 }
+        }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: min(max(panelBoyu, 1), enCok))
+        .id(kip == .ayrinti ? "ayrinti\(incelemeSira)" : "\(kip)")
     }
 
     @ViewBuilder
-    private func kunyeGorunumu(eser: Eser, gorsel: Gorsel?) -> some View {
-        let baslik = eser.gorunenAd
+    private func panelIcerigi(eser: Eser, gorsel: Gorsel?) -> some View {
+        switch kip {
+        case .bilgi: bilgiPaneli(eser: eser, gorsel: gorsel)
+        case .ayrinti: ayrintiPaneli(eser: eser)
+        case .odak: odakPaneli()
+        default: anaPanel(eser: eser)
+        }
+    }
+
+    private var rehberli: Bool { simdikiAyrinti != nil }
+
+    /// Ana kip: sanatçı, ad, "tarih · akım", Doré'de kitap ve kanto; altında araçlar
+    @ViewBuilder private func anaPanel(eser: Eser) -> some View {
+        VStack(spacing: 0) {
+            if !gizli {
+                sanatciSatiri(sanatciAdi, susle: rehberli)
+                Text(eser.gorunenAd)
+                    .font(TonYazi.news(35, italik: true, stil: .title1))
+                    .tracking(-0.7)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Renk.fildisi)
+                    .lineLimit(4).minimumScaleFactor(0.7)
+                    .frame(maxWidth: rehberli ? 320 : .infinity)
+                    .padding(.top, rehberli ? 16 : 12)
+                    .padding(.bottom, 9)
+                    .accessibilityAddTraits(.isHeader)
+                let yil = [eser.tarih, akimAdi].filter { !$0.isEmpty }
+                if !yil.isEmpty {
+                    yil.enumerated().reduce(Text("")) { t, p in
+                        t + (p.offset > 0 ? Text("   ·   ").foregroundColor(altin) : Text("")) + Text(p.element)
+                    }
+                    .font(TonYazi.news(17))
+                    .foregroundStyle(Renk.yil)
+                    .multilineTextAlignment(.center)
+                }
+                // Z22b: kitaptaki yeri ve sırası (Doré: kitap · kanto · j / n)
+                if let ek = kunyeEkleri[eser.anahtar], !ek.isEmpty {
+                    Text(ek)
+                        .font(TonYazi.outfit(13))
+                        .tracking(0.4)
+                        .foregroundStyle(altin.opacity(0.9))
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 7)
+                        .accessibilityIdentifier("goruntuleyici-kunye-eki")
+                }
+            }
+            araclar
+                .padding(.top, gizli ? 0 : (rehberli ? 24 : 19))
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// `#artist`: büyük harf, aralıklı; rehberli eserde iki yanında altın çizgi
+    private func sanatciSatiri(_ ad: String, susle: Bool) -> some View {
+        HStack(spacing: 12) {
+            if susle { LinearGradient(colors: [.clear, altin], startPoint: .leading, endPoint: .trailing).frame(width: 29, height: 1) }
+            Text(ad.uppercased(with: Locale(identifier: "tr_TR")))
+                .font(TonYazi.outfit(susle ? 11 : 12, agirlik: 500))
+                .tracking(2.2)
+                .foregroundStyle(altin)
+                .multilineTextAlignment(.center)
+            if susle { LinearGradient(colors: [altin, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 29, height: 1) }
+        }
+    }
+
+    /// `footer`: rehberli eserde ⓘ · "N ayrıntıyı keşfet" · ⋯ (üstünde altın çizgi ve baklava); öbürlerinde
+    /// "— Eser hakkında" · ⋯
+    @ViewBuilder private var araclar: some View {
+        if gizli {
+            HStack { Spacer(); digerDugmesi }
+        } else if let ayrinti = simdikiAyrinti {
+            HStack(spacing: 10) {
+                Button { bilgiyeGec() } label: {
+                    Image(systemName: "info.circle").font(.system(size: 20, weight: .light))
+                        .foregroundStyle(Renk.bilgi).frame(width: 51, height: 51)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Eser hakkında")
+                Spacer(minLength: 0)
+                Button { incelemeBaslat(ayrinti) } label: {
+                    HStack(spacing: 10) {
+                        MercekSimgesi().frame(width: 24, height: 24).offset(y: -2)
+                        Text("\(ayrinti.noktalar.count) ayrıntıyı keşfet").font(TonYazi.news(21, italik: true))
+                    }
+                    .foregroundStyle(altin)
+                    .frame(minHeight: 48)
+                }
+                .buttonStyle(.plain)
+                Spacer(minLength: 0)
+                digerDugmesi
+            }
+            .padding(.top, 9)
+            .overlay(alignment: .top) {
+                ZStack {
+                    LinearGradient(stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: Color(RGBA(css: "#e4c18755")!), location: 0.25),
+                        .init(color: Color(RGBA(css: "#e4c18755")!), location: 0.75),
+                        .init(color: .clear, location: 1),
+                    ], startPoint: .leading, endPoint: .trailing)
+                    .frame(height: 1)
+                    Rectangle().fill(altin).frame(width: 6, height: 6).rotationEffect(.degrees(45))
+                }
+                .accessibilityHidden(true)
+            }
+        } else {
+            HStack(spacing: 10) {
+                Button { bilgiyeGec() } label: {
+                    HStack(spacing: 13) {
+                        Rectangle().fill(altin).frame(width: 20, height: 1)
+                        Text("Eser hakkında").font(TonYazi.news(19))
+                    }
+                    .foregroundStyle(Renk.bilgi)
+                    .frame(maxWidth: .infinity, minHeight: 51, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                digerDugmesi
+            }
+            .padding(.top, 8)
+            .overlay(alignment: .top) { Rectangle().fill(Color(RGBA(css: "#e5bc854d")!)).frame(height: 1) }
+        }
+    }
+
+    private var digerDugmesi: some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.2)) { yaprakAcik = true }
+        } label: {
+            Image(systemName: "ellipsis").font(.system(size: 18, weight: .regular))
+                .foregroundStyle(Renk.fildisi).frame(width: 51, height: 51)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Diğer seçenekler")
+    }
+
+    private func bilgiyeGec() {
+        withAnimation(hareketAz ? nil : hareketEgri) {
+            sifirla(animasyonlu: false)
+            bilgiAcik = true
+        }
+    }
+
+    /// Bilgi kipi: özgün ad ve tarih, eser notu, hikâye, konu, dinle; çizginin altında müze, akım ve kaynak
+    @ViewBuilder private func bilgiPaneli(eser: Eser, gorsel: Gorsel?) -> some View {
         let ozgun = SiteYazisi.notTemizle(eser.baslik)
         let notMetni = etkinBaglam.eserNotu(eser)
         let konu = etkinBaglam.konu(eser)
         let kaynakMetni = GoruntuleyiciKurallari.kaynakYazisi(eser, gorsel: gorsel)
         let devasaKaynagi = gorsel.map { etkinBaglam.gorselAdresleri.devasaKaynagi($0) } ?? ""
-        let sayfaStr = gorsel.map { etkinBaglam.gorselAdresleri.sayfa($0) } ?? ""
-        let sayfaUrl = GorselAdresleri.url(sayfaStr)
-
-        // Başlık + tarih
-        (Text(baslik)
-            .font(.system(size: 21, weight: .regular, design: .serif))
-            .italic()
-            .foregroundStyle(GoruntuleyiciTema.murekkep)
-        + Text(eser.tarih.isEmpty ? "" : " · \(eser.tarih)")
-            .font(.system(size: 18, weight: .regular, design: .serif))
-            .foregroundStyle(GoruntuleyiciTema.ikincilMurekkep))
-
-        // Z22b: kitaptaki yeri ve sırası (Doré: kitap · kanto · j / n)
-        if let ek = kunyeEkleri[eser.anahtar], !ek.isEmpty {
-            Text(ek)
-                .font(.system(size: 13.5))
-                .foregroundStyle(GoruntuleyiciTema.ikincilMurekkep)
-                .accessibilityIdentifier("goruntuleyici-kunye-eki")
-        }
-
-        // Özgün ad (Türkçe addan farklıysa)
-        if let ad = eser.ad, !ad.isEmpty, ad != eser.baslik, !ozgun.isEmpty {
-            Text(ozgun)
-                .font(.system(size: 13.5))
-                .foregroundStyle(GoruntuleyiciTema.ikincilMurekkep)
-        }
-
-        // Eser notu
-        if !notMetni.isEmpty {
-            Text(notMetni)
-                .font(.system(size: 15, weight: .regular, design: .serif))
-                .foregroundStyle(GoruntuleyiciTema.murekkep)
-                .lineSpacing(3)
-                .padding(.top, 2)
-        }
-
-        // İkonografi konusu bağlantısı
-        if let konu {
-            Button {
-                let hedef = "#/konu/\(SiteYazisi.uriBileseni(konu.id))"
-                kapat()
-                if let konuSecildi {
-                    konuSecildi(konu.id)
-                } else {
-                    Gezgin.shared.git(hedef)
-                }
-            } label: {
-                Text("Konu: \(konu.ad) →")
-                    .font(.system(size: 13.5, weight: .medium))
-                    .foregroundStyle(GoruntuleyiciTema.murekkep)
-                    .underline()
+        let sayfaUrl = GorselAdresleri.url(gorsel.map { etkinBaglam.gorselAdresleri.sayfa($0) } ?? "")
+        VStack(alignment: .leading, spacing: 0) {
+            sanatciSatiri(sanatciAdi, susle: false)
+            Text(eser.gorunenAd)
+                .font(TonYazi.news(27, italik: true, stil: .title1))
+                .tracking(-0.5)
+                .foregroundStyle(Renk.fildisi)
+                .padding(.top, 10).padding(.bottom, 4)
+                .accessibilityAddTraits(.isHeader)
+            let ust = [ozgun != eser.gorunenAd ? ozgun : "", eser.tarih].filter { !$0.isEmpty }.joined(separator: " · ")
+            if !ust.isEmpty {
+                Text(ust).font(TonYazi.news(16, italik: true)).foregroundStyle(altin)
+                    .padding(.top, 6).padding(.bottom, 15)
             }
-            .buttonStyle(.plain)
-            .padding(.top, 2)
-        }
-
-        // Kaynak satırı + büyük kopya + kaynak sayfası + sıra
-        HStack(spacing: 4) {
-            let parcalar: [String] = [
-                kaynakMetni,
-                devasaKaynagi.isEmpty ? "" : "büyük kopya: \(devasaKaynagi) · CC0",
-                eserler.count > 1 ? "\(sira + 1) / \(eserler.count)" : "",
-            ].filter { !$0.isEmpty }
-
-            Text(parcalar.joined(separator: " · "))
-                .font(.system(size: 12.5))
-                .foregroundStyle(GoruntuleyiciTema.ikincilMurekkep)
-
+            if let ek = kunyeEkleri[eser.anahtar], !ek.isEmpty {
+                Text(ek).font(TonYazi.outfit(14)).foregroundStyle(Renk.kucuk).padding(.bottom, 12)
+                    .accessibilityIdentifier("goruntuleyici-kunye-eki")
+            }
+            if !notMetni.isEmpty {
+                Text(notMetni).font(TonYazi.news(18)).lineSpacing(18 * 0.3).foregroundStyle(Renk.metin)
+            }
+            HStack(spacing: 18) {
+                if simdikiHikaye != nil {
+                    metinBaglantisi("Hikâyesi", simge: "book") {
+                        withAnimation(.easeOut(duration: 0.25)) { hikayeAcik = true }
+                    }
+                }
+                if !gizli && SesOzelligi.acik {
+                    metinBaglantisi("Dinleyerek bak", simge: "headphones") { dinleAcik = true }
+                }
+            }
+            .padding(.top, notMetni.isEmpty ? 0 : 8)
+            if let konu {
+                metinBaglantisi("Konu: \(konu.ad)", simge: "arrow.right") {
+                    let hedef = "#/konu/\(SiteYazisi.uriBileseni(konu.id))"
+                    kapat()
+                    if let konuSecildi { konuSecildi(konu.id) } else { Gezgin.shared.git(hedef) }
+                }
+            }
+            Rectangle().fill(Color(RGBA(css: "#dfcba038")!)).frame(height: 1).padding(.top, 19).padding(.bottom, 12)
+            let alt = [eser.muze, akimAdi].filter { !$0.isEmpty }.joined(separator: " · ")
+            if !alt.isEmpty { Text(alt).font(TonYazi.outfit(14)).foregroundStyle(Renk.kucuk) }
+            let kaynak = [kaynakMetni, devasaKaynagi.isEmpty ? "" : "büyük kopya: \(devasaKaynagi) · CC0",
+                          eserler.count > 1 ? "\(sira + 1) / \(eserler.count)" : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+            if !kaynak.isEmpty {
+                Text(kaynak).font(TonYazi.outfit(12.5)).foregroundStyle(Renk.kucuk.opacity(0.75)).padding(.top, 6)
+            }
             if let sayfaUrl {
-                Text("·")
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(GoruntuleyiciTema.ikincilMurekkep)
-
-                Button {
+                metinBaglantisi(gorsel?.k == "wikiart" ? "Eser sayfası" : "Kaynak sayfası", simge: "arrow.up.right") {
                     openURL(sayfaUrl)
-                } label: {
-                    Text(gorsel?.k == "wikiart" ? "eser sayfası" : "kaynak sayfası")
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(GoruntuleyiciTema.murekkep)
-                        .underline()
                 }
-                .buttonStyle(.plain)
             }
         }
-        .padding(.top, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func eylemSatiri(eser: Eser, gorsel: Gorsel?) -> some View {
-        HStack(spacing: 8) {
-            if let ayrinti = simdikiAyrinti {
-                Button {
-                    incelemeBaslat(ayrinti)
-                } label: {
-                    Text("İncele · \(ayrinti.noktalar.count) nokta")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(GoruntuleyiciTema.murekkep)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(GoruntuleyiciTema.zemin))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(GoruntuleyiciTema.kenar, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
+    private func metinBaglantisi(_ t: String, simge: String, _ eylem: @escaping () -> Void) -> some View {
+        Button(action: eylem) {
+            HStack(spacing: 6) {
+                Text(t).font(TonYazi.outfit(14))
+                Image(systemName: simge).font(.system(size: 12, weight: .light))
             }
-
-            if simdikiHikaye != nil {
-                Button {
-                    withAnimation(.easeOut(duration: 0.25)) {
-                        hikayeAcik.toggle()
-                    }
-                } label: {
-                    Text("Hikâyesi")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(GoruntuleyiciTema.murekkep)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(GoruntuleyiciTema.zemin))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(GoruntuleyiciTema.kenar, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-            }
-
-            Spacer()
-
-            if !gizli && SesOzelligi.acik {
-                // Y1: yer varsa yazıyla, yoksa yalnız simge
-                Button {
-                    dinleAcik = true
-                } label: {
-                    ViewThatFits(in: .horizontal) {
-                        Label("Dinleyerek bak", systemImage: "headphones").padding(.horizontal, 14)
-                        Image(systemName: "headphones").frame(width: 44)
-                    }
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(GoruntuleyiciTema.murekkep)
-                    .frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(GoruntuleyiciTema.zemin))
-                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(GoruntuleyiciTema.kenar, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Dinleyerek bak")
-            }
-
-            Button {
-                withAnimation(.easeOut(duration: 0.18)) {
-                    bildirMenuAcik.toggle()
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(GoruntuleyiciTema.murekkep)
-                    .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(GoruntuleyiciTema.zemin))
-                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(GoruntuleyiciTema.kenar, lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Bu görsel hatalı mı?")
+            .foregroundStyle(altin)
+            .frame(minHeight: 42)
+            .contentShape(Rectangle())
         }
-        .padding(.top, 4)
+        .buttonStyle(.plain)
     }
 
-    private func bildirMenusu(eser: Eser, gorsel: Gorsel?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Divider().overlay(GoruntuleyiciTema.kenar)
-
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .leading)], alignment: .leading, spacing: 8) {
-                ForEach(BildirimKurallari.nedenler, id: \.self) { neden in
+    /// Ayrıntı kipi: "Sanatçı · 2 / 6", ayrıntının adı ve metni; altta geri ve "Sonraki ayrıntı" / "Esere dön"
+    @ViewBuilder private func ayrintiPaneli(eser: Eser) -> some View {
+        if let k = etkinInceleme, k.noktalar.indices.contains(incelemeSira) {
+            let n = k.noktalar[incelemeSira]
+            let son = incelemeSira == k.noktalar.count - 1
+            VStack(alignment: .leading, spacing: 0) {
+                Text("\(sanatciAdi) · \(incelemeSira + 1) / \(k.noktalar.count)".uppercased(with: Locale(identifier: "tr_TR")))
+                    .font(TonYazi.outfit(12, agirlik: 500)).tracking(2.2).foregroundStyle(altin)
+                Text(n.ad)
+                    .font(TonYazi.news(29, italik: true, stil: .title1))
+                    .tracking(-0.5)
+                    .foregroundStyle(Renk.fildisi)
+                    .padding(.top, 12).padding(.bottom, 9)
+                    .accessibilityAddTraits(.isHeader)
+                Text(n.metin).font(TonYazi.news(18)).lineSpacing(18 * 0.3).foregroundStyle(Renk.metin)
+                HStack {
                     Button {
-                        Task { await nedenSec(neden: neden, eser: eser, gorsel: gorsel) }
+                        if incelemeSira > 0 { noktayaGit(incelemeSira - 1) } else { anaya() }
                     } label: {
-                        Text(neden)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(GoruntuleyiciTema.murekkep)
-                            .underline(color: GoruntuleyiciTema.yanlisIkon)
-                            .frame(minHeight: 38, alignment: .leading)
+                        Image(systemName: "chevron.left").font(.system(size: 18, weight: .light))
+                            .foregroundStyle(Renk.fildisi).frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Geri")
+                    Spacer()
+                    Button {
+                        if son { anaya() } else { noktayaGit(incelemeSira + 1) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text(son ? "Esere dön" : "Sonraki ayrıntı").font(TonYazi.outfit(15))
+                            Image(systemName: "chevron.right").font(.system(size: 15, weight: .light))
+                        }
+                        .foregroundStyle(altin)
+                        .frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
                 }
+                .padding(.top, 9)
+                .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.13)).frame(height: 1) }
+                .padding(.top, 17)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.top, 4)
+    }
+
+    /// Geliştirici: odak kipi (yönerge, durum, "Otomatiğe dön" ve "Bitti")
+    @ViewBuilder private func odakPaneli() -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !mesaj.isEmpty {
+                Text(mesaj).font(TonYazi.news(17)).foregroundStyle(Renk.metin)
+            }
+            odakSatiri()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - "⋯" yaprağı (`#sheet`)
+
+    @ViewBuilder
+    private func secenekYapragi(eser: Eser, gorsel: Gorsel?, adresler: GoruntuleyiciGorselAdresleri) -> some View {
+        ZStack(alignment: .bottom) {
+            Color.black.opacity(0.4).ignoresSafeArea()
+                .onTapGesture { yapragiKapat() }
+            VStack(spacing: 0) {
+                if bildirMenuAcik {
+                    ForEach(BildirimKurallari.nedenler, id: \.self) { neden in
+                        yaprakSatiri(neden, simge: "exclamationmark.triangle") {
+                            yapragiKapat()
+                            Task { await nedenSec(neden: neden, eser: eser, gorsel: gorsel) }
+                        }
+                    }
+                } else {
+                    yaprakSatiri("Yalnızca eseri göster", simge: "arrow.up.left.and.arrow.down.right") {
+                        yapragiKapat()
+                        withAnimation(.easeInOut(duration: 0.25)) { sadeGorunum = true }
+                    }
+                    if !gizli && SesOzelligi.acik {
+                        yaprakSatiri("Dinleyerek bak", simge: "headphones") { yapragiKapat(); dinleAcik = true }
+                    }
+                    if !gizli, let url = adresler.devasa ?? adresler.birincil {
+                        ShareLink(item: url) {
+                            yaprakEtiketi("Görseli paylaş", simge: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    yaprakSatiri("Bu görsel hatalı mı?", simge: "flag") {
+                        withAnimation(.easeOut(duration: 0.18)) { bildirMenuAcik = true }
+                    }
+                    if odakGorunur {
+                        yaprakSatiri("Odağı işaretle · Geliştirici", simge: "scope") { yapragiKapat(); odakBasla() }
+                    }
+                }
+                yaprakSatiri("Vazgeç", simge: "xmark", cizgisiz: true) { yapragiKapat() }
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 14)
+            .padding(.bottom, 24)
+            .background(
+                UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 22)
+                    .fill(Renk.yaprak)
+                    .ignoresSafeArea(edges: .bottom)
+            )
+            .transition(.move(edge: .bottom))
+        }
+    }
+
+    private func yaprakEtiketi(_ t: String, simge: String, cizgisiz: Bool = false) -> some View {
+        HStack(spacing: 15) {
+            Image(systemName: simge).font(.system(size: 17, weight: .light)).foregroundStyle(altin).frame(width: 22)
+            Text(t).font(TonYazi.outfit(15)).foregroundStyle(Renk.fildisi)
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) {
+            if !cizgisiz { Rectangle().fill(Color.white.opacity(0.13)).frame(height: 1) }
+        }
+    }
+
+    private func yaprakSatiri(_ t: String, simge: String, cizgisiz: Bool = false, _ eylem: @escaping () -> Void) -> some View {
+        Button(action: eylem) { yaprakEtiketi(t, simge: simge, cizgisiz: cizgisiz) }
+            .buttonStyle(.plain)
+    }
+
+    private func yapragiKapat() {
+        withAnimation(.easeOut(duration: 0.2)) {
+            yaprakAcik = false
+            bildirMenuAcik = false
+        }
+    }
+
+    private func goster(_ metin: String) {
+        bildirimIsi?.cancel()
+        withAnimation(.easeOut(duration: 0.2)) { bildirim = metin }
+        UIAccessibility.post(notification: .announcement, argument: metin)
+        bildirimIsi = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1450))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.25)) { bildirim = nil }
+        }
     }
 
     // MARK: - Etkileşimler ve jestler
-
-    /// Z22b: tablonun sığacağı alan. Kart görünürken üst çubuğun altı ile kartın üstü arası (kart sahnenin yarısından
-    /// büyükse yarısı: tablo hiç kaybolmaz); sade görünümde, incelemede ve kart ölçülmeden önce bütün sahne.
-    private func tabloPayi(_ sahne: CGSize) -> (ust: CGFloat, alt: CGFloat) {
-        guard !sadeGorunum, etkinInceleme == nil, altKartBoyu > 0, sahne.height > 0 else { return (0, 0) }
-        let ust = max(0, min(ustCubukCercevesi.maxY + 6, sahne.height * 0.2))
-        return (ust, min(altKartBoyu + 6, sahne.height * 0.5))
-    }
-
-    private func tabloSahnesi(_ sahne: CGSize) -> CGSize {
-        let p = tabloPayi(sahne)
-        return CGSize(width: sahne.width, height: max(120, sahne.height - p.ust - p.alt))
-    }
-
-    private func tabloDikeyPayi(_ sahne: CGSize) -> CGFloat {
-        let p = tabloPayi(sahne)
-        return (p.ust - p.alt) / 2
-    }
 
     private func sigdirBoyutu(sahne: CGSize, oran: Double) -> CGSize {
         guard sahne.width > 0, sahne.height > 0 else { return CGSize(width: 320, height: 320) }
@@ -690,14 +897,18 @@ public struct Goruntuleyici: View {
         )
     }
 
+    /// Çimdik: ana ve sade kipte (ana kipte sade görünüme geçer); bilgi ve ayrıntıda kapalı
     private func yakinlastirmaJesti(taban: CGSize, sahne: CGSize) -> some Gesture {
         MagnificationGesture()
             .onChanged { deger in
+                guard kip == .ana || kip == .sade else { return }
+                if kip == .ana { withAnimation(.easeInOut(duration: 0.25)) { sadeGorunum = true } }
                 let yeni = min(CGFloat(GoruntuleyiciKurallari.enBuyukOlcek), max(1.0, sonOlcek * deger))
                 olcek = yeni
                 kayma = kaymaSinirla(sonKayma, olcek: yeni, taban: taban, sahne: sahne)
             }
             .onEnded { _ in
+                guard kip == .sade else { return }
                 if olcek <= 1.02 {
                     sifirla(animasyonlu: true)
                 } else {
@@ -708,31 +919,49 @@ public struct Goruntuleyici: View {
             }
     }
 
+    /// Sürükleme: yakınken resmi taşır; küçükken yana kaydırmak sıradaki eseri (ayrıntıda sıradaki ayrıntıyı) açar,
+    /// ana kipte yukarı "Eser hakkında", aşağı kapatır (bilgi ve ayrıntıda esere döner)
     private func kaydirmaJesti(taban: CGSize, sahne: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 10)
             .onChanged { deger in
                 let dx = deger.translation.width
                 let dy = deger.translation.height
+                if kip == .ayrinti || kip == .bilgi || kip == .odak { return }
                 if olcek > 1.01 {
                     let aday = CGSize(width: sonKayma.width + dx, height: sonKayma.height + dy)
                     kayma = kaymaSinirla(aday, olcek: olcek, taban: taban, sahne: sahne)
                 } else if dy > 0 && abs(dy) > abs(dx) {
                     asagiCekme = dy
-                    kayma = CGSize(width: dx * 0.7, height: dy + dinlenmeKaymasi.height)
+                    kayma = CGSize(width: dx * 0.7, height: dy)
                 } else {
                     asagiCekme = 0
-                    kayma = CGSize(width: dx, height: max(0, dy) * 0.6 + dinlenmeKaymasi.height)
+                    kayma = CGSize(width: dx, height: max(0, dy) * 0.6)
                 }
             }
             .onEnded { deger in
                 let dx = deger.translation.width
                 let dy = deger.translation.height
+                let yatay = abs(dx) > 50 && abs(dx) > abs(dy) * 1.25
+                switch kip {
+                case .ayrinti:
+                    if yatay, let k = etkinInceleme {
+                        let n = incelemeSira + (dx < 0 ? 1 : -1)
+                        if k.noktalar.indices.contains(n) { noktayaGit(n) }
+                    } else if dy > 58 { anaya() }
+                    return
+                case .bilgi:
+                    if dy > 58 { anaya() }
+                    return
+                case .odak:
+                    return
+                default: break
+                }
                 if olcek > 1.01 {
                     withAnimation(.easeOut(duration: 0.2)) {
                         kayma = kaymaSinirla(kayma, olcek: olcek, taban: taban, sahne: sahne)
                         sonKayma = kayma
                     }
-                } else if abs(dx) > 60 && abs(dx) > abs(dy) {
+                } else if yatay {
                     if dx > 0 && sira == 0 {
                         kapat()
                     } else {
@@ -740,26 +969,50 @@ public struct Goruntuleyici: View {
                     }
                 } else if dy > 120 && abs(dy) > abs(dx) {
                     kapat()
+                } else if dy < -58 && kip == .ana && !gizli {
+                    withAnimation(.easeOut(duration: 0.2)) { kayma = .zero; sonKayma = .zero; asagiCekme = 0 }
+                    bilgiyeGec()
                 } else {
                     withAnimation(.easeOut(duration: 0.2)) {
                         asagiCekme = 0
-                        kayma = dinlenmeKaymasi
-                        sonKayma = kayma
+                        kayma = .zero
+                        sonKayma = .zero
                     }
                 }
             }
     }
 
-    private func ciftDokunus(taban: CGSize, sahne: CGSize) {
+    /// Tek dokunuş: odak kipinde nokta; bilgi ve ayrıntıda esere dönüş; öbür kiplerde sade görünüm aç/kapa
+    private func tekDokunus(_ konum: CGPoint, taban: CGSize, sahne: CGSize) {
+        if odakModu {
+            odakIsaretle(konum, taban: taban, sahne: sahne)
+            return
+        }
+        switch kip {
+        case .bilgi, .ayrinti: anaya()
+        default:
+            withAnimation(.easeInOut(duration: 0.25)) {
+                sadeGorunum.toggle()
+                if !sadeGorunum { sifirla(animasyonlu: false) }
+            }
+        }
+    }
+
+    /// Çift dokunuş: dokunulan yere 2,5 kat (sade görünümde); yakınken tümüne döner
+    private func ciftDokunus(_ konum: CGPoint, taban: CGSize, sahne: CGSize) {
+        guard kip == .ana || kip == .sade else { return }
         if olcek > 1.01 {
             sifirla(animasyonlu: true)
-        } else {
-            withAnimation(.easeOut(duration: 0.25)) {
-                olcek = 2.5
-                sonOlcek = 2.5
-                kayma = kaymaSinirla(.zero, olcek: 2.5, taban: taban, sahne: sahne)
-                sonKayma = kayma
-            }
+            return
+        }
+        let s: CGFloat = 2.5
+        let d = CGSize(width: konum.x - sahne.width / 2, height: konum.y - sahne.height / 2)
+        withAnimation(.easeOut(duration: 0.3)) {
+            sadeGorunum = true
+            olcek = s
+            sonOlcek = s
+            kayma = kaymaSinirla(CGSize(width: -d.width * s, height: -d.height * s), olcek: s, taban: taban, sahne: sahne)
+            sonKayma = kayma
         }
     }
 
@@ -798,16 +1051,15 @@ public struct Goruntuleyici: View {
         dismiss()
     }
 
-    // MARK: - Rehberli inceleme (`js/ayrinti.js`)
+    // MARK: - Ayrıntılar (`inspect`)
 
     private func incelemeBaslat(_ kayit: AyrintiKaydi) {
         bildirMenuAcik = false
-        mesaj = ""
+        yaprakAcik = false
+        bilgiAcik = false
         etkinInceleme = kayit
-        incelemeSira = -1
-        kartKapali = false
-        genelBakisTy = 0
-        genelBakisaGec()
+        noktayaGit(bekleyenNokta ?? 0)
+        bekleyenNokta = nil
     }
 
     private func incelemeBitir(geriDon: Bool) {
@@ -815,27 +1067,23 @@ public struct Goruntuleyici: View {
         kameraGorevi = nil
         etkinInceleme = nil
         incelemeSira = -1
-        kartKapali = false
-        genelBakisTy = 0
-        // site: `if (geri && (olcek > 1 || ty))`: genel bakışın kayması da geri alınır
         if geriDon && (olcek > 1.01 || kayma != .zero) {
             sifirla(animasyonlu: !hareketAz)
         }
     }
 
-    private func noktayaGit(_ hedefSira: Int, taban: CGSize, sahne: CGSize, gorsel: Gorsel?) {
-        guard let inceleme = etkinInceleme,
-              hedefSira >= 0, hedefSira < inceleme.noktalar.count else { return }
-        incelemeSira = hedefSira
-        if !hareketAz { kartAdimi += 1 }
-        // Kamera kartın yeni boyuna göre kurulur: kartın yeni yazısı yerleşsin diye bir kare beklenir
-        kamerayiKur { noktaKamerasi(hedefSira, taban: taban, sahne: sahne, gorsel: gorsel) }
+    private func noktayaGit(_ hedefSira: Int) {
+        guard let inceleme = etkinInceleme, inceleme.noktalar.indices.contains(hedefSira) else { return }
+        withAnimation(hareketAz ? nil : hareketEgri) { incelemeSira = hedefSira }
+        // Panelin yeni boyu yerleşsin diye kamera bir kare sonra kurulur (sahne boyu değişince yeniden kurulur)
+        kamerayiKur { noktaKamerasi(hedefSira, gorsel: simdikiGorsel) }
     }
 
-    /// İş 180: kamera ayrıntıyı kartın ve düğmelerin dışındaki boşluğa sığdırır (`noktaOdagi(..., { alan: kartPayi() })`)
-    private func noktaKamerasi(_ hedefSira: Int, taban: CGSize, sahne: CGSize, gorsel: Gorsel?) {
+    /// Kamera ayrıntıyı alt panelin üstündeki sahneye sığdırır (yazı tabloyu örtmez); 0,95 sn
+    private func noktaKamerasi(_ hedefSira: Int, gorsel: Gorsel?) {
         guard let inceleme = etkinInceleme, hedefSira == incelemeSira,
-              hedefSira >= 0, hedefSira < inceleme.noktalar.count else { return }
+              inceleme.noktalar.indices.contains(hedefSira) else { return }
+        let taban = sonTaban, sahne = sonSahne
         let nokta = inceleme.noktalar[hedefSira]
         let devasaVar = !(gorsel.map { etkinBaglam.gorselAdresleri.devasaUrl($0) } ?? "").isEmpty
         let kaynakBoyut = devasaVar ? max(dogalUzunKenar, 4096.0) : dogalUzunKenar
@@ -850,10 +1098,9 @@ public struct Goruntuleyici: View {
             taban: (Double(taban.width), Double(taban.height)),
             sahne: (Double(sahne.width), Double(sahne.height)),
             enCok: enCok,
-            alan: kartPayi(sahne: sahne)
+            alan: IncelemeAlani(ust: 6, alt: 6)
         ) {
-            // Hareket azaltılmışsa kamera anında geçer (`hareketAz() ? 0 : 560`)
-            withAnimation(hareketAz ? nil : IncelemeTema.kameraEgri) {
+            withAnimation(hareketAz ? nil : .timingCurve(0.22, 0.7, 0.23, 1, duration: 0.95)) {
                 olcek = CGFloat(odak.olcek)
                 sonOlcek = CGFloat(odak.olcek)
                 kayma = CGSize(width: odak.tx, height: odak.ty)
@@ -863,130 +1110,40 @@ public struct Goruntuleyici: View {
         }
     }
 
-    /// İş 180 `genelBakis`: tablo ölçek 1'de, alttaki kartın üstünde kalan boşluğa doğru kayar (sahneden çıkmadan)
-    private func genelBakisaGec() {
-        kamerayiKur {
-            guard etkinInceleme != nil, incelemeSira < 0 else { return }
-            if !hareketAz { kartAdimi += 1 }
-            let ty = AyrintiKurallari.genelBakisKaymasi(
-                alan: kartPayi(sahne: sonSahne),
-                sahneYuksekligi: Double(sonSahne.height),
-                resimYuksekligi: Double(sonTaban.height)
-            )
-            genelBakisTy = CGFloat(ty)
-            withAnimation(hareketAz ? nil : .easeOut(duration: 0.25)) {
-                olcek = 1.0
-                sonOlcek = 1.0
-                kayma = CGSize(width: 0, height: genelBakisTy)
-                sonKayma = kayma
-                asagiCekme = 0
-            }
-        }
-    }
-
-    /// Kartın ve düğmelerin ölçüsü bir sonraki çizimde belli olur; kamera ondan sonra kurulur. Yeni istek eskisini iptal eder.
+    /// Ölçüler bir sonraki çizimde belli olur; kamera ondan sonra kurulur. Yeni istek eskisini iptal eder.
     private func kamerayiKur(_ islem: @escaping @MainActor () -> Void) {
         kameraGorevi?.cancel()
         kameraGorevi = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 50_000_000)
+            try? await Task.sleep(nanoseconds: 60_000_000)
             guard !Task.isCancelled else { return }
             islem()
         }
     }
 
-    /// Başlığa dokununca yazı kapanır/açılır; açık ayrıntıda kamera yeni boşluğa göre yeniden yerleşir
-    private func kartiKatla() {
-        kartKapali.toggle()
-        if incelemeSira >= 0 {
-            noktayaGit(incelemeSira, taban: sonTaban, sahne: sonSahne, gorsel: simdikiGorsel)
-        } else {
-            genelBakisaGec()
-        }
-    }
-
-    // MARK: - İş 180: yazı kartı katmanı
-
-    static let sahneAlani = "gorSahne"
-
     /// Site `hareketAz()`: sistemin "Hareketi azalt"ı ya da sitenin hareket ayarı
     private var hareketAz: Bool { azHareket || TemaDeposu.shared.ayar.hareketAzaltilmis }
 
-    private var seciliNokta: AyrintiNoktasi? {
-        guard let k = etkinInceleme, incelemeSira >= 0, incelemeSira < k.noktalar.count else { return nil }
-        return k.noktalar[incelemeSira]
-    }
 
-    /// Sürükleme bırakılınca tablonun döndüğü yer: genel bakışta kartın üstündeki boşluk, yoksa orta
-    private var dinlenmeKaymasi: CGSize {
-        etkinInceleme != nil && incelemeSira < 0 ? CGSize(width: 0, height: genelBakisTy) : .zero
-    }
-
-    /// `kartPayi()`: kartın ve düğmelerin sahnede kapladığı pay (+12 ara). Kart üstteyse üstte kart, altta düğmeler;
-    /// alttaysa üstte kapat düğmesi, altta kart ile düğmelerin üstte olanı.
-    private func kartPayi(sahne: CGSize) -> IncelemeAlani {
-        let ara: CGFloat = 12
-        let h = sahne.height
-        let ust = max(0, ustCubukCercevesi.maxY)
-        let dugmeUst = dugmeCercevesi.height > 0 ? dugmeCercevesi.minY : h
-        let kartVar = kartCercevesi.height > 0
-        if AyrintiKurallari.kartUstte(seciliNokta) {
-            return IncelemeAlani(
-                ust: Double(max(ust, kartVar ? kartCercevesi.maxY : 0) + ara),
-                alt: Double(max(0, h - dugmeUst) + ara)
-            )
+/// Eser.html `lens`: büyüteç, sapı ve camın içinde dört köşeli parıltı (28 × 28 görünüm kutusu)
+private struct MercekSimgesi: View {
+    var body: some View {
+        Canvas { c, boy in
+            let k = boy.width / 28
+            var halka = Path(ellipseIn: CGRect(x: (11 - 8.4) * k, y: (11 - 8.4) * k, width: 16.8 * k, height: 16.8 * k))
+            halka.move(to: CGPoint(x: 17 * k, y: 17 * k)); halka.addLine(to: CGPoint(x: 25 * k, y: 25 * k))
+            halka.move(to: CGPoint(x: 18 * k, y: 19 * k)); halka.addLine(to: CGPoint(x: 23 * k, y: 24 * k))
+            c.stroke(halka, with: .foreground, style: StrokeStyle(lineWidth: 1.4 * k, lineCap: .round, lineJoin: .round))
+            var p = Path()
+            p.move(to: CGPoint(x: 11 * k, y: 5 * k))
+            p.addQuadCurve(to: CGPoint(x: 17 * k, y: 11 * k), control: CGPoint(x: 11.5 * k, y: 10.5 * k))
+            p.addQuadCurve(to: CGPoint(x: 11 * k, y: 17 * k), control: CGPoint(x: 11.5 * k, y: 11.5 * k))
+            p.addQuadCurve(to: CGPoint(x: 5 * k, y: 11 * k), control: CGPoint(x: 10.5 * k, y: 11.5 * k))
+            p.addQuadCurve(to: CGPoint(x: 11 * k, y: 5 * k), control: CGPoint(x: 10.5 * k, y: 10.5 * k))
+            c.fill(p, with: .foreground)
         }
-        return IncelemeAlani(
-            ust: Double(ust + ara),
-            alt: Double(max(0, h - min(kartVar ? kartCercevesi.minY : h, dugmeUst)) + ara)
-        )
+        .accessibilityHidden(true)
     }
-
-    /// Kart tek örnek: ayrıntı alttaysa üste (`.yukari`: üst çubuğun 12 altı), değilse düğmelerin 14 üstüne yaslanır.
-    /// Her adımda 0.45 s bekleyip 14 px aşağıdan süzülerek belirir.
-    @ViewBuilder
-    private func incelemeKatmani(_ kayit: AyrintiKaydi, eser: Eser, gorsel: Gorsel?, taban: CGSize, sahne: CGSize) -> some View {
-        let ustte = AyrintiKurallari.kartUstte(seciliNokta)
-        ZStack(alignment: ustte ? .top : .bottom) {
-            Color.clear
-
-            IncelemeKarti(
-                kayit: kayit,
-                sira: incelemeSira,
-                eserAdi: eser.gorunenAd.isEmpty ? kayit.baslik : eser.gorunenAd,
-                kapali: kartKapali,
-                katla: kartiKatla
-            )
-            .keyframeAnimator(initialValue: KartGelisi(), trigger: kartAdimi) { icerik, d in
-                icerik.opacity(d.opaklik).offset(y: d.y)
-            } keyframes: { _ in
-                KeyframeTrack(\.opaklik) {
-                    MoveKeyframe(0)
-                    LinearKeyframe(0, duration: 0.45)
-                    CubicKeyframe(1, duration: 0.9)
-                }
-                KeyframeTrack(\.y) {
-                    MoveKeyframe(14)
-                    LinearKeyframe(14, duration: 0.45)
-                    CubicKeyframe(0, duration: 0.9)
-                }
-            }
-            .sahneCercevesi(Self.sahneAlani, $kartCercevesi)
-            .frame(maxWidth: 560)
-            .padding(.top, ustte ? 66 : 0)
-            .padding(.bottom, ustte ? 0 : 60 + 14 + 22)
-        }
-        .padding(.horizontal, 16)
-        .overlay(alignment: .bottom) {
-            IncelemeDugmeleri(kayit: kayit, sira: incelemeSira, hareketAz: hareketAz) { k in
-                noktayaGit(k, taban: taban, sahne: sahne, gorsel: gorsel)
-            }
-            .sahneCercevesi(Self.sahneAlani, $dugmeCercevesi)
-            .frame(maxWidth: 560)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 22)
-        }
-    }
-
+}
     // MARK: - Veri yükleme, koleksiyon ve bildirimler
 
     private func verileriYukle() async {
@@ -1020,6 +1177,7 @@ public struct Goruntuleyici: View {
         bildirMenuAcik = false
         mesaj = ""
         hikayeAcik = false
+        bilgiAcik = false
         if etkinInceleme != nil {
             incelemeBitir(geriDon: false)
         }
@@ -1040,11 +1198,11 @@ public struct Goruntuleyici: View {
                 yeniDurum = KoleksiyonKurallari.degistir(&il, eser: eser, tarih: bugun)
             }
             koleksiyonda = yeniDurum
-            mesaj = yeniDurum ? "Koleksiyonuna eklendi." : "Koleksiyonundan çıkarıldı."
+            goster(yeniDurum ? "Koleksiyona eklendi" : "Koleksiyondan çıkarıldı")
         } catch {
             // Site köprüsü henüz hazır değilse yerel durumu güncelle
             koleksiyonda.toggle()
-            mesaj = koleksiyonda ? "Koleksiyonuna eklendi." : "Koleksiyonundan çıkarıldı."
+            goster(koleksiyonda ? "Koleksiyona eklendi" : "Koleksiyondan çıkarıldı")
         }
     }
 
@@ -1068,12 +1226,12 @@ public struct Goruntuleyici: View {
         if neden == "Kötü görsel" {
             if let sonraki {
                 zorlananGorsel = sonraki
-                mesaj = "Başka bir görsele geçildi."
+                goster("Başka bir görsele geçildi")
             } else {
-                mesaj = "Bu eserin başka görseli yok; pekiştirmede gösterilmeyecek."
+                goster("Başka görseli yok; pekiştirmede çıkmayacak")
             }
         } else {
-            mesaj = "Bildirildi: bu eser artık pekiştirmede çıkmayacak."
+            goster("Bildirildi: pekiştirmede çıkmayacak")
         }
     }
 }
@@ -1174,7 +1332,7 @@ extension Goruntuleyici {
     private func resimCercevesi(taban: CGSize, sahne: CGSize) -> CGRect {
         let s = olcek * CGFloat(1.0 - cekOrani * 0.45)
         let w = taban.width * s, h = taban.height * s
-        return CGRect(x: sahne.width / 2 + kayma.width - w / 2, y: sahne.height / 2 + kayma.height + tabloDikeyPayi(sahne) - h / 2,
+        return CGRect(x: sahne.width / 2 + kayma.width - w / 2, y: sahne.height / 2 + kayma.height - h / 2,
                       width: w, height: h)
     }
 
@@ -1210,10 +1368,4 @@ private extension Ilerleme {
     init(hamBos: Bool) {
         try! self.init(json: .nesne(.bos))
     }
-}
-
-/// `.gor-inc-kart.gel` (İş 180): kartın her adımda süzülerek belirmesi
-private struct KartGelisi {
-    var opaklik: Double = 1
-    var y: CGFloat = 0
 }

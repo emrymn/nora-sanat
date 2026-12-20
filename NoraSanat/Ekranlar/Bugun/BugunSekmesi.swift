@@ -32,6 +32,11 @@ struct BugunSekmesi: View {
   @State private var acilan: Acilis?
   /// Dikey kaydırma konumu (biyografi ve sekme çubuğu için; sahne kendi konumunu doğrudan okur)
   @State private var kayma = 0.0
+  /// Z23: kaydırmanın anlık konumu (yaslanma bırakılan yerden hesaplar; `kayma` ile aynı, sınıf olduğu için davranış
+  /// her zaman son değeri okur)
+  @State private var anlik = BugunAnlikKayma()
+  /// Z23: başa dönüşte örtü (kamera bütün ayrıntılardan hızla geçmesin diye kaydırma örtünün arkasında olur)
+  @State private var basaOrtu = 0.0
   @State private var yonKaymasi = 0.0
   @State private var asagi = true
   @State private var notBoylari: [Int: Double] = [:]
@@ -241,6 +246,7 @@ struct BugunSekmesi: View {
           BugunKagidi(
             s: s, depo: depo, d: d, W: W, H: H, yan: yan, durgun: durgun,
             ad: { AdOkuyucu.shared.oku(id: s.tablo.sanatciId, ad: s.tablo.sanatci, kunye: depo.kunye) },
+            sanatciAc: { sanatciSayfasi(s) },
             eserAc: { acilan = .eser($0) }
           )
           .padding(.top, -sahne.bindirme)
@@ -250,7 +256,7 @@ struct BugunSekmesi: View {
           BugunSeckisi(
             s: s, depo: depo, W: W, yan: yan, altPay: BugunTonu.galeriAlti(altGuvenli: ekranAlti),
             eserAc: { acilan = .eser($0) },
-            tamami: { git("#/sanatci/" + s.tablo.sanatciId + "/eserler", .galeri) },
+            tamami: { git("#/sanatci/" + s.tablo.sanatciId + "/eserler", .galeri, donus: true) },
             basa: { kaydirGit("bas", kaydir) },
             menu: { menu = true }
           )
@@ -260,9 +266,10 @@ struct BugunSekmesi: View {
       }
       .scrollIndicators(.hidden)
       // Bir kaydırmada en çok bir not (Emre: "yanlışlıkla iki sayfa iniyor")
-      .scrollTargetBehavior(BugunAdimDavranisi(sahne: sahne))
+      .scrollTargetBehavior(BugunAdimDavranisi(sahne: sahne, anlik: anlik))
       .modifier(BugunKaymaIzi(icerik: false) { kaydi($0, sahne) })
       .background(TonRenk.komur)
+      .overlay { TonRenk.komur.opacity(basaOrtu).ignoresSafeArea().allowsHitTesting(basaOrtu > 0) }
       .onChange(of: hedefBolum) { _, hedef in
         guard let hedef else { return }
         hedefBolum = nil
@@ -307,6 +314,7 @@ struct BugunSekmesi: View {
   }
 
   private func kaydi(_ y: Double, _ sahne: BugunSahnesi) {
+    anlik.y = y
     if abs(y - yonKaymasi) > 6 {
       asagi = y > yonKaymasi
       yonKaymasi = y
@@ -320,9 +328,33 @@ struct BugunSekmesi: View {
   private func kaydirGit(_ hedef: String, _ kaydir: ScrollViewProxy) {
     if durgun {
       kaydir.scrollTo(hedef, anchor: .top)
+    } else if hedef == "bas", kayma > adimBoyu * 1.5 {
+      basaDon(kaydir)
     } else {
       withAnimation(.easeInOut(duration: 0.9)) { kaydir.scrollTo(hedef, anchor: .top) }
     }
+  }
+
+  /// Z23 (Emre: "Bugün tuşuna basınca animasyonlu şekilde yukarı çıksın, bütün sayfaları aşırı hızlı geçiyor"):
+  /// sayfa 0,28 sn'de koyulaşır, örtünün arkasında başa atlanır, kapak 0,55 sn'de yeniden belirir ve açılış yazısı oynar.
+  private func basaDon(_ kaydir: ScrollViewProxy) {
+    guard basaOrtu == 0 else { return }
+    withAnimation(.easeIn(duration: 0.28)) { basaOrtu = 1 }
+    Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(300))
+      var t = Transaction()
+      t.disablesAnimations = true
+      withTransaction(t) { kaydir.scrollTo("bas", anchor: .top) }
+      acilisBasladi = false
+      try? await Task.sleep(for: .milliseconds(60))
+      acilisiBaslat()
+      withAnimation(.easeOut(duration: 0.55)) { basaOrtu = 0 }
+    }
+  }
+
+  /// Z23: adına dokununca sanatçı sayfası; geri dönünce Bugün'e gelinir
+  private func sanatciSayfasi(_ s: BugunTablosu) {
+    git("#/sanatci/" + s.tablo.sanatciId, .galeri, donus: true)
   }
 
   private func sahneEylemi(_ e: BugunSahneGorunumu.Eylem, _ kaydir: ScrollViewProxy) {
@@ -330,6 +362,7 @@ struct BugunSekmesi: View {
     case .tamEkran: if depo.sayfa?.eser != nil { acilan = .resim }
     case .dinle: acilan = .dinle
     case .hayati: kaydirGit("hayat", kaydir)
+    case .sanatci: if let s = depo.sayfa { sanatciSayfasi(s) }
     case .gez: kaydirGit("adim1", kaydir)
     case .basa: kaydirGit("bas", kaydir)
     case .menu: menu = true
@@ -357,7 +390,7 @@ struct BugunSekmesi: View {
     l.append(.init(ad: "Paylaş") { paylas = PaylasIcerigi(s, depo: depo, adim: Int((kayma / max(1, adimBoyu)).rounded())) })
     // Uygulamanın öbür yerleri (önceki Bugün'ün bağlantıları)
     let tur = BugunTuru(adet: kabuk.calisRozeti)
-    l.append(.init(ad: "Sanatçı sayfası", ayrac: true) { git("#/sanatci/" + s.tablo.sanatciId, .galeri) })
+    l.append(.init(ad: "Sanatçı sayfası", ayrac: true) { sanatciSayfasi(s) })
     l.append(.init(ad: tur.adet > 0 ? "\(tur.baslik) · \(tur.alt)" : tur.baslik) { git(tur.adres, .calis) })
     if let e = s.eser, depo.baglam?.ayrinti(e) != nil { l.append(.init(ad: "İncele") { acilan = .incele }) }
     if let e = s.eser, depo.baglam?.hikaye(e) != nil { l.append(.init(ad: "Eserin hikâyesi") { acilan = .hikaye }) }
@@ -486,7 +519,9 @@ struct BugunSekmesi: View {
   }
   #endif
 
-  private func git(_ adres: String, _ sekme: Sekme) {
+  /// `donus`: açılan sayfadan geri çıkınca Bugün'e dönülür (Galeri'nin köküne değil)
+  private func git(_ adres: String, _ sekme: Sekme, donus: Bool = false) {
+    kabuk.donusSekmesi = donus ? .bugun : nil
     kabuk.sec(sekme)
     Gezgin.shared.git(adres)
   }
@@ -496,11 +531,19 @@ struct BugunSekmesi: View {
 /// biyografide kaydırma serbest.
 private struct BugunAdimDavranisi: ScrollTargetBehavior {
   let sahne: BugunSahnesi
+  let anlik: BugunAnlikKayma
   func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
     let enCok = max(0, Double(context.contentSize.height - context.containerSize.height))
-    let y = sahne.yaslanma(baslangic: Double(context.originalTarget.rect.minY), hedef: Double(target.rect.minY))
+    // Z23: başlangıç bırakılan yer (önceden sistemin önerdiği varıştı: fark hep 0 olduğundan hızlı bir savurma en yakın
+    // durağa, çoğu zaman geldiği yere geri dönüyordu; Emre: "hızlıca kaydırınca hareketi iptal ediyor")
+    let y = sahne.yaslanma(baslangic: anlik.y, hedef: Double(target.rect.minY))
     target.rect.origin.y = CGFloat(min(max(0, y), enCok))
   }
+}
+
+/// Z23: kaydırmanın son okunan konumu (ScrollTargetBehavior değer tipi; bırakış anındaki konumu buradan okur)
+final class BugunAnlikKayma {
+  var y = 0.0
 }
 
 /// Kaydırma konumu. iOS 18'de ScrollView'in kaydırma geometrisi doğrudan okunur (`icerik: false`, ScrollView'e

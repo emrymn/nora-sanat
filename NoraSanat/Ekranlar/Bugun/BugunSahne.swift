@@ -4,7 +4,7 @@ import NoraCekirdek
 import SwiftUI
 
 struct BugunSahneGorunumu: View {
-  enum Eylem { case tamEkran, dinle, hayati, gez, basa, menu, kaydet }
+  enum Eylem { case tamEkran, dinle, hayati, gez, basa, menu, kaydet, sanatci }
 
   let s: BugunTablosu
   let resim: UIImage
@@ -184,7 +184,7 @@ struct BugunSahneGorunumu: View {
     let eserSatiri = [s.tablo.eser, s.tablo.yil.map(String.init)].compactMap { $0 }.joined(separator: " · ")
     let eserBoyu = BugunTonu.eserSatiriBoyu(s.tablo.eser)
     return VStack(alignment: .leading, spacing: 0) {
-      Button { eylem(.hayati) } label: {
+      Button { eylem(.sanatci) } label: {
         Text(s.tablo.sanatci)
           .font(Font(adYazi)).tracking(-0.055 * ad)
           .tonSatir(adYazi, ad * 1.04)
@@ -194,7 +194,7 @@ struct BugunSahneGorunumu: View {
           .contentShape(Rectangle())
       }
       .accessibilityLabel(s.tablo.sanatci)
-      .accessibilityHint("Hayatına geç")
+      .accessibilityHint("Sanatçı sayfasını açar")
       .accessibilityAddTraits(.isHeader)
       if let imza {
         let boy = min(66, max(38, H * 0.06)), en = W * 0.44

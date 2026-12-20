@@ -12,6 +12,8 @@ struct BugunKagidi: View {
   let yan: Double
   let durgun: Bool
   let ad: () -> Void
+  /// Z23: ada dokununca sanatçı sayfası
+  let sanatciAc: () -> Void
   let eserAc: (Int) -> Void
 
   @State private var devamAcik = false
@@ -143,9 +145,13 @@ struct BugunKagidi: View {
       }
       .foregroundStyle(TonRenk.fildisi)
       .frame(maxWidth: .infinity, alignment: .leading)
+      .contentShape(Rectangle())
+      .onTapGesture(perform: sanatciAc)
       .accessibilityElement(children: .combine)
       .accessibilityLabel(s.tablo.sanatci)
-      .accessibilityAddTraits(.isHeader)
+      .accessibilityHint("Sanatçı sayfasını açar")
+      .accessibilityAddTraits([.isHeader, .isButton])
+      .accessibilityAction { sanatciAc() }
       if SesOzelligi.acik {
         Button(action: ad) {
           TonIkon(simge: .ses).foregroundStyle(TonRenk.vurgu)
