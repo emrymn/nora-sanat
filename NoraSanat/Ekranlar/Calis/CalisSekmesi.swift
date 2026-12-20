@@ -39,6 +39,17 @@ struct CalisSekmesi: View {
         return CalisAnaGorunumu.dersler(model, katalog: k, il: il).bugun?.akim
     }
 
+    /// Z22f: paketteki dönemde eski ders sayfası (Gör · Öğren · Ayırt et · Haritaya geç listesi) açılmaz; Çalış ana
+    /// sayfası o dönemle açılır (adımlar oradaki birimlerde). Pakette olmayan ders eski sayfayla sürer.
+    private func dersSayfasi(_ akim: String) {
+        if CalisPaketi.donem(akim) != nil {
+            kaydirHedefi = "donem:" + akim
+            gecis { altSayfa = .ana }
+        } else {
+            gecis { altSayfa = .ders(akim) }
+        }
+    }
+
     /// Z3m: `kapaklariDoldur`: `if (e && el === buyukKapak) ekranRengi(e, akimRenk(ders.akim))`; kapak yoksa renk değişmez
     private func dersRengi(_ akim: String?) -> (url: URL?, yedek: String?) {
         guard let akim, let k = model.katalog, let il = model.ilerleme,
@@ -76,7 +87,7 @@ struct CalisSekmesi: View {
                         model: model,
                         kaydirHedefi: $kaydirHedefi,
                         turBaslat: { kip, seviye in turBaslatIstegi(kip, seviye: seviye) },
-                        derseGit: { akim in gecis { altSayfa = .ders(akim) } },
+                        derseGit: { akim in dersSayfasi(akim) },
                         adimaGit: { akim, adim in gecis { altSayfa = .adim(akim, adim) } },
                         donemlereGit: { salonlaraIn in gecis { altSayfa = .donem(salonlaraIn: salonlaraIn) } },
                         adreseGit: { adreseGit($0) }
@@ -112,7 +123,7 @@ struct CalisSekmesi: View {
                         model: model,
                         akim: akim,
                         adim: adim,
-                        derseDon: { gecis { altSayfa = .ders(akim) } },
+                        derseDon: { dersSayfasi(akim) },
                         adimaGit: { yeni in gecis { altSayfa = .adim(akim, yeni) } },
                         adreseGit: { adreseGit($0) },
                         turBaslat: { kip, seviye in turBaslatIstegi(kip, seviye: seviye) }
@@ -292,7 +303,7 @@ struct CalisSekmesi: View {
                 } else if let adim = Self.ciAdimi(akim) {
                     gecis { altSayfa = .adim(akim, adim) }
                 } else {
-                    gecis { altSayfa = .ders(akim) }
+                    dersSayfasi(akim)
                 }
             }
         default:

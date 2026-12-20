@@ -247,7 +247,8 @@ Kullanıcı yeni bir Claude oturumunda şunu yazar: *"koordinasyon/ISLER.md'deki
 | Z22b | Ortak tam ekran (Atlas-Claude-Dore 03): tablo üst çubukla künye kartı arasına sığar, kitap · kanto · j/n | K | Z22a | 1 | birleşti (#151) |
 | Z22c | Çalış (Atlas-Claude-Dore 02): 24 dönemde paketin Gör'ü (67 eser · 355 ayrıntı), yeni Öğren (74 ders) ve Atölye (48 deneme) | K | Z6 | 1 | birleşti (#151) |
 | Z22d | Çalış ana sayfası (Atlas-Calis-Claude): yeni kapak, hall/folio/wave birimleri, kenar süsü, harita satırı, Günlük tekrar kartı | K | Z22c | 1 | birleşti (#157) |
-| Z22e | Çalış yalnız paketteki 24 dönem: Ekspresyonizm sonrası (Kübizm, Dada, Sürrealizm, Savaş sonrası figürasyon) Çalış'tan çıktı | K | Z22d | 1 | sürüyor |
+| Z22e | Çalış yalnız paketteki 24 dönem: Ekspresyonizm sonrası (Kübizm, Dada, Sürrealizm, Savaş sonrası figürasyon) Çalış'tan çıktı; kapakta Deneme hapı yok | K | Z22d | 1 | birleşti (#159) |
+| Z22f | Paketteki dönemde eski ders sayfası açılmaz: ana sayfa o dönemle açılır, kapak Gör'ü açar | K | Z22e | 1 | sürüyor |
 
 **Sekmeler ne zaman yerli olur:**
 - Galeri: G1 + G2 + G2b (görünüş) + G3 → **yerli (G3, #19)**

@@ -185,6 +185,12 @@ struct CalisAnaGorunumu: View {
                 .onChange(of: kaydirHedefi, initial: true) { _, hedef in
                     guard let hedef else { return }
                     kaydirHedefi = nil
+                    // Z22f: ders sayfasının yerine ana sayfa o dönemle açılır
+                    if hedef.hasPrefix("donem:") {
+                        seciliAkim = String(hedef.dropFirst(6))
+                        seciliAdim = nil
+                        return
+                    }
                     if hedef == "turlar" {
                         yaprak = 1
                         return
@@ -244,7 +250,9 @@ struct CalisAnaGorunumu: View {
         let krem = Color(red: 1, green: 248 / 255, blue: 233 / 255)
         return ZStack(alignment: .topLeading) {
             Button {
-                if d.acik && dokunma.gecerli() { derseGit(d.akim) }
+                // Z22f: paketteki dönemde kapak Gör'ü açar (eski ders sayfası yok)
+                guard d.acik && dokunma.gecerli() else { return }
+                if CalisPaketi.donem(d.akim) != nil { adimaGit(d.akim, .gor) } else { derseGit(d.akim) }
             } label: {
                 ZStack {
                     KapakUstu.zemin
@@ -262,7 +270,7 @@ struct CalisAnaGorunumu: View {
             .buttonStyle(.plain)
             .disabled(!d.acik)
             .accessibilityLabel(d.kapak.map { "\($0.gorunenAd), \(katalog.bilinenAd($0.sid) ?? "")" } ?? "\(d.akim) kapağı")
-            .accessibilityHint(d.acik ? "\(d.akim) dersini açar" : "")
+            .accessibilityHint(d.acik ? (CalisPaketi.donem(d.akim) != nil ? "Gör adımını açar" : "\(d.akim) dersini açar") : "")
 
             // `.hero:after`: üstte, ortadan aşağıda ve altta koyu erime; soldan çapraz gölge
             ZStack {
