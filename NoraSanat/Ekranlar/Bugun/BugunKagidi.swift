@@ -151,7 +151,7 @@ struct BugunKagidi: View {
       .accessibilityLabel(s.tablo.sanatci)
       .accessibilityHint("Sanatçı sayfasını açar")
       .accessibilityAddTraits([.isHeader, .isButton])
-      .accessibilityAction(perform: sanatciAc)
+      .accessibilityAction { sanatciAc() }
       if SesOzelligi.acik {
         Button(action: ad) {
           TonIkon(simge: .ses).foregroundStyle(TonRenk.vurgu)
