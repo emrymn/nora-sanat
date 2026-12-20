@@ -297,8 +297,7 @@ struct CalisAnaGorunumu: View {
                     .foregroundStyle(krem)
                     .shadow(color: Color(red: 38 / 255, green: 29 / 255, blue: 18 / 255).opacity(0.65), radius: 6, y: 1)
                     .accessibilityAddTraits(.isHeader)
-                // A2: geliştirici modu açıkken "Deneme" (çözülenler sayılmaz)
-                if model.ilerleme?.gelistiriciModu == true { DenemeIsareti(kapakUstu: true) }
+                // A2'nin "Deneme" hapı Emre'nin isteğiyle Çalış kapağından kalktı (Ben'de durur)
                 Spacer(minLength: 0)
                 Button {
                     yaprak = 0
